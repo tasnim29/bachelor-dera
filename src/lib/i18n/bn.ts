@@ -124,16 +124,8 @@ export const bn = {
   "Your email is confirmed": "আপনার ইমেইল নিশ্চিত হয়েছে",
   "If you ever forget your password, we can send you a link.": "পাসওয়ার্ড ভুলে গেলে আমরা আপনাকে লিংক পাঠাতে পারব।",
   "This link doesn't work any more": "লিংকটি আর কাজ করছে না",
-  "It may be too old. You can send yourself a new one from your profile.":
-    "হয়তো মেয়াদ শেষ। আপনার প্রোফাইল থেকে নতুন লিংক পাঠাতে পারবেন।",
-  "Go to my profile": "প্রোফাইলে যান",
+  "It may be too old. You can still use the app as usual.": "হয়তো মেয়াদ শেষ। অ্যাপ আগের মতোই ব্যবহার করতে পারবেন।",
   "Open the app": "অ্যাপ খুলুন",
-  Confirmed: "নিশ্চিত",
-  "Not confirmed yet": "এখনো নিশ্চিত নয়",
-  "Confirm it, so you can get back in if you ever forget your password.":
-    "নিশ্চিত করুন, যাতে পাসওয়ার্ড ভুলে গেলেও ঢুকতে পারেন।",
-  "Send me the email": "ইমেইল পাঠান",
-  "Sent. Open the link in it, and look in spam too.": "পাঠানো হয়েছে। ইমেইলের লিংকটি খুলুন, স্প্যাম ফোল্ডারেও দেখুন।",
   "If the button doesn't work, open this link:": "বাটন কাজ না করলে এই লিংকটি খুলুন:",
   "Welcome to Bachelor Dera": "ব্যাচেলর ডেরায় স্বাগতম",
   "Your account is ready": "আপনার অ্যাকাউন্ট তৈরি",

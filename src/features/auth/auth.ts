@@ -57,7 +57,8 @@ export const auth = betterAuth({
     }),
   ],
   // Usernames are public, so logging in takes the email.
-  disabledPaths: ["/sign-in/username"],
+  // The welcome email goes out once, at sign-up.
+  disabledPaths: ["/sign-in/username", "/send-verification-email"],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       // The plugin treats the username as optional. We always need one.

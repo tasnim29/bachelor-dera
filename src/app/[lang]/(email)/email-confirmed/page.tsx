@@ -18,11 +18,11 @@ async function Result({ searchParams }: Pick<Props, "searchParams">) {
       </h1>
       <p className="mb-6 text-lg">
         {error
-          ? t("It may be too old. You can send yourself a new one from your profile.")
+          ? t("It may be too old. You can still use the app as usual.")
           : t("If you ever forget your password, we can send you a link.")}
       </p>
-      <Link href={error ? "/profile" : "/"} className={button.primary}>
-        {error ? t("Go to my profile") : t("Open the app")}
+      <Link href="/" className={button.primary}>
+        {t("Open the app")}
       </Link>
     </>
   );

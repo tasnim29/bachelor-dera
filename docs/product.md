@@ -24,7 +24,7 @@ There is no site-wide admin dashboard in version 1.
 - A person can wait for one mess at a time, and can cancel.
 - The manager can make another member the manager, and becomes a normal member. There is always exactly one.
 - Logging in always uses the email, because usernames are public.
-- Signing up sends a welcome email with a link to confirm the address. The app works without confirming, and the profile can send the email again. Nobody else ever sees a person's email.
+- Signing up sends a welcome email with a link to confirm the address. The app works without confirming. Nobody else ever sees a person's email.
 - Forgotten password: a link by email, good for one use within an hour. It logs the person out everywhere. The page never says whether an email has an account.
 
 ## Profile
