@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import { eachDay } from "@/lib/dates";
-import { changeDuty, getSchedule, makeSchedule, shareDays, type Duty } from "./duties";
+import { changeDuty, getSchedule, makeSchedule, shareDays, turnsFrom, type Duty } from "./duties";
 
 const client = new PGlite();
 const db = drizzle(client, { schema });
@@ -35,6 +35,24 @@ describe("sharing out days", () => {
   it("takes turns in order", () => {
     const duties = shareDays(eachDay("2026-12-01", "2026-12-06"), ["a", "b"], 2);
     expect(duties.map((d) => d.membershipId).join("")).toBe("aabbab");
+  });
+});
+
+describe("turns", () => {
+  const duties = ["a", "a", "a", "b", "a"].map((membershipId, i) => ({ date: `2026-12-${18 + i}`, membershipId }));
+
+  it("keeps the whole turn someone is in the middle of", () => {
+    expect(turnsFrom(duties, today)).toEqual([
+      { membershipId: "a", days: ["2026-12-18", "2026-12-19", "2026-12-20"] },
+      { membershipId: "b", days: ["2026-12-21"] },
+      { membershipId: "a", days: ["2026-12-22"] },
+    ]);
+  });
+
+  it("leaves out finished turns, and doesn't join days with a gap", () => {
+    expect(turnsFrom(duties, "2026-12-22")).toHaveLength(1);
+    expect(turnsFrom([duties[0], duties[2]], "2026-12-18")).toHaveLength(2);
+    expect(turnsFrom([], today)).toEqual([]);
   });
 });
 

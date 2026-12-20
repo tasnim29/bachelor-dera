@@ -34,7 +34,7 @@ async function Front({ searchParams }: Pick<Props, "searchParams">) {
       <AppShell nav={<Nav current="/" />}>
         <MessHome mess={mess}>
           {publicKey && <ReminderPrompt publicKey={publicKey} />}
-          {schedule && <DutyToday schedule={schedule} />}
+          {schedule && money && <DutyToday schedule={schedule} trips={money.trips} />}
           {upcoming && month && money && <MealDashboard upcoming={upcoming} month={month} money={money} />}
         </MessHome>
       </AppShell>

@@ -2,7 +2,7 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { bazarDuties } from "@/db/schema";
 import type { Db } from "@/db/types";
-import { addMonths, eachDay, lastDayOf } from "@/lib/dates";
+import { addDays, addMonths, eachDay, lastDayOf } from "@/lib/dates";
 import { dhakaDate } from "@/lib/dhaka-date";
 import { splitEvenly } from "./kinds";
 import { findActor, record, roster, type MoneyError, type Person } from "./service";
@@ -29,6 +29,19 @@ export function shareDays(days: string[], people: string[], inARow: number): Dut
     });
   }
   return duties;
+}
+
+export type Turn = { membershipId: string; days: string[] };
+
+/** Groups each person's days in a row into turns. Starts with the turn `today` is in, or the next one. */
+export function turnsFrom(duties: Duty[], today: string): Turn[] {
+  const turns: Turn[] = [];
+  for (const { date, membershipId } of duties) {
+    const last = turns.at(-1);
+    if (last?.membershipId === membershipId && addDays(last.days.at(-1)!, 1) === date) last.days.push(date);
+    else turns.push({ membershipId, days: [date] });
+  }
+  return turns.filter((turn) => turn.days.at(-1)! >= today);
 }
 
 const between = (messId: string, from: string, to: string) =>
