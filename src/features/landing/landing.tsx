@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { BowlArt, FoodDoodles, PlateArt, WalletArt } from "@/components/art/food";
 import { TableScene } from "@/components/art/table-scene";
+import { Footer } from "@/components/app/footer";
 import { button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme";
 import { SampleMonth } from "./sample-month";
@@ -16,7 +17,7 @@ const steps = [
 
 export function Landing() {
   return (
-    <div className="min-h-dvh overflow-x-clip pb-16">
+    <div className="min-h-dvh overflow-x-clip">
       <div className="relative isolate overflow-hidden bg-linear-to-br from-hero to-hero-end text-on-hero">
         <FoodDoodles id="landing-doodles" />
         <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
@@ -45,7 +46,7 @@ export function Landing() {
           </div>
         </div>
       </div>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-8 sm:px-6 sm:pt-12">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
         <ul className="grid gap-5 md:grid-cols-3">
           {steps.map(({ title, text, tint, Art }, i) => (
             <li key={title} className="rise" style={order(i + 2)}>
@@ -61,6 +62,7 @@ export function Landing() {
         </ul>
         <SampleMonth />
       </main>
+      <Footer who="visitor" />
     </div>
   );
 }

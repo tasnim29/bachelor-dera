@@ -71,6 +71,13 @@
       "when": 1797765235008,
       "tag": "0009_rent_and_payers",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797766560447,
+      "tag": "0010_reminders",
+      "breakpoints": true
     }
   ]
 }

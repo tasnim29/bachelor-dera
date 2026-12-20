@@ -9,10 +9,11 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **3b. Food theme**: full redesign with food drawings, animation and a dashboard home page
 - [x] **4. Money**: bazar with category lines, deposits, shared bills, running meal rate, bazar schedule
 - [x] **5. Hisab**: calculation with full tests, who pays what, optional rent and bills, month report to print or save as PDF
+- [x] **5a. Reminders**: meals and bazar days, on phones and computers, plus a footer on every page
 - [ ] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
-- [ ] **6. Month end**: closing the month, carrying balances into the next one
+- [ ] **6. Month end** (later, if messes ask for it): closing the month, carrying balances into the next one
 - [ ] **7. Trust and polish**: change history screen, Bangla interface
-- [ ] **8. Launch**: password reset by email, deployment, backups, trial with one real mess
+- [ ] **8. Launch**: password reset by email, deployment on a server that stays running (reminders need it), backups, trial with one real mess
 - [ ] **9. Mobile app**: API for the existing features, then Android and iOS
 - [ ] **10. Mess life**: duties, rooms and seats, notices, voting
 - [ ] **11. Empty seats**: post a vacancy and find a new member

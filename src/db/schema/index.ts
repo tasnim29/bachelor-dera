@@ -4,3 +4,4 @@ export * from "./mess";
 export * from "./profile";
 export * from "./meals";
 export * from "./money";
+export * from "./reminders";

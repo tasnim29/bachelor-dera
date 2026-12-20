@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { removeDeviceAction, saveDeviceAction } from "./actions";
+
+/**
+ * - "install": an iPhone or iPad, where the site must be on the home screen first
+ * - "blocked": the person said no in the browser, and only they can undo that
+ */
+export type DeviceState = "checking" | "unsupported" | "install" | "blocked" | "off" | "on";
+
+const register = () => navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+
+async function currentSubscription() {
+  if (!("serviceWorker" in navigator)) return null;
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  return (await registration?.pushManager?.getSubscription()) ?? null;
+}
+
+async function read(): Promise<DeviceState> {
+  if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    return apple ? "install" : "unsupported";
+  }
+  if (Notification.permission === "denied") return "blocked";
+  return (await currentSubscription()) ? "on" : "off";
+}
+
+const toBase64 = (buffer: ArrayBuffer | null) =>
+  btoa(String.fromCharCode(...new Uint8Array(buffer ?? new ArrayBuffer(0))))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+
+/** Stops reminders on this device. Also used when logging out, so they don't go to the next person. */
+export async function turnOffDevice() {
+  const subscription = await currentSubscription();
+  if (!subscription) return;
+  await removeDeviceAction(subscription.endpoint);
+  await subscription.unsubscribe();
+}
+
+/** Whether this phone or computer gets reminders, and how to change that. */
+export function useDevice(publicKey: string) {
+  const [state, setState] = useState<DeviceState>("checking");
+  const [problem, setProblem] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    read().then(
+      (now) => current && setState(now),
+      () => current && setState("unsupported"),
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  async function run(job: () => Promise<void>) {
+    setPending(true);
+    setProblem(null);
+    try {
+      await job();
+      setState(await read());
+    } catch {
+      setProblem("That didn't work. Check your internet and try again.");
+      setState(await read().catch(() => "unsupported" as const));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const turnOn = () =>
+    run(async () => {
+      if ((await Notification.requestPermission()) !== "granted") return;
+      await register();
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: publicKey,
+      });
+      const saved = await saveDeviceAction({
+        endpoint: subscription.endpoint,
+        p256dh: toBase64(subscription.getKey("p256dh")),
+        auth: toBase64(subscription.getKey("auth")),
+      }).catch(() => false);
+      if (saved) return;
+      await subscription.unsubscribe();
+      throw new Error("not saved");
+    });
+
+  return { state, problem, pending, turnOn, turnOff: () => run(turnOffDevice), endpoint: async () => (await currentSubscription())?.endpoint };
+}

@@ -5,16 +5,21 @@ import { FoodDoodles } from "@/components/art/food";
 import { button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { LogoutButton } from "@/features/auth/logout-button";
+import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
 import { UsernameLine } from "@/features/auth/username-line";
 import { Avatar } from "@/features/profile/avatar";
 import { parsePicture } from "@/features/profile/picture";
 import { PicturePicker } from "@/features/profile/picture-picker";
+import { publicKey } from "@/features/reminders/push";
+import { ReminderPanel } from "@/features/reminders/reminder-panel";
+import { getSettings } from "@/features/reminders/service";
 
 export const metadata: Metadata = { title: "Your profile" };
 
 async function Profile() {
   const user = await requireUser();
+  const settings = await getSettings(db, user.id);
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="rise card relative isolate flex flex-col gap-5 overflow-hidden bg-linear-to-br from-hero to-hero-end p-5 text-on-hero sm:flex-row sm:items-center sm:p-8">
@@ -35,6 +40,19 @@ async function Profile() {
         </h2>
         <PicturePicker picture={parsePicture(user.image)} />
       </section>
+      {publicKey && (
+        <section
+          id="reminders"
+          aria-labelledby="reminders-title"
+          style={{ "--i": 2 } as React.CSSProperties}
+          className="rise card scroll-mt-24 bg-surface p-5 sm:p-8"
+        >
+          <h2 id="reminders-title" className="mb-2 text-2xl font-bold">
+            Reminders
+          </h2>
+          <ReminderPanel publicKey={publicKey} settings={settings} />
+        </section>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/" className={button.quiet}>
           Back

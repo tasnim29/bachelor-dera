@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { turnOffDevice } from "@/features/reminders/use-device";
 import { authClient } from "./client";
 
 export function LogoutButton() {
@@ -8,6 +9,8 @@ export function LogoutButton() {
 
   async function logout() {
     setState("pending");
+    // Reminders are personal, so they stop on this device. Logging out still works if that fails.
+    await turnOffDevice().catch(() => {});
     const failed = await authClient.signOut().then((r) => Boolean(r.error), () => true);
     if (failed) return setState("failed");
     window.location.assign("/");

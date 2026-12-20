@@ -1,6 +1,6 @@
 # Data model
 
-Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships`, `join_requests`, `audit_log`, `meals`, `bazar_trips`, `bazar_items`, `bazar_duties`, `deposits`, `bills`, `bill_shares` and `rents`. The rest is planned.
+Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships`, `join_requests`, `audit_log`, `meals`, `bazar_trips`, `bazar_items`, `bazar_duties`, `deposits`, `bills`, `bill_shares`, `rents`, `push_devices`, `reminder_settings` and `reminders_sent`. The rest is planned.
 
 | Table | Purpose | Key columns |
 |---|---|---|
@@ -15,6 +15,9 @@ Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in table
 | bazar_items | Lines of a trip | trip_id, position, category, name, amount_paisa, quantity_milli |
 | bazar_duties | Whose turn it is to do the bazar | mess_id, date, membership_id |
 | deposits | Money put in by members, without own-pocket bazar | mess_id, membership_id, date, amount_paisa, created_by |
+| push_devices | Phones and computers with reminders on | user_id, endpoint, p256dh, auth |
+| reminder_settings | Which reminders a person wants. No row means all | user_id, meals, bazar |
+| reminders_sent | Stops the same reminder going out twice. Cleared after a week | user_id, kind, date |
 | rents | Each person's rent from a month on | membership_id, from_month, amount_paisa |
 | bills, bill_shares | Wi-Fi, electricity, salary and so on | mess_id, kind, name, date, amount_paisa, paid_by, created_by / bill_id, membership_id, amount_paisa |
 | month_results | Frozen result for each member at closing | month_id, membership_id, meals, meal_cost_paisa, balance_paisa |

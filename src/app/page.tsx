@@ -12,6 +12,8 @@ import { getMoney } from "@/features/money/service";
 import { FindMess, WaitingForMess } from "@/features/mess/find-mess";
 import { MessHome } from "@/features/mess/mess-home";
 import { getMyMess, getMyRequest, listMesses } from "@/features/mess/service";
+import { publicKey } from "@/features/reminders/push";
+import { ReminderPrompt } from "@/features/reminders/reminder-prompt";
 
 type Props = PageProps<"/">;
 
@@ -30,8 +32,11 @@ async function Front({ searchParams }: Pick<Props, "searchParams">) {
   if (mess) {
     return (
       <AppShell nav={<Nav current="/" />}>
-        <MessHome mess={mess}>{schedule && <DutyToday schedule={schedule} />}
-          {upcoming && month && money && <MealDashboard upcoming={upcoming} month={month} money={money} />}</MessHome>
+        <MessHome mess={mess}>
+          {publicKey && <ReminderPrompt publicKey={publicKey} />}
+          {schedule && <DutyToday schedule={schedule} />}
+          {upcoming && month && money && <MealDashboard upcoming={upcoming} month={month} money={money} />}
+        </MessHome>
       </AppShell>
     );
   }

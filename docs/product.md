@@ -108,6 +108,15 @@ Compares a month with the one before it. The meal rate is bazar divided by meals
 
 It needs two months of entries, uses only arithmetic, and never blames a person.
 
+## Reminders
+
+- Notifications on a phone or computer, with the device's own sound, even when the site is closed. No SMS, because it costs money for every message.
+- Lunch at 10:00 and dinner at 19:00, Bangladesh time. They never change anything: meals count unless cancelled. Someone who already cancelled that meal, or is away, isn't asked.
+- Your bazar day: 19:00 the evening before, and 8:00 that morning.
+- Turned on per device. Meals and bazar can be turned off separately on the profile. Logging out turns them off on that device.
+- A reminder is only due for an hour, so a late one is never sent.
+- Phones need the site to be on https, so they work after launch. iPhones also need it on the home screen.
+
 ## Version 1
 
 1. Sign up with a unique username, create a mess, ask to join one from the list
@@ -119,7 +128,7 @@ It needs two months of entries, uses only arithmetic, and never blames a person.
 
 ## Later
 
-- **Duties**: cleaning schedule, reminders
+- **Duties**: cleaning schedule
 - **People**: rooms and seats, joining and leaving, emergency contacts
 - **Together**: notices, voting, complaints, house rules
 - **Empty seats**: post a vacant seat and find a new member
