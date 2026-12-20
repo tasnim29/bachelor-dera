@@ -50,6 +50,20 @@
       "when": 1797756952298,
       "tag": "0006_meals",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797759737358,
+      "tag": "0007_money",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797761231366,
+      "tag": "0008_bazar_duties",
+      "breakpoints": true
     }
   ]
 }

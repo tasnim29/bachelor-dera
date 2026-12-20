@@ -5,9 +5,9 @@ import { NavIcon } from "@/components/art/nav-icons";
 const links = [
   { href: "/", name: "Home" },
   { href: "/meals", name: "Meals" },
+  { href: "/bazar", name: "Bazar" },
+  { href: "/hisab", name: "Hisab" },
 ] as const;
-// These become links as their phases are built (docs/roadmap.md).
-const upcoming = ["Bazar", "Hisab"] as const;
 
 const item =
   "group relative isolate flex min-h-16 flex-col items-center justify-center text-center text-sm leading-tight font-bold md:min-h-12 md:flex-row md:gap-2 md:px-4 md:text-base";
@@ -40,15 +40,6 @@ export function Nav({ current }: { current: (typeof links)[number]["href"] }) {
             </li>
           );
         })}
-        {upcoming.map((name) => (
-          <li key={name} className={`${item} text-muted`}>
-            <NavIcon name={name} />
-            <span>
-              {name}
-              <span className="block text-xs font-semibold md:ml-1.5 md:inline">soon</span>
-            </span>
-          </li>
-        ))}
       </ul>
     </nav>
   );

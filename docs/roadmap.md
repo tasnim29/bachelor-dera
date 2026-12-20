@@ -7,8 +7,9 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **2. New look**: theme with dark mode on every page, one address for visitors and members, hand over the manager role
 - [x] **3. Meals**: lunch and dinner on or off, guests, days away, cook count, month table
 - [x] **3b. Food theme**: full redesign with food drawings, animation and a dashboard home page
-- [ ] **4. Money**: bazar with category lines, deposits, shared bills
-- [ ] **5. Hisab**: calculation with full tests, live meal rate, balances
+- [x] **4. Money**: bazar with category lines, deposits, shared bills, running meal rate, bazar schedule
+- [ ] **5. Hisab**: calculation with full tests, who owes what
+- [ ] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
 - [ ] **6. Month end**: closing the month, printable report
 - [ ] **7. Trust and polish**: change history screen, Bangla interface
 - [ ] **8. Launch**: password reset by email, deployment, backups, trial with one real mess

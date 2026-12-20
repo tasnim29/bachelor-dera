@@ -21,7 +21,7 @@ const columns = {
 };
 
 type Stay = { joinedOn: string; leftOn: string | null };
-const livedHere = (stay: Stay, date: string) =>
+export const livedHere = (stay: Stay, date: string) =>
   date >= stay.joinedOn && (stay.leftOn === null || date <= stay.leftOn);
 
 /**

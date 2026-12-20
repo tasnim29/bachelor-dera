@@ -43,15 +43,32 @@ There is no site-wide admin dashboard in version 1.
 
 Manual, with no receipt photos. One bazar trip has a date, a shopper and any number of lines:
 
-| Category | Item (optional) | Amount |
-|---|---|---|
-| Vegetables | Potato, begun | 180 |
-| Meat | Chicken | 420 |
-| Rice | | 650 |
+| Category | Item (optional) | Quantity (optional) | Amount |
+|---|---|---|---|
+| Vegetables | Potato, begun | | 180 |
+| Chicken | | 2 kg | 420 |
+| Rice | Miniket | 10 kg | 650 |
 
 The trip total, month total and meal rate are always calculated by the app, never typed.
 
-Starting categories: rice, vegetables, fish, meat, eggs, lentils, oil and spices, other.
+Categories: rice, vegetables, fish, chicken, beef and mutton, eggs, dal, oil, spices, other. Each has a fixed unit, so prices per kg, piece or litre can be compared later.
+
+- Members add, change and delete their own trips. The manager can do this for anyone's.
+- The shopper must have lived in the mess on that day, and no entry can be in the future.
+- Every member sees every trip, and every change is recorded.
+
+## Bazar schedule
+
+- One person does the bazar each day. The manager makes the schedule for the rest of this month, or for next month.
+- Days are shared equally: 6 people and 30 days is 5 each. When it doesn't divide, nobody gets more than one extra day, and extra days go to whoever has had the fewest.
+- The manager chooses who takes turns and how many days in a row, and can give any day from today on to someone else. Changes are recorded.
+- It is a plan only. Anyone can still add bazar on any day.
+
+## Deposits and shared bills
+
+- Only the manager records, changes and deletes them. Everyone sees them, and changes are recorded.
+- Bills are rent, Wi-Fi, gas, electricity, cook's salary or other. The manager chooses who shares each one, and it is split equally to the exact paisa.
+- Rent that differs by room is entered as one bill per room.
 
 ## The hisab
 
@@ -70,6 +87,16 @@ Rules:
 - A month with bazar but no meals cannot be closed.
 - A closed month is locked. Corrections go into the next month as an adjustment.
 
+## Why did the meal rate go up?
+
+Compares a month with the one before it. The meal rate is bazar divided by meals, so the app can say exactly what moved it:
+
+- **By category**: how many taka each category added to or took off every meal.
+- **Price or amount**: where quantities were written down, whether the price per kg rose or the mess bought more.
+- **Fewer meals**: when fewer people ate, the same bazar is shared by fewer meals.
+
+It needs two months of entries, uses only arithmetic, and never blames a person.
+
 ## Version 1
 
 1. Sign up with a unique username, create a mess, ask to join one from the list
@@ -81,7 +108,7 @@ Rules:
 
 ## Later
 
-- **Duties**: bazar turns, cleaning schedule, reminders
+- **Duties**: cleaning schedule, reminders
 - **People**: rooms and seats, joining and leaving, emergency contacts
 - **Together**: notices, voting, complaints, house rules
 - **Empty seats**: post a vacant seat and find a new member
@@ -91,4 +118,4 @@ Rules:
 
 - Sign-in uses email and password, because SMS codes cost money.
 - A person belongs to one active mess at a time.
-- Other bills are split equally unless the manager changes the shares.
+- Other bills are split equally between the people the manager chooses.

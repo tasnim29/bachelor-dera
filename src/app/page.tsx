@@ -6,6 +6,9 @@ import { getUser } from "@/features/auth/session";
 import { Landing } from "@/features/landing/landing";
 import { MealDashboard } from "@/features/meals/meal-dashboard";
 import { getMonth, getUpcoming } from "@/features/meals/service";
+import { getSchedule } from "@/features/money/duties";
+import { DutyToday } from "@/features/money/duty-today";
+import { getMoney } from "@/features/money/service";
 import { FindMess, WaitingForMess } from "@/features/mess/find-mess";
 import { MessHome } from "@/features/mess/mess-home";
 import { getMyMess, getMyRequest, listMesses } from "@/features/mess/service";
@@ -17,15 +20,18 @@ async function Front({ searchParams }: Pick<Props, "searchParams">) {
   const user = await getUser();
   if (!user) return <Landing />;
 
-  const [mess, upcoming, month] = await Promise.all([
+  const [mess, upcoming, month, money, schedule] = await Promise.all([
     getMyMess(db, user.id),
     getUpcoming(db, user.id),
     getMonth(db, user.id),
+    getMoney(db, user.id),
+    getSchedule(db, user.id),
   ]);
   if (mess) {
     return (
       <AppShell nav={<Nav current="/" />}>
-        <MessHome mess={mess}>{upcoming && month && <MealDashboard upcoming={upcoming} month={month} />}</MessHome>
+        <MessHome mess={mess}>{schedule && <DutyToday schedule={schedule} />}
+          {upcoming && month && money && <MealDashboard upcoming={upcoming} month={month} money={money} />}</MessHome>
       </AppShell>
     );
   }

@@ -26,6 +26,8 @@ They live in `src/components/art` and share one ink colour and line width (`ink.
 | `BowlArt` | Dinner. Empty when skipped |
 | `PotArt` | Cooking, totals for the whole mess, waiting and loading |
 | `BasketArt` | Bazar |
+| `CategoryArt` | One kind of bazar, such as fish |
+| `BillArt` | One kind of shared bill, such as Wi-Fi |
 | `WalletArt` | Hisab: deposits, dues and meal rate |
 | `BagArt` | Days away |
 | `HouseArt` | A mess in a list |
@@ -46,7 +48,7 @@ Everything uses CSS, with no animation library.
 - `fill-x`, `fill-y`: chart bars fill up.
 - `RollingNumber`: numbers roll to a new value.
 - `Crumbs`: a small burst when something good happens. Don't use it for turning things off.
-- `pop-dialog`: dialogs spring in and slip out. Keep their content in place while they close.
+- `pop-dialog`: dialogs spring in and slip out. Keep their content in place while they close. Use `DialogButton`, and keep errors next to the save button with `FormFooter`.
 - Pages and the active menu item move with React's `ViewTransition`.
 
 Nothing may delay an action. All movement stops when the person's device asks for reduced motion.

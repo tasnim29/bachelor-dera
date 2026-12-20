@@ -17,7 +17,7 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 ## Where code goes
 
 - `src/app/`: routes only. Keep pages thin.
-- `src/features/<area>/`: UI, server actions and queries for one area (meals, bazar, hisab)
+- `src/features/<area>/`: UI, server actions and queries for one area (meals, mess, money, profile)
 - `src/components/ui/`: shared components with no business logic
 - `src/db/schema/`: tables, exported from `index.ts`
 - `src/lib/`: small pure helpers

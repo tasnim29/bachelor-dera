@@ -1,0 +1,393 @@
+// Bazar, deposits and bills, free of any web framework so the mobile app can share them.
+import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { auditLog, bazarItems, bazarTrips, billShares, bills, deposits, memberships, user } from "@/db/schema";
+import type { Db } from "@/db/types";
+import { livedHere } from "@/features/meals/service";
+import { activeMembership } from "@/features/mess/service";
+import { lastDayOf } from "@/lib/dates";
+import { dhakaDate } from "@/lib/dhaka-date";
+import { splitEvenly, type BillKind, type Category } from "./kinds";
+
+export type MoneyError = "no-mess" | "not-allowed" | "not-found" | "bad-date" | "bad-person";
+type Result = { ok: true } | { ok: false; error: MoneyError };
+
+const done: Result = { ok: true };
+const fail = (error: MoneyError): Result => ({ ok: false, error });
+
+export type PaidFrom = "mess" | "shopper";
+export type Line = {
+  category: Category;
+  name: string | null;
+  amountPaisa: number;
+  quantityMilli: number | null;
+};
+export type TripInput = { date: string; shopperId: string; paidFrom: PaidFrom; items: Line[] };
+export type DepositInput = { date: string; membershipId: string; amountPaisa: number };
+export type BillInput = {
+  date: string;
+  kind: BillKind;
+  name: string | null;
+  amountPaisa: number;
+  memberIds: string[];
+};
+
+type Actor = NonNullable<Awaited<ReturnType<typeof activeMembership>>> & { userId: string };
+
+export async function findActor(db: Db, userId: string): Promise<Actor | null> {
+  const mine = await activeMembership(db, userId);
+  return mine && { ...mine, userId };
+}
+
+export const record = (db: Db, actor: Actor, change: { action: string; before?: object; after?: object }) =>
+  db.insert(auditLog).values({ messId: actor.messId, actorId: actor.userId, ...change });
+
+/** Everyone who has ever lived in the mess, first to join first. */
+export const roster = (db: Db, messId: string) =>
+  db
+    .select({
+      id: memberships.id,
+      userId: memberships.userId,
+      joinedOn: memberships.joinedOn,
+      leftOn: memberships.leftOn,
+      username: user.username,
+      image: user.image,
+    })
+    .from(memberships)
+    .innerJoin(user, eq(user.id, memberships.userId))
+    .where(eq(memberships.messId, messId))
+    .orderBy(asc(memberships.joinedOn), asc(user.username));
+
+/** Deposits and bills belong to a month, so living here for part of it is enough. */
+function livedInMonthOf(stay: { joinedOn: string; leftOn: string | null }, date: string) {
+  const month = date.slice(0, 7);
+  return stay.joinedOn.slice(0, 7) <= month && (!stay.leftOn || stay.leftOn.slice(0, 7) >= month);
+}
+
+const itemColumns = {
+  category: bazarItems.category,
+  name: bazarItems.name,
+  amountPaisa: bazarItems.amountPaisa,
+  quantityMilli: bazarItems.quantityMilli,
+};
+
+/** Members look after trips they made and entered themselves. The manager looks after all of them. */
+const canEditTrip = (actor: Actor, trip: { createdBy: string; shopperId: string }) =>
+  actor.role === "manager" || (trip.createdBy === actor.userId && trip.shopperId === actor.id);
+
+async function lockTrip(tx: Db, actor: Actor, id: string) {
+  const [trip] = await tx
+    .select()
+    .from(bazarTrips)
+    .where(and(eq(bazarTrips.id, id), eq(bazarTrips.messId, actor.messId)))
+    .for("update");
+  if (!trip) return null;
+  const items = await tx
+    .select(itemColumns)
+    .from(bazarItems)
+    .where(eq(bazarItems.tripId, id))
+    .orderBy(asc(bazarItems.position));
+  const { date, shopperId, paidFrom } = trip;
+  return { trip, before: { id, date, shopperId, paidFrom, items } };
+}
+
+/** Adds a trip, or replaces the one with this id. */
+export async function saveTrip(
+  db: Db,
+  userId: string,
+  id: string | null,
+  { items, ...trip }: TripInput,
+  today = dhakaDate(),
+): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager" && trip.shopperId !== actor.id) return fail("not-allowed");
+  const shopper = (await roster(db, actor.messId)).find((p) => p.id === trip.shopperId);
+  if (!shopper) return fail("bad-person");
+  if (trip.date > today || !livedHere(shopper, trip.date)) return fail("bad-date");
+
+  return db.transaction(async (tx) => {
+    const old = id ? await lockTrip(tx, actor, id) : null;
+    if (id && !old) return fail("not-found");
+    if (old && !canEditTrip(actor, old.trip)) return fail("not-allowed");
+
+    let tripId = id;
+    if (tripId) {
+      await tx.update(bazarTrips).set(trip).where(eq(bazarTrips.id, tripId));
+      await tx.delete(bazarItems).where(eq(bazarItems.tripId, tripId));
+    } else {
+      const [added] = await tx
+        .insert(bazarTrips)
+        .values({ ...trip, messId: actor.messId, createdBy: userId })
+        .returning({ id: bazarTrips.id });
+      tripId = added.id;
+    }
+    const savedId = tripId;
+    await tx
+      .insert(bazarItems)
+      .values(items.map((item, position) => ({ ...item, tripId: savedId, position })));
+    await record(tx, actor, {
+      action: old ? "bazar.changed" : "bazar.added",
+      before: old?.before,
+      after: { id: savedId, ...trip, items },
+    });
+    return done;
+  });
+}
+
+export async function deleteTrip(db: Db, userId: string, id: string): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  return db.transaction(async (tx) => {
+    const old = await lockTrip(tx, actor, id);
+    if (!old) return fail("not-found");
+    if (!canEditTrip(actor, old.trip)) return fail("not-allowed");
+    await tx.delete(bazarTrips).where(eq(bazarTrips.id, id));
+    await record(tx, actor, { action: "bazar.deleted", before: old.before });
+    return done;
+  });
+}
+
+const depositColumns = {
+  id: deposits.id,
+  date: deposits.date,
+  membershipId: deposits.membershipId,
+  amountPaisa: deposits.amountPaisa,
+};
+
+/** Only the manager records deposits, because the manager receives the money. */
+export async function saveDeposit(
+  db: Db,
+  userId: string,
+  id: string | null,
+  deposit: DepositInput,
+  today = dhakaDate(),
+): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager") return fail("not-allowed");
+  const person = (await roster(db, actor.messId)).find((p) => p.id === deposit.membershipId);
+  if (!person) return fail("bad-person");
+  if (deposit.date > today || !livedInMonthOf(person, deposit.date)) return fail("bad-date");
+
+  return db.transaction(async (tx) => {
+    if (!id) {
+      const [after] = await tx
+        .insert(deposits)
+        .values({ ...deposit, messId: actor.messId, createdBy: userId })
+        .returning(depositColumns);
+      await record(tx, actor, { action: "deposit.added", after });
+      return done;
+    }
+    const key = and(eq(deposits.id, id), eq(deposits.messId, actor.messId));
+    const [before] = await tx.select(depositColumns).from(deposits).where(key).for("update");
+    if (!before) return fail("not-found");
+    const [after] = await tx.update(deposits).set(deposit).where(key).returning(depositColumns);
+    await record(tx, actor, { action: "deposit.changed", before, after });
+    return done;
+  });
+}
+
+export async function deleteDeposit(db: Db, userId: string, id: string): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager") return fail("not-allowed");
+  return db.transaction(async (tx) => {
+    const [before] = await tx
+      .delete(deposits)
+      .where(and(eq(deposits.id, id), eq(deposits.messId, actor.messId)))
+      .returning(depositColumns);
+    if (!before) return fail("not-found");
+    await record(tx, actor, { action: "deposit.deleted", before });
+    return done;
+  });
+}
+
+const billColumns = {
+  id: bills.id,
+  date: bills.date,
+  kind: bills.kind,
+  name: bills.name,
+  amountPaisa: bills.amountPaisa,
+};
+const shareColumns = { membershipId: billShares.membershipId, amountPaisa: billShares.amountPaisa };
+
+async function lockBill(tx: Db, actor: Actor, id: string) {
+  const [bill] = await tx
+    .select(billColumns)
+    .from(bills)
+    .where(and(eq(bills.id, id), eq(bills.messId, actor.messId)))
+    .for("update");
+  if (!bill) return null;
+  return { ...bill, shares: await tx.select(shareColumns).from(billShares).where(eq(billShares.billId, id)) };
+}
+
+/** Adds or replaces a bill, split equally between the chosen people. */
+export async function saveBill(
+  db: Db,
+  userId: string,
+  id: string | null,
+  { memberIds, ...bill }: BillInput,
+  today = dhakaDate(),
+): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager") return fail("not-allowed");
+  const everyone = await roster(db, actor.messId);
+  if (bill.date > today || bill.date.slice(0, 7) < everyone[0].joinedOn.slice(0, 7)) return fail("bad-date");
+  const payers = everyone.filter((p) => memberIds.includes(p.id) && livedInMonthOf(p, bill.date));
+  if (!payers.length || payers.length !== new Set(memberIds).size) return fail("bad-person");
+  const amounts = splitEvenly(bill.amountPaisa, payers.length);
+  const shares = payers.map((p, i) => ({ membershipId: p.id, amountPaisa: amounts[i] }));
+
+  return db.transaction(async (tx) => {
+    const before = id ? await lockBill(tx, actor, id) : null;
+    if (id && !before) return fail("not-found");
+    let billId = id;
+    if (billId) {
+      await tx.update(bills).set(bill).where(eq(bills.id, billId));
+      await tx.delete(billShares).where(eq(billShares.billId, billId));
+    } else {
+      const [added] = await tx
+        .insert(bills)
+        .values({ ...bill, messId: actor.messId, createdBy: userId })
+        .returning({ id: bills.id });
+      billId = added.id;
+    }
+    const savedId = billId;
+    await tx.insert(billShares).values(shares.map((share) => ({ ...share, billId: savedId })));
+    await record(tx, actor, {
+      action: before ? "bill.changed" : "bill.added",
+      before: before ?? undefined,
+      after: { id: savedId, ...bill, shares },
+    });
+    return done;
+  });
+}
+
+export async function deleteBill(db: Db, userId: string, id: string): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager") return fail("not-allowed");
+  return db.transaction(async (tx) => {
+    const before = await lockBill(tx, actor, id);
+    if (!before) return fail("not-found");
+    await tx.delete(bills).where(eq(bills.id, id));
+    await record(tx, actor, { action: "bill.deleted", before });
+    return done;
+  });
+}
+
+export type Person = { id: string; username: string; image: string | null; isYou: boolean };
+export type Trip = TripInput & { id: string; totalPaisa: number; canEdit: boolean };
+/** `fromBazar` marks bazar the person paid for themselves. Its id is the trip's. */
+export type Deposit = DepositInput & { id: string; fromBazar: boolean };
+export type Bill = Omit<BillInput, "memberIds"> & {
+  id: string;
+  shares: { membershipId: string; amountPaisa: number }[];
+};
+export type MoneyMonth = {
+  month: string;
+  firstMonth: string;
+  today: string;
+  isManager: boolean;
+  myId: string;
+  /** Everyone who lived here in this month. */
+  people: Person[];
+  bazarPaisa: number;
+  /** Biggest first, leaving out categories with nothing spent. */
+  byCategory: { category: Category; amountPaisa: number }[];
+  /** Newest first, as are deposits and bills. */
+  trips: Trip[];
+  deposits: Deposit[];
+  bills: Bill[];
+};
+
+const sum = (rows: { amountPaisa: number }[]) => rows.reduce((total, row) => total + row.amountPaisa, 0);
+
+/** All the money of one month. Every member can see it. */
+export async function getMoney(
+  db: Db,
+  userId: string,
+  wanted?: string,
+  today = dhakaDate(),
+): Promise<MoneyMonth | null> {
+  const actor = await findActor(db, userId);
+  if (!actor) return null;
+  const everyone = await roster(db, actor.messId);
+  const firstMonth = everyone[0].joinedOn.slice(0, 7);
+  const thisMonth = today.slice(0, 7);
+  const month = wanted && wanted >= firstMonth && wanted <= thisMonth ? wanted : thisMonth;
+  const from = `${month}-01`;
+  const to = lastDayOf(month);
+
+  const [tripRows, depositRows, billRows] = await Promise.all([
+    db
+      .select()
+      .from(bazarTrips)
+      .where(and(eq(bazarTrips.messId, actor.messId), gte(bazarTrips.date, from), lte(bazarTrips.date, to)))
+      .orderBy(desc(bazarTrips.date), desc(bazarTrips.createdAt)),
+    db
+      .select(depositColumns)
+      .from(deposits)
+      .where(and(eq(deposits.messId, actor.messId), gte(deposits.date, from), lte(deposits.date, to)))
+      .orderBy(desc(deposits.date), desc(deposits.createdAt)),
+    db
+      .select(billColumns)
+      .from(bills)
+      .where(and(eq(bills.messId, actor.messId), gte(bills.date, from), lte(bills.date, to)))
+      .orderBy(desc(bills.date), desc(bills.createdAt)),
+  ]);
+  const [itemRows, shareRows] = await Promise.all([
+    db
+      .select({ tripId: bazarItems.tripId, item: itemColumns })
+      .from(bazarItems)
+      .where(inArray(bazarItems.tripId, tripRows.map((t) => t.id)))
+      .orderBy(asc(bazarItems.position)),
+    db
+      .select({ billId: billShares.billId, share: shareColumns })
+      .from(billShares)
+      .where(inArray(billShares.billId, billRows.map((b) => b.id))),
+  ]);
+
+  const trips = tripRows.map((trip): Trip => {
+    const { id, date, shopperId, paidFrom } = trip;
+    const items = itemRows.filter((row) => row.tripId === id).map((row) => row.item);
+    return { id, date, shopperId, paidFrom, items, totalPaisa: sum(items), canEdit: canEditTrip(actor, trip) };
+  });
+  const spent = new Map<Category, number>();
+  for (const { item } of itemRows) {
+    spent.set(item.category, (spent.get(item.category) ?? 0) + item.amountPaisa);
+  }
+  const fromPocket = trips
+    .filter((trip) => trip.paidFrom === "shopper")
+    .map(({ id, date, shopperId, totalPaisa }) => ({
+      id,
+      date,
+      membershipId: shopperId,
+      amountPaisa: totalPaisa,
+      fromBazar: true,
+    }));
+
+  return {
+    month,
+    firstMonth,
+    today,
+    isManager: actor.role === "manager",
+    myId: actor.id,
+    people: everyone
+      .filter((p) => livedInMonthOf(p, from))
+      .map((p) => ({ id: p.id, username: p.username, image: p.image, isYou: p.userId === userId })),
+    bazarPaisa: sum(itemRows.map((row) => row.item)),
+    byCategory: [...spent]
+      .map(([category, amountPaisa]) => ({ category, amountPaisa }))
+      .sort((a, b) => b.amountPaisa - a.amountPaisa),
+    trips,
+    deposits: [...depositRows.map((d) => ({ ...d, fromBazar: false })), ...fromPocket].sort((a, b) =>
+      b.date.localeCompare(a.date),
+    ),
+    bills: billRows.map((bill) => ({
+      ...bill,
+      shares: shareRows.filter((row) => row.billId === bill.id).map((row) => row.share),
+    })),
+  };
+}

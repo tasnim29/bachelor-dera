@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { BagArt } from "@/components/art/food";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
-import { textLink } from "@/components/ui/button";
-import { addDays, addMonths, formatDate } from "@/lib/dates";
+import { MonthNav } from "@/components/ui/month-nav";
+import { addDays, formatDate } from "@/lib/dates";
 import { AwayForm } from "./away-form";
 import { CookCount } from "./cook-count";
 import { PLAN_DAYS } from "./day";
@@ -75,18 +74,7 @@ export function MealsPage({ upcoming, month }: { upcoming: Upcoming; month: Mont
           <h2 id="month-title" className="text-2xl font-bold">
             {formatDate(`${month.month}-01`, { month: "long", year: "numeric" })}
           </h2>
-          <div className="flex gap-5">
-            {month.month > month.firstMonth && (
-              <Link href={`/meals?month=${addMonths(month.month, -1)}`} scroll={false} className={textLink}>
-                Previous month
-              </Link>
-            )}
-            {month.month < thisMonth && (
-              <Link href={`/meals?month=${addMonths(month.month, 1)}`} scroll={false} className={textLink}>
-                Next month
-              </Link>
-            )}
-          </div>
+          <MonthNav path="/meals" month={month.month} firstMonth={month.firstMonth} thisMonth={thisMonth} />
         </div>
         <p className="mb-3 text-muted">
           {month.canEdit
