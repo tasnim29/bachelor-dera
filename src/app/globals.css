@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Rickshaw-art palette. Usage rules: docs/design.md */
+@theme {
+  --color-peacock: #07403b;
+  --color-peacock-deep: #042925;
+  --color-marigold: #ffb420;
+  --color-vermilion: #d9361c;
+  --color-pink: #f2558f;
+  --color-paper: #f3f7f4;
+  --color-ink: #0d211e;
+  --color-muted: #4f6460;
+}
+
+@theme inline {
+  --font-sans: var(--font-anek);
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-pink);
+    outline-offset: 3px;
+  }
+}
+
+/* Scalloped edge, like the trim on a rickshaw hood. */
+@utility scallop {
+  height: 1.25rem;
+  background: radial-gradient(circle at 50% 0, var(--color-marigold) 68%, transparent 71%) 0 0 /
+    2.5rem 1.25rem repeat-x;
+}

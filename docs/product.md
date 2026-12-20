@@ -1,0 +1,61 @@
+# Product
+
+Milao replaces the paper khata in a Bangladeshi student mess: daily meals, bazar, deposits, and the month-end hisab.
+
+## People
+
+- **Manager**: one per mess per month. Records bazar, deposits and bills, and closes the month. The role is handed over, usually monthly.
+- **Member**: turns their own meals on or off and can see every entry.
+
+There is no site-wide admin dashboard in version 1.
+
+## Bazar entry
+
+Manual, with no receipt photos. One bazar trip has a date, a shopper and any number of lines:
+
+| Category | Item (optional) | Amount |
+|---|---|---|
+| Vegetables | Potato, begun | 180 |
+| Meat | Chicken | 420 |
+| Rice | | 650 |
+
+The trip total, month total and meal rate are always calculated by the app, never typed.
+
+Starting categories: rice, vegetables, fish, meat, eggs, lentils, oil and spices, other.
+
+## The hisab
+
+- Meal rate = total bazar / total meals
+- Member's meal cost = their meals x meal rate
+- Balance = deposits - meal cost - share of other bills
+
+Example: 18,000 / 360 = 50 taka. A member with 55 meals and a 3,000 deposit has 3,000 - 2,750 = 250 left, before other bills.
+
+Rules:
+
+- Guest meals count towards the member who invited the guest.
+- Meal values can be fractions, for example breakfast = 0.5. Each mess sets its own.
+- Rent, Wi-Fi, gas and the cook's salary are split separately and never affect the meal rate.
+- If a shopper pays from their own pocket, that amount also counts as their deposit.
+- Leftover paisa from rounding are distributed so that all shares add up exactly to the total.
+- A month with bazar but no meals cannot be closed.
+- A closed month is locked. Corrections go into the next month as an adjustment.
+
+## Version 1
+
+1. Sign up, create a mess, join by code
+2. Meals, with a cutoff time for changes
+3. Bazar, deposits and shared bills
+4. Live meal rate and balances
+5. Month closing and a printable report
+6. Change history visible to all members
+
+## Later
+
+Bazar duty schedule, low-balance alerts, price history, WhatsApp summary, full Bangla interface.
+
+## Assumptions to confirm
+
+- Sign-in uses email and password, because SMS codes cost money.
+- A person belongs to one active mess at a time.
+- Other bills are split equally unless the manager changes the shares.

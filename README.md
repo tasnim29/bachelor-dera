@@ -1,3 +1,73 @@
-# Passion Project
+# Milao · মিলাও
 
-Idea and first version: to be decided.
+**Meals, bazar and month-end hisab for student messes in Bangladesh.**
+
+In Bangla, *mil* is a meal and *milao* means "make it match". That is the whole idea: at the end of the month, everyone's numbers should match.
+
+> **Status:** the workspace is ready. Features are being built in the order of the [roadmap](docs/roadmap.md).
+
+## The problem
+
+Many students in Bangladesh live together in a mess. They share a kitchen, take turns doing the bazar, and split the cost by how many meals each person ate.
+
+One member, the manager, usually tracks all of this in a paper khata or a spreadsheet. That causes trouble every month:
+
+- **Meals get miscounted.** Someone says they were away on the 12th, and nobody can check.
+- **Bazar costs go missing.** A forgotten entry changes the meal rate for everyone.
+- **Nobody knows the rate until the end.** By then, the money is already spent.
+- **Month-end takes hours.** One wrong number means starting the calculation again.
+- **Trust suffers.** Only the manager sees the khata, so an honest mistake can look like cheating.
+
+## The idea
+
+Milao is one shared khata that every member can open on their phone. The manager writes down the bazar, members manage their own meals, and the app does the maths.
+
+### How a month works
+
+1. **Start.** The manager creates the mess, and members join with a code.
+2. **Every day.** Members turn meals on or off before the cutoff time.
+3. **After each bazar.** The shopper's spending is entered by category, such as vegetables 180 and meat 420. Milao adds it up.
+4. **Any time.** Everyone can see the current meal rate and their own balance.
+5. **Month end.** The manager closes the month, and each member sees what they owe or get back.
+
+### The calculation
+
+| | Example |
+|---|---|
+| Total bazar | ৳18,000 |
+| Total meals | 360 |
+| **Meal rate** = bazar ÷ meals | **৳50** |
+| Rahim's 55 meals × ৳50 | ৳2,750 |
+| Rahim's deposit | ৳3,000 |
+| **Rahim gets back** | **৳250** |
+
+Rent, Wi-Fi, gas and the cook's salary are split separately, so they never change the meal rate.
+
+## What Milao focuses on
+
+- **Openness:** every member sees every entry, and who changed it.
+- **No surprises:** the meal rate is live all month, not revealed at the end.
+- **Exact money:** shares always add up to the total, down to the last paisa.
+- **Quick entry:** adding a bazar trip should be faster than writing it on paper.
+
+## Built with
+
+Next.js, TypeScript, PostgreSQL, Drizzle and Tailwind CSS.
+
+## Run it locally
+
+You need Node.js 24, pnpm and PostgreSQL.
+
+1. `pnpm install`
+2. Copy `.env.example` to `.env.local` and put in your PostgreSQL password
+3. `pnpm db:setup` to create the database
+4. `pnpm dev`, then open http://localhost:3000
+
+Run `pnpm check` for types, lint and tests.
+
+## Docs
+
+- [Product](docs/product.md): features and calculation rules
+- [Data model](docs/data-model.md)
+- [Design](docs/design.md)
+- [Roadmap](docs/roadmap.md)

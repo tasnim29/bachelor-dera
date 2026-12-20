@@ -1,0 +1,32 @@
+@AGENTS.md
+
+# Milao
+
+Meal and expense manager for student messes in Bangladesh. Next.js App Router, TypeScript, PostgreSQL with Drizzle, Tailwind CSS 4.
+
+Read before working on the matching area: `docs/product.md` (features and hisab rules), `docs/data-model.md`, `docs/design.md`, `docs/roadmap.md`.
+
+## Commands
+
+- `pnpm dev`: development server
+- `pnpm check`: types, lint and tests. Run before calling work finished.
+- `pnpm db:setup`: create the database if missing
+- `pnpm db:generate` then `pnpm db:migrate`: after changing the schema
+
+## Where code goes
+
+- `src/app/`: routes only. Keep pages thin.
+- `src/features/<area>/`: UI, server actions and queries for one area (meals, bazar, hisab)
+- `src/components/ui/`: shared components with no business logic
+- `src/db/schema/`: tables, exported from `index.ts`
+- `src/lib/`: small pure helpers
+
+## Rules
+
+- Money is integer paisa. Use `src/lib/money.ts` to parse and format it.
+- Hisab calculations are pure functions with tests, and shares must add up exactly to the total.
+- Every query and server action checks that the user belongs to that mess. Manager actions also check the role.
+- Validate all input with Zod on the server.
+- Bazar is entered manually by category and amount. No receipt photos.
+- Never edit a migration that has already been applied.
+- Never commit `.env.local`.
