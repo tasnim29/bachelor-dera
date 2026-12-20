@@ -14,12 +14,13 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **5d. How-it-works video**: one minute, animated, spoken in English or Bangla
 - [ ] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
 - [ ] **6. Month end** (later, if messes ask for it): closing the month, carrying balances into the next one
-- [ ] **7. Trust and polish**: change history screen, Bangla interface
+- [ ] **7. Trust and polish**: change history screen
 - [x] **8a. Account emails**: welcome and confirm, forgotten password
 - [x] **8b. Online**: https://bachelor-dera.vercel.app on Vercel, with a Neon database in Singapore. A push to `main` goes live. A backup is emailed to the app's mailbox every night at 3 (`src/features/backup`)
+- [x] **8c. Leaving**: the manager removes a member, anyone can leave, and anyone can delete their account
 - [ ] **8. Launch**: trial with one real mess from January 2027
 - [ ] **9. Mobile app**: API for the existing features, then Android and iOS
-- [ ] **10. Mess life**: duties, rooms and seats, notices, voting
+- [ ] **10. Mess life**: cleaning turns, rooms and seats, notices, voting
 - [ ] **11. Empty seats**: post a vacancy and find a new member
 
 Changes are written to `audit_log` from phase 2 (manager handover) on, so history is complete before its screen exists.

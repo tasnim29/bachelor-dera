@@ -4,6 +4,8 @@
 
 The name means "the bachelors' den". It is for the students and working people in Bangladesh who share a mess, and it starts with what they argue about most: meals and money.
 
+**Live at [bachelor-dera.vercel.app](https://bachelor-dera.vercel.app)**
+
 > **Status:** meals, bazar, rent, bills, the month-end hisab and reminders all work, in Bangla and English. The first real mess starts in January 2027. See the [roadmap](docs/roadmap.md).
 
 ## The problem
@@ -20,7 +22,7 @@ One member, the manager, usually tracks all of this in a paper khata or a spread
 
 ## The idea
 
-Bachelor Dera starts as one shared khata that every member can open on their phone. The manager writes down the bazar, members manage their own meals, and the app does the maths.
+Bachelor Dera starts as one shared khata that every member can open on their phone. Members manage their own meals, whoever did the bazar writes it down, and the app does the maths.
 
 ### How a month works
 
@@ -28,7 +30,9 @@ Bachelor Dera starts as one shared khata that every member can open on their pho
 2. **Every day.** Everyone is counted for lunch and dinner. Members turn off the ones they'll skip and add guests.
 3. **After each bazar.** The shopper's spending is entered by category, such as vegetables 180 and meat 420. The app adds it up.
 4. **Any time.** Everyone can see the current meal rate and their own balance.
-5. **Month end.** The manager closes the month, and each member sees what they owe or get back.
+5. **Month end.** Each member sees what they owe or get back, and anyone can print the month's report or save it as a PDF.
+
+Someone who moves out leaves the mess, or the manager removes them. They stay in the hisab of the months they lived there.
 
 ### The calculation
 
@@ -38,25 +42,25 @@ Bachelor Dera starts as one shared khata that every member can open on their pho
 | Total meals | 360 |
 | **Meal rate** = bazar ÷ meals | **৳50** |
 | Rahim's 55 meals × ৳50 | ৳2,750 |
-| Rahim's deposit | ৳3,000 |
+| Rahim paid for bazar himself | ৳3,000 |
 | **Rahim gets back** | **৳250** |
 
-Rent, Wi-Fi, gas and the cook's salary are split separately, so they never change the meal rate.
+Rent, Wi-Fi, gas and the cook's salary are split separately, so they never change the meal rate. A mess can turn them on, along with deposits, or leave them out.
 
 ## What it focuses on
 
-- **Openness:** every member sees every entry, and who changed it.
+- **Openness:** every member sees every entry, not only the manager.
 - **No surprises:** the meal rate is live all month, not revealed at the end.
 - **Exact money:** shares always add up to the total, down to the last paisa.
 - **Quick entry:** adding a bazar trip should be faster than writing it on paper.
 
 ## Beyond meals
 
-Once meals and money work well, the app grows to cover the rest of mess life: bazar and cleaning turns, rooms and seats, notices and voting, and finding a new member for an empty seat.
+Once meals and money work well, the app grows to cover the rest of mess life: cleaning turns, rooms and seats, notices and voting, and finding a new member for an empty seat.
 
 ## Website and app
 
-The website comes first, designed for phones. The Android and iOS app follows, using the same accounts and data.
+The website came first, designed for phones. An Android and iOS app follows, using the same accounts and data.
 
 ## Built with
 
@@ -73,7 +77,13 @@ You need Node.js 24, pnpm and PostgreSQL.
 
 On the original development computer, the project has its own database in `.postgres/`. Run `pnpm db:start` after a reboot, before `pnpm dev`.
 
+Reminders and emails are optional. `.env.example` says which settings they need.
+
 Run `pnpm check` for types, lint and tests.
+
+## Hosting
+
+The site runs on Vercel with a Neon PostgreSQL database. A push to `main` updates the database tables and goes live in a few minutes. `vercel.json` schedules the reminders and a nightly backup by email, and `scripts/restore-backup.mts` puts a backup into an empty database.
 
 ## Docs
 

@@ -4,7 +4,7 @@
 
 ## People
 
-- **Manager**: one per mess per month. Can fix any entry, makes the bazar schedule and closes the month. The role is handed over, usually monthly.
+- **Manager**: one per mess at a time. Can fix any entry, makes the bazar schedule, accepts and removes members, and will close the month once that is built. The role is handed over, usually monthly.
 - **Member**: turns their own meals on or off, adds bazar, deposits and bills, and can see every entry.
 
 There is no site-wide admin dashboard in version 1.
@@ -100,6 +100,9 @@ Rules:
 - What everyone pays together equals what is still owed to others: rent, the store and unpaid bills, less any deposits.
 - Each person's hisab reads like a paper khata: rent, bills and meals, and the total. The meal amount is their meal cost less their own bazar, so it can be a minus.
 - "Where the money goes" lists what everyone's payments cover (house rent, bazar on credit, bills) and adds up to exactly what they pay. A whole month worked out on paper is one of the tests.
+
+Closing a month isn't built yet. When it is:
+
 - A month with bazar but no meals cannot be closed.
 - A closed month is locked. Corrections go into the next month as an adjustment.
 
@@ -109,7 +112,7 @@ Any month on one page, for every member to read, print or save as PDF: the meal 
 
 ## Why did the meal rate go up?
 
-Compares a month with the one before it. The meal rate is bazar divided by meals, so the app can say exactly what moved it:
+Not built yet. Compares a month with the one before it. The meal rate is bazar divided by meals, so the app can say exactly what moved it:
 
 - **By category**: how many taka each category added to or took off every meal.
 - **Price or amount**: where quantities were written down, whether the price per kg rose or the mess bought more.
@@ -134,7 +137,7 @@ A one-minute animated film on the welcome page and at `/how-it-works`, linked in
 - Your bazar day: 19:00 the evening before, and 8:00 that morning.
 - Turned on per device. Meals and bazar can be turned off separately on the profile. Logging out turns them off on that device.
 - A reminder is only due for an hour, so a late one is never sent.
-- Phones need the site to be on https, so they work after launch. iPhones also need it on the home screen.
+- Phones need the site to be on https, so they work on the live site. iPhones also need it on the home screen.
 
 ## Version 1
 
@@ -142,16 +145,18 @@ A one-minute animated film on the welcome page and at `/how-it-works`, linked in
 2. Meals: lunch and dinner, guests, days away
 3. Bazar, deposits and shared bills
 4. Live meal rate and balances
-5. Month closing and a printable report
-6. Change history visible to all members
+5. A printable month report
+6. Removing members, leaving a mess and deleting an account
+
+All of these are built. Month closing and a change history every member can read come later.
 
 ## Later
 
 - **Duties**: cleaning schedule
-- **People**: rooms and seats, joining and leaving, emergency contacts
+- **People**: rooms and seats, emergency contacts
 - **Together**: notices, voting, complaints, house rules
 - **Empty seats**: post a vacant seat and find a new member
-- **Extras**: weekly menu, low-balance alerts, price history, WhatsApp summary, full Bangla interface
+- **Extras**: weekly menu, low-balance alerts, price history, WhatsApp summary
 
 ## Assumptions to confirm
 

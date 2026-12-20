@@ -14,10 +14,14 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 - `pnpm db:setup`: create the database if missing
 - `pnpm db:generate` then `pnpm db:migrate`: after changing the schema
 
+## Going live
+
+A push to `main` deploys to https://bachelor-dera.vercel.app and runs new migrations on the live database, which holds real people's data. Run `pnpm check` and `pnpm build` first, and keep migrations safe for existing rows. Reminders and the nightly backup are scheduled in `vercel.json`.
+
 ## Where code goes
 
 - `src/app/[lang]/`: routes only. Keep pages thin. Links leave out the language.
-- `src/features/<area>/`: UI, server actions and queries for one area (meals, mess, money, profile, reminders)
+- `src/features/<area>/`: UI, server actions and queries for one area (auth, backup, landing, meals, mess, money, profile, reminders)
 - `src/components/ui/`: shared components with no business logic
 - `src/db/schema/`: tables, exported from `index.ts`
 - `src/lib/`: small pure helpers
@@ -35,4 +39,6 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 - Read the user with `requireUser()` inside a `<Suspense>` boundary, and read a mess only through `getMyMess()`.
 - Tests that need a database use PGlite with the real migrations (see `src/features/mess/service.test.ts`).
 - Never edit a migration that has already been applied.
-- Never commit `.env.local`.
+- A new table goes in `SAVED` or `LEFT_OUT` in `src/features/backup/service.ts`, or the backup test fails. If it holds personal data, also clear it in `src/features/auth/delete-account.ts`.
+- Never delete a membership or a `user` row with mess history. Use `src/features/mess/leaving.ts` and `delete-account.ts`, so old hisab stays right.
+- Never commit `.env.local`. The repository is public, so keep real names, numbers and emails out of code, tests and docs.

@@ -1,11 +1,12 @@
 # Data model
 
-Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships`, `join_requests`, `audit_log`, `meals`, `bazar_trips`, `bazar_items`, `bazar_duties`, `deposits`, `bills`, `bill_shares`, `fixed_bills`, `rents`, `push_devices`, `reminder_settings` and `reminders_sent`. The rest is planned.
+Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `rate_limit`, `profile_images`, `messes`, `memberships`, `join_requests`, `audit_log`, `meals`, `bazar_trips`, `bazar_items`, `bazar_duties`, `deposits`, `bills`, `bill_shares`, `fixed_bills`, `rents`, `push_devices`, `reminder_settings` and `reminders_sent`. `months` and `month_results` are planned.
 
 | Table | Purpose | Key columns |
 |---|---|---|
 | user, session, account, verification | Sign-in | Defined by the auth library, plus a unique username |
-| messes | One mess | name |
+| rate_limit | Counts login tries, to slow down guessing | Defined by the auth library |
+| messes | One mess, and which money parts it uses | name, uses_bills, uses_deposits |
 | memberships | Who lives where, and when | mess_id, user_id, role, joined_on, left_on |
 | profile_images | Uploaded profile pictures, one per person. `user.image` says which picture to show | user_id, mime_type, bytes |
 | join_requests | People waiting for a manager's answer, deleted once answered | mess_id, user_id |
