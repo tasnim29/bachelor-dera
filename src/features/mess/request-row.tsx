@@ -3,17 +3,21 @@
 import { useActionState } from "react";
 import { button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
+import { Avatar } from "@/features/profile/avatar";
 import { answerRequestAction } from "./actions";
 
-type Props = { request: { id: string; name: string; username: string } };
+type Props = { request: { id: string; name: string; username: string; image: string | null } };
 
 export function RequestRow({ request }: Props) {
   const [error, answer, pending] = useActionState(answerRequestAction, null);
   return (
     <li className="space-y-3 py-4">
-      <p className="text-lg leading-snug break-words">
-        <strong className="break-all">@{request.username}</strong> ({request.name}) wants to join
-      </p>
+      <div className="flex items-center gap-3">
+        <Avatar username={request.username} image={request.image} />
+        <p className="min-w-0 text-lg leading-snug break-words">
+          <strong className="break-all">@{request.username}</strong> ({request.name}) wants to join
+        </p>
+      </div>
       <FormError>{error}</FormError>
       <form action={answer} className="flex gap-3">
         <input type="hidden" name="requestId" value={request.id} />

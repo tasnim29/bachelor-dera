@@ -23,6 +23,13 @@ There is no site-wide admin dashboard in version 1.
 - A person can wait for one mess at a time, and can cancel.
 - Logging in always uses the email, because usernames are public.
 
+## Profile
+
+- Opened from the picture at the top of every page. People change their username and picture there, and log out.
+- A picture is an uploaded GIF or photo, or one of our own animated characters. Without one, the first letter of the username is shown.
+- Photos are cropped and shrunk in the browser, which also removes GPS location. GIFs stay as they are, up to 2 MB.
+- Only logged-in people can open uploaded pictures.
+
 ## Bazar entry
 
 Manual, with no receipt photos. One bazar trip has a date, a shopper and any number of lines:

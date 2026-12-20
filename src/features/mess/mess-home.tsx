@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/ui/auto-refresh";
+import { Avatar } from "@/features/profile/avatar";
 import { RequestRow } from "./request-row";
 import type { MyMess } from "./service";
 
@@ -37,8 +38,9 @@ export function MessHome({ mess }: { mess: MyMess }) {
         )}
         <ul className="mt-3 divide-y divide-ink/15 border-y border-ink/15">
           {mess.members.map((member) => (
-            <li key={member.id} className="flex min-h-16 items-center justify-between gap-4 py-2.5">
-              <div className="min-w-0 leading-snug">
+            <li key={member.id} className="flex min-h-16 items-center gap-3 py-2.5">
+              <Avatar username={member.username} image={member.image} />
+              <div className="min-w-0 flex-1 leading-snug">
                 <p className="text-lg font-semibold break-all">@{member.username}</p>
                 <p className="break-words text-muted">
                   {member.name}

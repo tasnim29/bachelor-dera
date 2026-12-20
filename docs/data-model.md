@@ -7,6 +7,7 @@ Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in table
 | user, session, account, verification | Sign-in | Defined by the auth library, plus a unique username |
 | messes | One mess | name (phase 2 adds meal_cutoff and meal values) |
 | memberships | Who lives where, and when | mess_id, user_id, role, joined_on, left_on |
+| profile_images | Uploaded profile pictures, one per person. `user.image` says which picture to show | user_id, mime_type, bytes |
 | join_requests | People waiting for a manager's answer, deleted once answered | mess_id, user_id |
 | months | One accounting month | mess_id, starts_on, manager_id, closed_at |
 | meals | One row per member per day | month_id, membership_id, date, breakfast, lunch, dinner, guest counts |

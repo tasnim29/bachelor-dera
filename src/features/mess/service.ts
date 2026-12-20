@@ -121,7 +121,7 @@ export async function answerRequest(
   }
 }
 
-type Person = { id: string; name: string; username: string };
+type Person = { id: string; name: string; username: string; image: string | null };
 export type MyMess = {
   id: string;
   name: string;
@@ -146,6 +146,7 @@ export async function getMyMess(db: Db, userId: string): Promise<MyMess | null> 
         id: memberships.id,
         name: user.name,
         username: user.username,
+        image: user.image,
         role: memberships.role,
         userId: memberships.userId,
       })
@@ -155,7 +156,7 @@ export async function getMyMess(db: Db, userId: string): Promise<MyMess | null> 
       .orderBy(asc(memberships.role), asc(memberships.joinedOn), asc(user.name)),
     mine.role === "manager"
       ? db
-          .select({ id: joinRequests.id, name: user.name, username: user.username })
+          .select({ id: joinRequests.id, name: user.name, username: user.username, image: user.image })
           .from(joinRequests)
           .innerJoin(user, eq(user.id, joinRequests.userId))
           .where(eq(joinRequests.messId, mine.id))

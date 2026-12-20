@@ -8,7 +8,6 @@ import { Field } from "@/components/ui/field";
 import { Loading } from "@/components/ui/loading";
 import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
-import { UsernameLine } from "@/features/auth/username-line";
 import { cancelRequestAction } from "@/features/mess/actions";
 import { getMyMess, getMyRequest, listMesses } from "@/features/mess/service";
 import { CreateMessForm, MessRow } from "@/features/mess/start-forms";
@@ -53,7 +52,6 @@ async function Start({ searchParams }: { searchParams: Search }) {
         <h1 id="find-title" className="text-4xl leading-tight font-bold">
           Find your mess
         </h1>
-        <UsernameLine username={user.username} />
         {(search || messes.length > 6) && (
           <Form action="/start" className="mt-5 flex items-end gap-3">
             <div className="min-w-0 flex-1">

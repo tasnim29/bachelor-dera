@@ -49,3 +49,96 @@
     opacity: 0;
   }
 }
+
+/* Profile characters (src/features/profile/characters.tsx). */
+@layer components {
+  [class^="toon-"] {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .toon-breathe {
+      animation: toon-breathe 2.8s ease-in-out infinite alternate;
+    }
+    .toon-float {
+      animation: toon-float 2.4s ease-in-out infinite;
+    }
+    .toon-shake {
+      animation: toon-shake 1.6s linear infinite;
+    }
+    .toon-bob {
+      animation: toon-bob 0.9s ease-in-out infinite alternate;
+    }
+    .toon-sway {
+      transform-origin: 50% 50%;
+      animation: toon-sway 1.1s ease-in-out infinite alternate;
+    }
+    .toon-lid {
+      animation: toon-lid 1.8s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes toon-breathe {
+  to {
+    transform: scale(1.04, 0.95);
+  }
+}
+@keyframes toon-float {
+  0% {
+    transform: translateY(5px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+@keyframes toon-shake {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  66%,
+  78%,
+  90% {
+    transform: rotate(-5deg);
+  }
+  72%,
+  84%,
+  96% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes toon-bob {
+  to {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+@keyframes toon-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes toon-lid {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  65%,
+  85% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+}
