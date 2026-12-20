@@ -17,4 +17,5 @@ export const env = z
     SMTP_PASSWORD: z.string().min(1).transform((text) => text.replaceAll(" ", "")).optional(),
     EMAIL_FROM: z.email().optional(),
   })
-  .parse(process.env);
+  // A line left blank in .env.local counts as not set.
+  .parse(Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== "")));
