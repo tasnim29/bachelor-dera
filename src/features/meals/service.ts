@@ -1,5 +1,5 @@
 // Meal rules, free of any web framework so the mobile app can share them.
-import { and, asc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { auditLog, meals, memberships, user } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { withClearNames } from "@/features/mess/names";
@@ -117,7 +117,10 @@ export async function getUpcoming(
   const people = await db
     .select({ id: memberships.id, joinedOn: memberships.joinedOn, leftOn: memberships.leftOn })
     .from(memberships)
-    .where(and(eq(memberships.messId, mine.messId), isNull(memberships.leftOn)));
+    // Someone whose last day is today still eats today.
+    .where(
+      and(eq(memberships.messId, mine.messId), or(isNull(memberships.leftOn), gte(memberships.leftOn, today))),
+    );
   const dayOf = await savedDays(db, people.map((p) => p.id), today, last);
 
   const days = eachDay(today, addDays(today, 6)).map((date) => {

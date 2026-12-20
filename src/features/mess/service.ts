@@ -3,12 +3,16 @@ import { aliasedTable, and, asc, count, eq, ilike, isNull } from "drizzle-orm";
 import { auditLog, joinRequests, memberships, messes, user } from "@/db/schema";
 import { brokenUniqueConstraint, type Db } from "@/db/types";
 import { dhakaDate } from "@/lib/dhaka-date";
+import { startStay } from "./leaving";
 
 export type MessError =
   | "already-in-mess"
   | "already-waiting"
+  | "bad-last-day"
+  | "hand-over-first"
   | "member-gone"
   | "mess-not-found"
+  | "money-after"
   | "not-manager"
   | "request-gone";
 type Result = { ok: true } | { ok: false; error: MessError };
@@ -75,7 +79,11 @@ export async function listMesses(db: Db, search = ""): Promise<MessListing[]> {
 
 export async function requestToJoin(db: Db, userId: string, messId: string): Promise<Result> {
   if (await activeMembership(db, userId)) return fail("already-in-mess");
-  const [mess] = await db.select({ id: messes.id }).from(messes).where(eq(messes.id, messId));
+  // A mess everyone has left has no manager to answer.
+  const [mess] = await db
+    .select({ id: memberships.messId })
+    .from(memberships)
+    .where(and(eq(memberships.messId, messId), eq(memberships.role, "manager"), isNull(memberships.leftOn)));
   if (!mess) return fail("mess-not-found");
 
   const added = await db
@@ -105,6 +113,7 @@ export async function answerRequest(
   managerId: string,
   requestId: string,
   accept: boolean,
+  today = dhakaDate(),
 ): Promise<Result> {
   const mine = await activeMembership(db, managerId);
   if (mine?.role !== "manager") return fail("not-manager");
@@ -115,11 +124,7 @@ export async function answerRequest(
         .where(and(eq(joinRequests.id, requestId), eq(joinRequests.messId, mine.messId)))
         .returning({ userId: joinRequests.userId });
       if (!request) return fail("request-gone");
-      if (accept) {
-        await tx
-          .insert(memberships)
-          .values({ messId: mine.messId, userId: request.userId, joinedOn: dhakaDate() });
-      }
+      if (accept) await startStay(tx, mine.messId, request.userId, today);
       return done;
     });
   } catch (error) {
@@ -169,7 +174,7 @@ export type MyMess = {
   id: string;
   name: string;
   role: "manager" | "member";
-  members: (Person & { role: "manager" | "member"; isYou: boolean })[];
+  members: (Person & { role: "manager" | "member"; joinedOn: string; isYou: boolean })[];
   /** People waiting for an answer. Always empty unless you are the manager. */
   requests: Person[];
 };
@@ -191,6 +196,7 @@ export async function getMyMess(db: Db, userId: string): Promise<MyMess | null> 
         username: user.username,
         image: user.image,
         role: memberships.role,
+        joinedOn: memberships.joinedOn,
         userId: memberships.userId,
       })
       .from(memberships)

@@ -3,7 +3,10 @@ import { TableScene } from "@/components/art/table-scene";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { Hero } from "@/components/ui/hero";
 import { Avatar } from "@/features/profile/avatar";
+import { dhakaDate } from "@/lib/dhaka-date";
 import { getT } from "@/lib/i18n/server";
+import { LeaveMess, RemoveMember } from "./leave-buttons";
+import { earliestLastDay } from "./leaving";
 import { MakeManager } from "./make-manager";
 import { RequestRow } from "./request-row";
 import type { MyMess } from "./service";
@@ -15,6 +18,8 @@ const tints = ["bg-peach", "bg-leaf", "bg-lemon"];
 export async function MessHome({ mess, children }: { mess: MyMess; children?: ReactNode }) {
   const t = await getT();
   const alone = mess.members.length === 1;
+  const today = dhakaDate();
+  const earliest = earliestLastDay(today);
   const manager = mess.members.find((m) => m.role === "manager");
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -79,7 +84,19 @@ export async function MessHome({ mess, children }: { mess: MyMess; children?: Re
                     )}
                   </div>
                 </div>
-                {mess.role === "manager" && !member.isYou && <MakeManager member={member} />}
+                <div className="mt-auto space-y-1 empty:hidden">
+                  {member.isYou && <LeaveMess alone={alone} stuck={!alone && member.role === "manager"} />}
+                  {mess.role === "manager" && !member.isYou && (
+                    <>
+                      <MakeManager member={member} />
+                      <RemoveMember
+                        member={{ id: member.id, name: member.name }}
+                        today={today}
+                        earliest={member.joinedOn > earliest ? member.joinedOn : earliest}
+                      />
+                    </>
+                  )}
+                </div>
               </div>
             </li>
           ))}

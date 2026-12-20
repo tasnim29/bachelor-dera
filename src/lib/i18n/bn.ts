@@ -141,6 +141,20 @@ export const bn = {
   "If it wasn't you, ignore this email. Your password stays the same.":
     "আপনি না চেয়ে থাকলে এই ইমেইল বাদ দিন। পাসওয়ার্ড আগেরটাই থাকবে।",
 
+  // Deleting an account
+  "Delete my account": "অ্যাকাউন্ট মুছুন",
+  "Delete your account?": "আপনার অ্যাকাউন্ট মুছবেন?",
+  "You're still in a mess. Leave it on the home page first, then come back here.":
+    "আপনি এখনো একটি মেসে আছেন। আগে হোম পেজ থেকে মেস ছাড়ুন, তারপর এখানে আসুন।",
+  "Go to my mess": "আমার মেসে যান",
+  "Your login, email, username, picture and reminders are deleted. This can't be undone.":
+    "আপনার লগ ইন, ইমেইল, ইউজারনেম, ছবি ও রিমাইন্ডার মুছে যাবে। এটা আর ফেরানো যাবে না।",
+  "If you lived in a mess, your name stays in its old months, so your messmates' hisab stays right.":
+    "কোনো মেসে থেকে থাকলে সেখানকার পুরোনো মাসগুলোতে আপনার নাম থাকবে, যাতে মেসমেটদের হিসাব ঠিক থাকে।",
+  "Deleting…": "মোছা হচ্ছে…",
+  "Write your password again.": "পাসওয়ার্ড আবার লিখুন।",
+  "Leave your mess first, then delete your account.": "আগে মেস ছাড়ুন, তারপর অ্যাকাউন্ট মুছুন।",
+
   // Profile
   "Your profile": "আপনার প্রোফাইল",
   "Your profile, {name}": "আপনার প্রোফাইল, {name}",
@@ -248,6 +262,33 @@ export const bn = {
     "মেসমেটদের অ্যাকাউন্ট খুলে {name}-এর পাশে যোগ দিন চাপতে বলুন। আপনি এখান থেকে তাদের নেবেন।",
   "You're already in a mess. Refresh this page to open it.": "আপনি আগে থেকেই একটি মেসে আছেন। খুলতে পেজটি রিফ্রেশ করুন।",
   "You're already waiting for a mess. Cancel that first.": "আপনি আগেই একটি মেসে অনুরোধ করেছেন। আগে সেটি বাতিল করুন।",
+  Remove: "বাদ দিন",
+  "Remove {name}": "{name}-কে বাদ দিন",
+  "Remove {name} from the mess?": "{name}-কে মেস থেকে বাদ দেবেন?",
+  "Their meals stop after the last day.": "শেষ দিনের পর থেকে তাঁর মিল আর গোনা হবে না।",
+  "What they owe or get back stays in that month's hisab, with their full share of its rent and bills.":
+    "তাঁর দেনা-পাওনা সেই মাসের হিসাবে থাকবে, সেই মাসের ভাড়া ও বিলের পুরো ভাগসহ।",
+  "Their later bazar days become empty. Make the schedule again to fill them.":
+    "তাঁর পরের বাজারের দিনগুলো খালি হয়ে যাবে। পূরণ করতে আবার তালিকা বানান।",
+  "They can't open this mess any more.": "তিনি আর এই মেস খুলতে পারবেন না।",
+  "Last day here": "এখানে শেষ দিন",
+  "Leave mess": "মেস ছাড়ুন",
+  "Leave this mess?": "এই মেস ছাড়বেন?",
+  "Close this mess?": "এই মেস বন্ধ করবেন?",
+  "You're the manager. Make someone else the manager first, then you can leave.":
+    "আপনি ম্যানেজার। আগে অন্য কাউকে ম্যানেজার করুন, তারপর মেস ছাড়তে পারবেন।",
+  "Today is your last day here, and today's meals still count.": "আজই এখানে আপনার শেষ দিন। আজকের মিল গোনা হবে।",
+  "Nobody else is here, so this mess closes and nobody can open it again.":
+    "এখানে আর কেউ নেই, তাই মেসটি বন্ধ হয়ে যাবে। পরে আর কেউ খুলতে পারবে না।",
+  "What you owe or get back stays in this month's hisab. Settle it with your manager.":
+    "আপনার দেনা-পাওনা এই মাসের হিসাবে থাকবে। ম্যানেজারের সঙ্গে মিটিয়ে নিন।",
+  "You won't see this mess's hisab any more. Save the report first if you need it.":
+    "এই মেসের হিসাব আর দেখতে পাবেন না। দরকার হলে আগে রিপোর্ট সেভ করে নিন।",
+  "Pick a day between when they joined and today. It can't be before last month.":
+    "যোগ দেওয়ার দিন থেকে আজকের মধ্যে একটি দিন দিন। গত মাসের আগের দিন দেওয়া যাবে না।",
+  "Make someone else the manager first.": "আগে অন্য কাউকে ম্যানেজার করুন।",
+  "They have bazar, a bill or a deposit after that day. Pick a later day, or change that entry first.":
+    "ওই দিনের পরে তাঁর বাজার, বিল বা জমা আছে। পরের কোনো দিন দিন, বা আগে সেটি বদলান।",
   "They're not in this mess any more.": "তিনি আর এই মেসে নেই।",
   "This mess doesn't exist any more.": "এই মেসটি আর নেই।",
   "Only the manager can do this.": "শুধু ম্যানেজার এটা করতে পারেন।",

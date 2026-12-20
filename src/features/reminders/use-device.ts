@@ -54,6 +54,11 @@ export async function turnOffDevice() {
   await subscription.unsubscribe();
 }
 
+/** Stops reminders on this device once the account itself is gone. */
+export async function forgetDevice() {
+  await (await currentSubscription())?.unsubscribe();
+}
+
 /** Whether this phone or computer gets reminders, and how to change that. */
 export function useDevice(publicKey: string) {
   const t = useT();

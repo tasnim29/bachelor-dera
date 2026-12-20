@@ -23,6 +23,9 @@ There is no site-wide admin dashboard in version 1.
 - A person taps Join, and the manager accepts or declines. Nobody sees inside a mess before that.
 - A person can wait for one mess at a time, and can cancel.
 - The manager can make another member the manager, and becomes a normal member. There is always exactly one.
+- Only the manager can remove someone, and picks their last day, back to the start of last month. Anyone can leave by themselves, with today as the last day. A manager hands over first, unless nobody else is left, and then the mess closes.
+- Someone who left stays in the months they lived there, with a full share of their last month's rent and bills. Coming back in the same month continues the old stay, with no meals for the days away.
+- Deleting an account asks for the password, and the person has to leave their mess first. Their login, email, username, picture and devices are deleted. Their name stays in old months.
 - Logging in always uses the email, because usernames are public.
 - Signing up sends a welcome email with a link to confirm the address. The app works without confirming. Nobody else ever sees a person's email.
 - Forgotten password: a link by email, good for one use within an hour. It logs the person out everywhere. The page never says whether an email has an account.

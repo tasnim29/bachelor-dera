@@ -36,3 +36,4 @@ Rules:
 - `meals` is unique on (membership_id, date).
 - The database itself allows only one active mess per person and one active manager per mess.
 - Members who leave are marked with `left_on`, not deleted, so old months stay correct.
+- A deleted account with mess history keeps its `user` row with only the name. The email and username are replaced by random ones.

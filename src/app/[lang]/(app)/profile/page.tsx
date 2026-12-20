@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { FoodDoodles } from "@/components/art/food";
 import { button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
+import { DeleteAccountButton } from "@/features/auth/delete-account-button";
 import { LogoutButton } from "@/features/auth/logout-button";
 import { db } from "@/db";
-import { requireUser } from "@/features/auth/session";
+import { getLogin, requireUser } from "@/features/auth/session";
 import { UsernameLine } from "@/features/auth/username-line";
+import { activeMembership } from "@/features/mess/service";
 import { Avatar } from "@/features/profile/avatar";
 import { parsePicture } from "@/features/profile/picture";
 import { PicturePicker } from "@/features/profile/picture-picker";
@@ -20,7 +22,11 @@ export const generateMetadata = pageTitle("Your profile");
 async function Profile() {
   const t = await getT();
   const user = await requireUser();
-  const settings = await getSettings(db, user.id);
+  const [settings, login, membership] = await Promise.all([
+    getSettings(db, user.id),
+    getLogin(),
+    activeMembership(db, user.id),
+  ]);
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="rise card relative isolate flex flex-col gap-5 overflow-hidden bg-linear-to-br from-hero to-hero-end p-5 text-on-hero sm:flex-row sm:items-center sm:p-8">
@@ -59,6 +65,7 @@ async function Profile() {
           {t("Back")}
         </Link>
         <LogoutButton />
+        {login && <DeleteAccountButton email={login.email} inMess={membership !== null} />}
       </div>
     </div>
   );

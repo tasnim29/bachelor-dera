@@ -17,7 +17,7 @@ export function MakeManager({ member }: { member: { id: string; name: string } }
         type="button"
         onClick={() => dialog.current?.showModal()}
         aria-label={t("Make {name} the manager", { name: member.name })}
-        className="mt-auto min-h-11 w-full cursor-pointer rounded-control bg-surface/60 font-bold transition-colors hover:bg-surface"
+        className="min-h-11 w-full cursor-pointer rounded-control bg-surface/60 font-bold transition-colors hover:bg-surface"
       >
         {t("Make manager")}
       </button>
