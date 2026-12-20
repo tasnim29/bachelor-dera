@@ -116,7 +116,7 @@ describe("the month", () => {
     await change("karim", green.karim, today, { lunch: false, guestDinner: 1 });
     const month = (await getMonth(db, "karim", undefined, today))!;
     // Rahim: 20 days x 2. Karim: 10 days x 2, minus a lunch, plus a guest.
-    expect(month.people.map((p) => [p.username, p.total, p.isYou])).toEqual([
+    expect(month.people.map((p) => [p.name, p.total, p.isYou])).toEqual([
       ["rahim", 40, false],
       ["karim", 20, true],
     ]);
@@ -132,9 +132,9 @@ describe("the month", () => {
       .set({ leftOn: "2026-12-12" })
       .where(eq(schema.memberships.id, green.karim));
     const month = (await getMonth(db, "rahim", "2026-12", today))!;
-    expect(month.people[1]).toMatchObject({ username: "karim", total: 4 });
+    expect(month.people[1]).toMatchObject({ name: "karim", total: 4 });
     const january = (await getMonth(db, "rahim", "2027-01", "2027-01-05"))!;
-    expect(january.people.map((p) => p.username)).toEqual(["rahim"]);
+    expect(january.people.map((p) => p.name)).toEqual(["rahim"]);
     expect((await getUpcoming(db, "rahim", today))!.days[0].lunches).toBe(1);
   });
 

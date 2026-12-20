@@ -1,10 +1,14 @@
 import { sql } from "drizzle-orm";
-import { date, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 export const messes = pgTable("messes", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+  /** Whether members put money in before it is spent. Many houses settle at the end of the month instead. */
+  usesDeposits: boolean("uses_deposits").notNull().default(false),
+  /** Whether rent and shared bills are part of the hisab. When off, it is about meals only. */
+  usesBills: boolean("uses_bills").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

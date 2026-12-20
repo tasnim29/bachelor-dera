@@ -18,6 +18,7 @@ There is no site-wide admin dashboard in version 1.
 ## Usernames and joining
 
 - Everyone picks a unique username at sign-up, and a funny one is encouraged. 3 to 20 letters, numbers or `_`. Capital letters don't make it different.
+- Inside a mess, people are shown by their real name. The username is added when two people share a name, and is shown in the member list, join requests and the profile.
 - Anyone logged in can see the list of messes: name, manager's username and number of members. Nothing else is public.
 - A person taps Join, and the manager accepts or declines. Nobody sees inside a mess before that.
 - A person can wait for one mess at a time, and can cancel.
@@ -27,7 +28,7 @@ There is no site-wide admin dashboard in version 1.
 ## Profile
 
 - Opened from the picture at the top of every page. People change their username and picture there, and log out.
-- A picture is an uploaded GIF or photo, or one of our own animated characters. Without one, the first letter of the username is shown.
+- A picture is an uploaded GIF or photo, or one of our own animated characters. Without one, the first letter of their name is shown.
 - Photos are cropped and shrunk in the browser, which also removes GPS location. GIFs stay as they are, up to 2 MB.
 - Only logged-in people can open uploaded pictures.
 
@@ -51,7 +52,7 @@ Manual, with no receipt photos. One bazar trip has a date, a shopper and any num
 
 The trip total, month total and meal rate are always calculated by the app, never typed.
 
-Categories: rice, vegetables, fish, chicken, beef and mutton, eggs, dal, oil, spices, other. Each has a fixed unit, so prices per kg, piece or litre can be compared later.
+Categories: store bill (one total for everything taken from a shop on credit), rice, vegetables, fish, chicken, beef and mutton, eggs, dal, oil, spices, other. Each has a fixed unit, so prices per kg, piece or litre can be compared later.
 
 - Members add, change and delete their own trips. The manager can do this for anyone's.
 - The shopper must have lived in the mess on that day, and no entry can be in the future.
@@ -64,34 +65,38 @@ Categories: rice, vegetables, fish, chicken, beef and mutton, eggs, dal, oil, sp
 - The manager chooses who takes turns and how many days in a row, and can give any day from today on to someone else. Changes are recorded.
 - It is a plan only. Anyone can still add bazar on any day.
 
-## Deposits and shared bills
+## Rent, shared bills and deposits
 
-- Anyone can add one, for anyone. Each shows who added it, and only that person or the manager can change or delete it. Changes are recorded.
-- Bills are rent, Wi-Fi, gas, electricity, cook's salary or other. Whoever adds it chooses who shares it, and it is split equally to the exact paisa.
-- Rent that differs by room is entered as one bill per room.
+Both parts are off in a new mess, so the hisab is about meals only. The manager can turn on rent and bills, deposits, or both. Rent and bills that are turned off are kept but left out of the hisab and the report.
+
+- Each person has their own rent, written once. It stays from that month on until it changes. Members set their own, and the manager can set anyone's.
+- Anyone can add a bill or a deposit, for anyone. Each shows who added it, and only that person or the manager can change or delete it. Changes are recorded.
+- Bills are Wi-Fi, gas, electricity, cook's salary or other. Each says who paid it, or that no member has yet. Whoever adds it chooses who shares it, and it is split equally to the exact paisa.
+- Deposits already added still count after deposits are turned off.
 
 ## The hisab
 
 - Meal rate = total bazar / total meals
 - Member's meal cost = their meals x meal rate
-- Balance = deposits - meal cost - share of other bills
+- Needs to pay = meal cost - already paid, plus rent and share of bills when the mess uses them
+- Already paid = whole bills they paid for everyone + bazar from their own pocket + deposits
 
-Example: 18,000 / 360 = 50 taka. A member with 55 meals and a 3,000 deposit has 3,000 - 2,750 = 250 left, before other bills.
+Example with rent and bills on: rent 4,000, food 1,000 and a 400 share of a 1,200 electricity bill is 5,400. Whoever paid that electricity bill pays 4,200.
 
 Rules:
 
 - Guest meals count towards the member who invited the guest.
 - Rent, Wi-Fi, gas and the cook's salary are split separately and never affect the meal rate.
-- If a shopper pays from their own pocket, that amount also counts as their deposit.
+- If a shopper pays from their own pocket, that amount comes off what they pay.
 - Leftover paisa from rounding are distributed so that all shares add up exactly to the total.
-- Everyone's balances together equal the mess money left: deposits minus bazar minus bills.
-- Each person's hisab shows its parts: deposits, meals times rate, and share of bills.
+- What everyone pays together equals what is still owed to others: rent, the store and unpaid bills, less any deposits.
+- Each person's hisab shows its parts.
 - A month with bazar but no meals cannot be closed.
 - A closed month is locked. Corrections go into the next month as an adjustment.
 
 ## Month report
 
-Any month on one page, for every member to read, print or save as PDF: the meal rate, everyone's meals, food cost, bills, deposits and result, who needs to give money and who gets it back, how each shared bill was split, bazar by category, and the mess fund. A running month says which day it goes up to.
+Any month on one page, for every member to read, print or save as PDF: the meal rate, everyone's meals, rent, food, bills, what they already paid and the result, who needs to pay and who gets money back, who paid each bill and how it was split, bazar by category, and what is still to be paid to others. A running month says which day it goes up to.
 
 ## Why did the meal rate go up?
 

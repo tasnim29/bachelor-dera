@@ -57,8 +57,8 @@ export function PeoplePicker({ people, chosen, onChange }: PickerProps) {
               onChange={() => onChange(on ? chosen.filter((id) => id !== p.id) : [...chosen, p.id])}
               className="size-5 shrink-0 accent-leaf-deep"
             />
-            <Avatar username={p.username} image={p.image} className="size-9 text-base" />
-            <span className="truncate">{p.isYou ? "You" : `@${p.username}`}</span>
+            <Avatar name={p.name} image={p.image} className="size-9 text-base" />
+            <span className="truncate">{p.isYou ? "You" : p.name}</span>
           </label>
         );
       })}

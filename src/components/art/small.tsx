@@ -5,6 +5,14 @@ import { INK, line } from "./ink";
 const pen = { ...line, strokeWidth: 2.2 } as const;
 
 const categories: Record<Category, ReactNode> = {
+  store: (
+    <>
+      <path d="M8 20h32v22H8Z" fill="#fff" {...pen} />
+      <path d="M26 27h9v15h-9Z" fill="#b9602b" {...pen} />
+      <path d="M13 27h8v7h-8Z" fill="#a9d3dc" {...pen} />
+      <path d="M9 6h30l5 13c0 6-8 6-10 1-2 5-8 5-10 0-2 5-8 5-10 0-2 5-10 5-10-1Z" fill="#ff7f4a" {...pen} />
+    </>
+  ),
   rice: (
     <>
       <path d="M9 24c1-17 29-17 30 0Z" fill="#fffaf0" {...pen} />

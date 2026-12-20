@@ -55,13 +55,13 @@ export function EatersChart({ people }: { people: MonthMeals["people"] }) {
       {ranked.map((person, i) => (
         <li key={person.id} className="group flex items-center gap-3">
           <Avatar
-            username={person.username}
+            name={person.name}
             image={person.image}
             className="size-11 text-lg transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6"
           />
           <div className="min-w-0 flex-1">
             <p className="flex items-baseline justify-between gap-3">
-              <span className="truncate font-bold">{person.isYou ? "You" : `@${person.username}`}</span>
+              <span className="truncate font-bold">{person.isYou ? "You" : person.name}</span>
               <span className="font-display text-lg leading-tight font-bold tabular-nums">{person.total}</span>
             </p>
             <span aria-hidden="true" className="mt-1 block h-3 overflow-hidden rounded-full bg-raised">

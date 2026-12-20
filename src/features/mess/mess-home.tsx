@@ -22,7 +22,7 @@ export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNod
         <h1 className="text-5xl leading-none font-extrabold break-words sm:text-6xl">{mess.name}</h1>
         <p className="mt-3 text-lg font-semibold">
           {mess.members.length} {alone ? "member" : "members"}
-          {manager && (manager.isYou ? ", managed by you" : `, managed by @${manager.username}`)}
+          {manager && (manager.isYou ? ", managed by you" : `, managed by ${manager.name}`)}
         </p>
       </Hero>
 
@@ -57,13 +57,15 @@ export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNod
               <div className={`card lift flex h-full flex-col gap-4 p-4 ${tints[i % tints.length]}`}>
                 <div className="flex items-center gap-4">
                   <span className="art shrink-0">
-                    <Avatar username={member.username} image={member.image} className="size-20 text-4xl" />
+                    <Avatar name={member.name} image={member.image} className="size-20 text-4xl" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-lg leading-snug font-extrabold break-words">@{member.username}</p>
-                    <p className="break-words">
+                    <p className="text-lg leading-snug font-extrabold break-words">
                       {member.name}
                       {member.isYou && " (you)"}
+                    </p>
+                    <p className="break-words">
+                      @{member.username}
                     </p>
                     {member.role === "manager" && (
                       <span className="mt-1.5 inline-block rounded-control bg-accent px-3 py-0.5 text-sm font-bold text-on-accent">

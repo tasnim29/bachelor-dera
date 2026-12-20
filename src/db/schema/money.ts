@@ -14,6 +14,7 @@ export const bazarCategory = pgEnum("bazar_category", [
   "oil",
   "spices",
   "other",
+  "store",
 ]);
 export const paidFrom = pgEnum("paid_from", ["mess", "shopper"]);
 export const billKind = pgEnum("bill_kind", ["rent", "wifi", "gas", "electricity", "cook", "other"]);
@@ -31,7 +32,7 @@ const entry = () => ({
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** One shopping trip. When the shopper paid, its total also counts as their deposit. */
+/** One shopping trip. When the shopper paid, its total comes off what they owe. */
 export const bazarTrips = pgTable(
   "bazar_trips",
   {
@@ -96,7 +97,7 @@ export const deposits = pgTable(
   ],
 );
 
-/** Rent, Wi-Fi and so on. These never affect the meal rate. */
+/** Wi-Fi, electricity and so on. These never affect the meal rate. */
 export const bills = pgTable(
   "bills",
   {
@@ -104,6 +105,8 @@ export const bills = pgTable(
     kind: billKind("kind").notNull(),
     name: text("name"),
     amountPaisa: integer("amount_paisa").notNull(),
+    /** Who paid it for everyone. Null when no member has. */
+    paidBy: uuid("paid_by").references(() => memberships.id),
   },
   (t) => [
     index("bills_mess_id_date_idx").on(t.messId, t.date),
@@ -124,4 +127,21 @@ export const billShares = pgTable(
     amountPaisa: integer("amount_paisa").notNull(),
   },
   (t) => [primaryKey({ columns: [t.billId, t.membershipId] })],
+);
+
+/** A person's rent from one month on, until a later row changes it. */
+export const rents = pgTable(
+  "rents",
+  {
+    membershipId: uuid("membership_id")
+      .notNull()
+      .references(() => memberships.id),
+    /** The first day of the month it starts in. */
+    fromMonth: date("from_month").notNull(),
+    amountPaisa: integer("amount_paisa").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.membershipId, t.fromMonth] }),
+    check("rent_not_negative", sql`${t.amountPaisa} >= 0`),
+  ],
 );

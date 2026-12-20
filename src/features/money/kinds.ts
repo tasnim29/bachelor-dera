@@ -1,6 +1,8 @@
 // Names and sums for money. Pure, and shared by the server and the screens.
 
 export const CATEGORIES = {
+  /** One total for everything taken from a shop on credit. */
+  store: { label: "Store bill", unit: null },
   rice: { label: "Rice", unit: "kg" },
   vegetables: { label: "Vegetables", unit: "kg" },
   fish: { label: "Fish", unit: "kg" },

@@ -9,11 +9,11 @@ export async function ProfileLink() {
   return (
     <Link
       href="/profile"
-      aria-label={`Your profile, @${user.username}`}
+      aria-label={`Your profile, ${user.name}`}
       className="flex min-h-11 min-w-0 group items-center gap-2.5 font-bold"
     >
-      <span className="hidden truncate lg:inline">@{user.username}</span>
-      <Avatar username={user.username} image={user.image} className="size-11 text-xl transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
+      <span className="hidden truncate lg:inline">{user.name}</span>
+      <Avatar name={user.name} image={user.image} className="size-11 text-xl transition-transform duration-300 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
     </Link>
   );
 }

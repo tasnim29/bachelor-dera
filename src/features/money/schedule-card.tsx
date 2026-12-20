@@ -86,7 +86,7 @@ function Calendar({ first, duties, today, people, isManager }: CalendarProps) {
           const duty = duties.find((d) => d.date === date);
           const person = people.find((p) => p.id === duty?.membershipId);
           const label = `${formatDate(date, { weekday: "long", day: "numeric", month: "long" })}: ${
-            person ? (person.isYou ? "you" : `@${person.username}`) : "nobody"
+            person ? (person.isYou ? "you" : person.name) : "nobody"
           }`;
           const look = `flex min-h-16 w-full flex-col items-center gap-1 rounded-control py-1.5 text-sm leading-none font-bold ${
             person?.isYou ? "bg-peach" : "bg-raised"
@@ -94,7 +94,7 @@ function Calendar({ first, duties, today, people, isManager }: CalendarProps) {
           const face = (
             <>
               <span aria-hidden="true">{Number(date.slice(8))}</span>
-              {person && <Avatar username={person.username} image={person.image} className="size-8 text-sm" />}
+              {person && <Avatar name={person.name} image={person.image} className="size-8 text-sm" />}
             </>
           );
           return (
@@ -129,9 +129,9 @@ function Turns({ duties, people, today }: { duties: Duty[]; people: Person[]; to
         const next = days.find((d) => d.date >= today);
         return (
           <li key={person.id} className="flex items-center gap-2.5">
-            <Avatar username={person.username} image={person.image} className="size-9 text-base" />
+            <Avatar name={person.name} image={person.image} className="size-9 text-base" />
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate font-bold">{person.isYou ? "You" : `@${person.username}`}</span>
+              <span className="block truncate font-bold">{person.isYou ? "You" : person.name}</span>
               {next && (
                 <span className="text-sm text-muted">
                   {next.date === today ? "Today" : `Next ${formatDate(next.date, { weekday: "short", day: "numeric", month: "short" })}`}

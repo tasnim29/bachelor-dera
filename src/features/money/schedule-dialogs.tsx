@@ -101,8 +101,8 @@ function SwapForm({ duty, people, close }: { duty: Duty; people: Person[]; close
                 onClick={() => save(() => changeDutyAction({ date: duty.date, membershipId: person.id }))}
                 className={`flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left font-bold transition active:scale-98 disabled:cursor-wait ${current ? "bg-peach" : "bg-raised hover:bg-lemon"}`}
               >
-                <Avatar username={person.username} image={person.image} className="size-10 text-lg" />
-                <span className="min-w-0 flex-1 truncate">{person.isYou ? "You" : `@${person.username}`}</span>
+                <Avatar name={person.name} image={person.image} className="size-10 text-lg" />
+                <span className="min-w-0 flex-1 truncate">{person.isYou ? "You" : person.name}</span>
                 {current && <span className="text-sm">Now</span>}
               </button>
             </li>

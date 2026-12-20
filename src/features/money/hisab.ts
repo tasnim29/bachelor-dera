@@ -1,4 +1,4 @@
-// The hisab: who owes what. Pure, so it can be tested fully and shared with the mobile app.
+// The hisab: who pays what. Pure, so it can be tested fully and shared with the mobile app.
 import type { MonthMeals } from "@/features/meals/service";
 import { BILLS, mealRate } from "./kinds";
 import type { MoneyMonth } from "./service";
@@ -18,18 +18,28 @@ export function splitByWeight(paisa: number, weights: number[]): number[] {
   return shares;
 }
 
+type Part = { id: string; name: string; amountPaisa: number };
 export type PersonHisab = {
   id: string;
-  username: string;
+  name: string;
   image: string | null;
   isYou: boolean;
   meals: number;
-  depositPaisa: number;
+  rentPaisa: number;
   mealPaisa: number;
   billPaisa: number;
   /** Their share of each bill. */
-  bills: { id: string; name: string; sharePaisa: number }[];
-  /** Deposits minus costs. Above zero they get money back, below zero they owe it. */
+  bills: Part[];
+  /** Rent, food and bills together. */
+  costPaisa: number;
+  depositPaisa: number;
+  /** Bazar from their own pocket. */
+  bazarPaidPaisa: number;
+  /** Whole bills they paid for everyone. */
+  billsPaid: Part[];
+  /** Everything they have already put in. */
+  paidPaisa: number;
+  /** Paid minus cost. Above zero they get money back, below zero they still need to pay. */
   balancePaisa: number;
 };
 export type Hisab = {
@@ -37,9 +47,14 @@ export type Hisab = {
   ratePaisa: number | null;
   meals: number;
   bazarPaisa: number;
-  depositPaisa: number;
+  rentPaisa: number;
   billPaisa: number;
-  /** Deposits not spent yet, or below zero when the mess has spent more than it was given. */
+  depositPaisa: number;
+  paidPaisa: number;
+  /** What no member has paid yet: bazar (such as the store's bill) and bills. */
+  unpaidBazarPaisa: number;
+  unpaidBillPaisa: number;
+  /** Deposits left after everything, or below zero for what the mess still has to pay others. */
   inHandPaisa: number;
   /** Bazar that nobody can be charged for, because no meals were eaten. */
   unsharedPaisa: number;
@@ -47,44 +62,66 @@ export type Hisab = {
   you: PersonHisab;
 };
 
+const add = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
+
 /** Works out one month. `money` and `meals` must be the same month of the same mess. */
 export function workOutHisab(money: MoneyMonth, meals: Pick<MonthMeals, "people">): Hisab {
   const eaten = new Map(meals.people.map((p) => [p.id, p.total]));
   const counts = money.people.map((p) => eaten.get(p.id) ?? 0);
   const mealShares = splitByWeight(money.bazarPaisa, counts);
-  const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
+  const billName = (bill: MoneyMonth["bills"][number]) => bill.name ?? BILLS[bill.kind];
 
   const people = money.people.map((person, i): PersonHisab => {
-    const depositPaisa = sum(
-      money.deposits.filter((d) => d.membershipId === person.id).map((d) => d.amountPaisa),
-    );
+    const rentPaisa = money.rents.find((r) => r.membershipId === person.id)?.amountPaisa ?? 0;
     const bills = money.bills.flatMap((bill) =>
       bill.shares
         .filter((s) => s.membershipId === person.id)
-        .map((s) => ({ id: bill.id, name: bill.name ?? BILLS[bill.kind], sharePaisa: s.amountPaisa })),
+        .map((s) => ({ id: bill.id, name: billName(bill), amountPaisa: s.amountPaisa })),
     );
-    const billPaisa = sum(bills.map((b) => b.sharePaisa));
+    const billsPaid = money.bills
+      .filter((bill) => bill.paidBy === person.id)
+      .map((bill) => ({ id: bill.id, name: billName(bill), amountPaisa: bill.amountPaisa }));
+    const billPaisa = add(bills.map((b) => b.amountPaisa));
+    const depositPaisa = add(
+      money.deposits.filter((d) => d.membershipId === person.id).map((d) => d.amountPaisa),
+    );
+    const bazarPaidPaisa = add(
+      money.trips.filter((t) => t.paidFrom === "shopper" && t.shopperId === person.id).map((t) => t.totalPaisa),
+    );
+    const costPaisa = rentPaisa + mealShares[i] + billPaisa;
+    const paidPaisa = depositPaisa + bazarPaidPaisa + add(billsPaid.map((b) => b.amountPaisa));
     return {
       ...person,
       meals: counts[i],
-      depositPaisa,
+      rentPaisa,
       mealPaisa: mealShares[i],
       billPaisa,
       bills,
-      balancePaisa: depositPaisa - mealShares[i] - billPaisa,
+      costPaisa,
+      depositPaisa,
+      bazarPaidPaisa,
+      billsPaid,
+      paidPaisa,
+      balancePaisa: paidPaisa - costPaisa,
     };
   });
 
-  const depositPaisa = sum(people.map((p) => p.depositPaisa));
-  const billPaisa = sum(people.map((p) => p.billPaisa));
+  const total = (pick: (p: PersonHisab) => number) => add(people.map(pick));
+  const rentPaisa = total((p) => p.rentPaisa);
+  const billPaisa = total((p) => p.billPaisa);
+  const paidPaisa = total((p) => p.paidPaisa);
   return {
-    ratePaisa: mealRate(money.bazarPaisa, sum(counts)),
-    meals: sum(counts),
+    ratePaisa: mealRate(money.bazarPaisa, add(counts)),
+    meals: add(counts),
     bazarPaisa: money.bazarPaisa,
-    depositPaisa,
+    rentPaisa,
     billPaisa,
-    inHandPaisa: depositPaisa - money.bazarPaisa - billPaisa,
-    unsharedPaisa: money.bazarPaisa - sum(mealShares),
+    depositPaisa: total((p) => p.depositPaisa),
+    paidPaisa,
+    unpaidBazarPaisa: money.bazarPaisa - total((p) => p.bazarPaidPaisa),
+    unpaidBillPaisa: billPaisa - total((p) => add(p.billsPaid.map((b) => b.amountPaisa))),
+    inHandPaisa: paidPaisa - rentPaisa - money.bazarPaisa - billPaisa,
+    unsharedPaisa: money.bazarPaisa - add(mealShares),
     people,
     you: people.find((p) => p.isYou)!,
   };

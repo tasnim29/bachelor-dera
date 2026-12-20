@@ -15,7 +15,7 @@ export function DutyToday({ schedule: { today, people, months } }: { schedule: S
       <span className="min-w-0">
         {shopper && (
           <span className="block font-display text-xl leading-tight font-bold break-words">
-            {shopper.isYou ? "It's your bazar day today" : `@${shopper.username} does the bazar today`}
+            {shopper.isYou ? "It's your bazar day today" : `${shopper.name} does the bazar today`}
           </span>
         )}
         {mine && (

@@ -19,7 +19,7 @@ async function Profile() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="rise card relative isolate flex flex-col gap-5 overflow-hidden bg-linear-to-br from-hero to-hero-end p-5 text-on-hero sm:flex-row sm:items-center sm:p-8">
         <FoodDoodles id="profile-doodles" />
-        <Avatar username={user.username} image={user.image} className="size-36 -rotate-3 rounded-card text-7xl shadow-lift transition-transform duration-500 ease-spring hover:rotate-3 hover:scale-105" />
+        <Avatar name={user.name} image={user.image} className="size-36 -rotate-3 rounded-card text-7xl shadow-lift transition-transform duration-500 ease-spring hover:rotate-3 hover:scale-105" />
         <div className="min-w-0 flex-1">
           <h1 className="text-5xl leading-none font-extrabold break-words">{user.name}</h1>
           <UsernameLine username={user.username} />

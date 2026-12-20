@@ -10,6 +10,8 @@ import {
   getMoney,
   saveBill,
   saveDeposit,
+  saveMoneySettings,
+  saveRents,
   saveTrip,
   type Line,
   type PaidFrom,
@@ -31,7 +33,7 @@ beforeEach(async () => {
   );
   const [a, b] = await db
     .insert(schema.messes)
-    .values([{ name: "Green" }, { name: "Blue" }])
+    .values([{ name: "Green", usesBills: true }, { name: "Blue" }])
     .returning();
   const [rahim, karim, salma] = await db
     .insert(schema.memberships)
@@ -71,14 +73,17 @@ describe("bazar", () => {
     expect(await actions()).toEqual(["bazar.added"]);
   });
 
-  it("counts own-pocket bazar as the shopper's deposit, and follows later changes", async () => {
+  it("remembers when the shopper paid", async () => {
     await saveTrip(db, "karim", null, trip("karim", today, [rice], "shopper"), today);
-    const [deposit] = (await money("karim")).deposits;
-    expect(deposit).toMatchObject({ membershipId: ids.karim, amountPaisa: 650_00, fromBazar: true });
-    await saveTrip(db, "karim", deposit.id, trip("karim", today, [fish], "shopper"), today);
-    expect((await money("karim")).deposits).toMatchObject([{ amountPaisa: 800_00 }]);
-    await saveTrip(db, "karim", deposit.id, trip("karim", today, [fish]), today);
-    expect((await money("karim")).deposits).toEqual([]);
+    const seen = await money("rahim");
+    expect(seen.trips).toMatchObject([{ paidFrom: "shopper", shopperId: ids.karim }]);
+    expect(seen.deposits).toEqual([]);
+  });
+
+  it("takes one total for a store's bill", async () => {
+    const store: Line = { category: "store", name: "Bhai Bhai Store", amountPaisa: 2340_00, quantityMilli: null };
+    expect(await saveTrip(db, "karim", null, trip("karim", today, [store]), today)).toEqual(ok);
+    expect((await money("karim")).bazarPaisa).toBe(2340_00);
   });
 
   it("keeps members to their own trips, and the manager free to fix any", async () => {
@@ -112,7 +117,7 @@ describe("bazar", () => {
     expect((await money("rahim")).bazarPaisa).toBe(0);
     const november = await money("rahim", "2026-11");
     expect(november).toMatchObject({ month: "2026-11", bazarPaisa: 1450_00 });
-    expect(november.people.map((p) => p.username)).toEqual(["rahim"]);
+    expect(november.people.map((p) => p.name)).toEqual(["rahim"]);
   });
 });
 
@@ -131,7 +136,7 @@ describe("deposits", () => {
     const karims = { ...give, membershipId: ids.karim };
     expect(await saveDeposit(db, "rahim", null, karims, today)).toEqual(ok);
     const [added] = (await money("karim")).deposits;
-    expect(added).toMatchObject({ ...karims, fromBazar: false, addedBy: "rahim", canEdit: false });
+    expect(added).toMatchObject({ ...karims, addedBy: "rahim", canEdit: false });
     expect(await saveDeposit(db, "karim", added.id, karims, today)).toEqual(no("not-allowed"));
     expect(await saveDeposit(db, "rahim", added.id, { ...karims, amountPaisa: 1 }, today)).toEqual(ok);
     expect(await deleteDeposit(db, "karim", added.id)).toEqual(no("not-allowed"));
@@ -149,7 +154,7 @@ describe("deposits", () => {
 });
 
 describe("bills", () => {
-  const wifi = { date: today, kind: "wifi" as const, name: null, amountPaisa: 1000_01 };
+  const wifi = { date: today, kind: "wifi" as const, name: null, amountPaisa: 1000_01, paidBy: null };
 
   it("split exactly between the chosen people and stay out of bazar", async () => {
     const both = { ...wifi, memberIds: [ids.karim, ids.rahim] };
@@ -178,9 +183,70 @@ describe("bills", () => {
     expect(await deleteBill(db, "karim", bill.id)).toEqual(ok);
   });
 
+  it("remember who paid, who must be from this mess", async () => {
+    const paid = (paidBy: string) => saveBill(db, "karim", null, { ...wifi, paidBy, memberIds: [ids.rahim] }, today);
+    expect(await paid(ids.salma)).toEqual(no("bad-person"));
+    expect(await paid(ids.karim)).toEqual(ok);
+    expect((await money("rahim")).bills[0].paidBy).toBe(ids.karim);
+  });
+
   it("can't include people from outside, or nobody", async () => {
     const bad = (memberIds: string[]) => saveBill(db, "rahim", null, { ...wifi, memberIds }, today);
     expect(await bad([ids.rahim, ids.salma])).toEqual(no("bad-person"));
     expect(await bad([])).toEqual(no("bad-person"));
+  });
+});
+
+describe("rent", () => {
+  const set = (who: Who, month: string, ...rents: [Who, number][]) =>
+    saveRents(db, who, { month, rents: rents.map(([p, amountPaisa]) => ({ membershipId: ids[p], amountPaisa })) }, today);
+  const rentOf = async (who: Who, month: string) =>
+    (await money(who, month)).rents.find((r) => r.membershipId === ids[who])?.amountPaisa;
+
+  it("stays from its month on until it changes", async () => {
+    expect(await set("rahim", "2026-11", ["rahim", 4000_00])).toEqual(ok);
+    expect(await rentOf("rahim", "2026-12")).toBe(4000_00);
+    expect(await set("rahim", "2026-12", ["rahim", 4500_00])).toEqual(ok);
+    expect(await rentOf("rahim", "2026-11")).toBe(4000_00);
+    expect(await rentOf("rahim", "2026-12")).toBe(4500_00);
+    expect(await set("rahim", "2026-12", ["rahim", 0])).toEqual(ok);
+    expect((await money("rahim")).rents).toEqual([]);
+  });
+
+  it("is set by each member for themselves, and by the manager for anyone here that month", async () => {
+    expect(await set("karim", "2026-12", ["karim", 3000_00])).toEqual(ok);
+    expect(await set("karim", "2026-12", ["rahim", 1])).toEqual(no("not-allowed"));
+    expect(await set("rahim", "2026-12", ["karim", 3200_00], ["rahim", 4000_00])).toEqual(ok);
+    expect(await rentOf("karim", "2026-12")).toBe(3200_00);
+    expect(await set("rahim", "2026-11", ["karim", 1])).toEqual(no("bad-person"));
+    expect(await set("rahim", "2026-12", ["salma", 1])).toEqual(no("bad-person"));
+    expect(await set("rahim", "2027-01", ["rahim", 1])).toEqual(no("bad-date"));
+    expect((await money("salma")).rents).toEqual([]);
+  });
+
+  it("is only recorded when something changed", async () => {
+    await set("karim", "2026-12", ["karim", 3000_00]);
+    await set("karim", "2026-12", ["karim", 3000_00]);
+    expect(await actions()).toEqual(["rent.changed"]);
+  });
+});
+
+describe("what the mess keeps track of", () => {
+  it("is chosen by the manager, for their own mess", async () => {
+    expect((await money("karim")).usesDeposits).toBe(false);
+    expect(await saveMoneySettings(db, "karim", { usesDeposits: true })).toEqual(no("not-allowed"));
+    expect(await saveMoneySettings(db, "rahim", { usesDeposits: true })).toEqual(ok);
+    expect(await money("karim")).toMatchObject({ usesDeposits: true, usesBills: true });
+    expect(await money("salma")).toMatchObject({ usesDeposits: false, usesBills: false });
+  });
+
+  it("leaves rent and bills out while they are off, without losing them", async () => {
+    const bill = { date: today, kind: "gas" as const, name: null, amountPaisa: 900_00, paidBy: ids.karim };
+    await saveBill(db, "karim", null, { ...bill, memberIds: [ids.karim] }, today);
+    await saveRents(db, "karim", { month: "2026-12", rents: [{ membershipId: ids.karim, amountPaisa: 1 }] }, today);
+    await saveMoneySettings(db, "rahim", { usesBills: false });
+    expect(await money("karim")).toMatchObject({ bills: [], rents: [] });
+    await saveMoneySettings(db, "rahim", { usesBills: true });
+    expect(await money("karim")).toMatchObject({ bills: [{ amountPaisa: 900_00 }], rents: [{ amountPaisa: 1 }] });
   });
 });

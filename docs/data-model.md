@@ -1,6 +1,6 @@
 # Data model
 
-Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships`, `join_requests`, `audit_log`, `meals`, `bazar_trips`, `bazar_items`, `bazar_duties`, `deposits`, `bills` and `bill_shares`. The rest is planned.
+Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships`, `join_requests`, `audit_log`, `meals`, `bazar_trips`, `bazar_items`, `bazar_duties`, `deposits`, `bills`, `bill_shares` and `rents`. The rest is planned.
 
 | Table | Purpose | Key columns |
 |---|---|---|
@@ -15,7 +15,8 @@ Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in table
 | bazar_items | Lines of a trip | trip_id, position, category, name, amount_paisa, quantity_milli |
 | bazar_duties | Whose turn it is to do the bazar | mess_id, date, membership_id |
 | deposits | Money put in by members, without own-pocket bazar | mess_id, membership_id, date, amount_paisa, created_by |
-| bills, bill_shares | Rent, Wi-Fi, salary and so on | mess_id, kind, name, date, amount_paisa, created_by / bill_id, membership_id, amount_paisa |
+| rents | Each person's rent from a month on | membership_id, from_month, amount_paisa |
+| bills, bill_shares | Wi-Fi, electricity, salary and so on | mess_id, kind, name, date, amount_paisa, paid_by, created_by / bill_id, membership_id, amount_paisa |
 | month_results | Frozen result for each member at closing | month_id, membership_id, meals, meal_cost_paisa, balance_paisa |
 | audit_log | Who changed what | mess_id, actor_id, action, before, after, created_at |
 
@@ -23,7 +24,7 @@ Rules:
 
 - Money is an integer number of paisa. Never use floats.
 - Quantities are thousandths of the category's unit, so 2.5 kg is 2500.
-- Bazar paid from the shopper's own pocket is never copied into `deposits`. It is added when deposits are read, so the two can't disagree.
+- Bazar and bills a member paid are never copied into `deposits`. The hisab reads them where they are, so the two can't disagree.
 - Entries belong to the month of their date.
 - Meals are whole numbers.
 - Meal and bazar dates are `date`. "Today" is always the date in Asia/Dhaka.

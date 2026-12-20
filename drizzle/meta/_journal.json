@@ -64,6 +64,13 @@
       "when": 1797761231366,
       "tag": "0008_bazar_duties",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797765235008,
+      "tag": "0009_rent_and_payers",
+      "breakpoints": true
     }
   ]
 }

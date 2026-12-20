@@ -36,8 +36,8 @@ export function MonthTable({ month }: { month: MonthMeals }) {
               </th>
               {month.people.map((p) => (
                 <th key={p.id} scope="col" className="max-w-28 min-w-20 px-2 py-3 font-normal">
-                  <Avatar username={p.username} image={p.image} className="size-11 text-lg" />
-                  <span className="mt-1 block truncate text-sm font-bold">{p.isYou ? "You" : `@${p.username}`}</span>
+                  <Avatar name={p.name} image={p.image} className="size-11 text-lg" />
+                  <span className="mt-1 block truncate text-sm font-bold">{p.isYou ? "You" : p.name}</span>
                   <span className="block font-display text-2xl font-extrabold">{p.total}</span>
                 </th>
               ))}
@@ -70,7 +70,7 @@ export function MonthTable({ month }: { month: MonthMeals }) {
                       {month.canEdit ? (
                         <button
                           type="button"
-                          aria-label={`@${p.username}, ${longDate(row.date)}: ${describe(cell)}. Change`}
+                          aria-label={`${p.name}, ${longDate(row.date)}: ${describe(cell)}. Change`}
                           onClick={() => {
                             setOpen({ person: i, date: row.date });
                             dialog.current?.showModal();
@@ -101,7 +101,7 @@ export function MonthTable({ month }: { month: MonthMeals }) {
         {person && day && (
           <>
             <h2 id="edit-day-title" className="text-2xl font-bold break-words">
-              @{person.username}
+              {person.name}
             </h2>
             <p className="mt-1 mb-5 text-muted">{longDate(open.date)}</p>
             <DayControls key={`${person.id} ${open.date}`} membershipId={person.id} date={open.date} label={longDate(open.date)} day={day} big />

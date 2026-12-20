@@ -4,16 +4,17 @@ import { useState, type FormEvent } from "react";
 import { BillArt } from "@/components/art/small";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { Field, SelectField } from "@/components/ui/field";
+import { formatDate } from "@/lib/dates";
 import { formatTaka, parseTaka } from "@/lib/money";
-import { saveBillAction, saveDepositAction } from "./actions";
+import { saveBillAction, saveDepositAction, saveRentsAction } from "./actions";
 import { Choice, FormFooter, PeoplePicker, useSave } from "./form-parts";
 import { BILLS, BILL_KEYS, MAX_NAME, type BillKind } from "./kinds";
-import type { Bill, Deposit, Person } from "./service";
+import type { Bill, Deposit, Person, Rent } from "./service";
 
 type Shared = { people: Person[]; today: string; startDate: string };
 type Closing = { close: () => void };
 
-const who = (person: Person) => (person.isYou ? "You" : `@${person.username}`);
+const who = (person: Person) => (person.isYou ? "You" : person.name);
 const amountProps = { label: "Amount in taka", name: "amount", inputMode: "decimal", autoComplete: "off", required: true } as const;
 
 export function DepositDialog({ className, ...shared }: Shared & { className: string; deposit?: Deposit }) {
@@ -82,7 +83,7 @@ export function BillDialog({ className, ...shared }: Shared & { className: strin
 
 function BillFields({ people, today, startDate, bill, close }: Shared & Closing & { bill?: Bill }) {
   const { error, pending, save } = useSave(close);
-  const [kind, setKind] = useState<BillKind>(bill?.kind ?? "rent");
+  const [kind, setKind] = useState<BillKind>(bill?.kind ?? "electricity");
   const [amount, setAmount] = useState(bill ? String(bill.amountPaisa / 100) : "");
   const [payers, setPayers] = useState(() => bill?.shares.map((s) => s.membershipId) ?? people.map((p) => p.id));
   const paisa = parseTaka(amount);
@@ -96,17 +97,21 @@ function BillFields({ people, today, startDate, bill, close }: Shared & Closing 
         name: String(form.get("name") ?? ""),
         kind,
         amount,
+        paidBy: String(form.get("paidBy")),
         memberIds: payers,
       }),
     );
   }
+
+  // Rent has its own form. Bills saved as rent before that can still be edited.
+  const kinds = BILL_KEYS.filter((key) => key !== "rent" || bill?.kind === "rent");
 
   return (
     <form onSubmit={submit} className="space-y-4">
       <fieldset>
         <legend className="mb-2 font-bold">What is it for?</legend>
         <div className="grid grid-cols-3 gap-2">
-          {BILL_KEYS.map((key) => (
+          {kinds.map((key) => (
             <Choice key={key} name="kind" value={key} checked={kind === key} onChoose={() => setKind(key)}>
               <span className="grid justify-items-center gap-1 text-sm">
                 <BillArt name={key} className="size-9" />
@@ -123,6 +128,18 @@ function BillFields({ people, today, startDate, bill, close }: Shared & Closing 
         <Field {...amountProps} value={amount} onChange={(e) => setAmount(e.target.value)} />
         <Field label="Date" name="date" type="date" max={today} defaultValue={bill?.date ?? startDate} required />
       </div>
+      <SelectField
+        label="Who paid it?"
+        name="paidBy"
+        defaultValue={bill ? (bill.paidBy ?? "") : people.find((p) => p.isYou)?.id}
+      >
+        {people.map((p) => (
+          <option key={p.id} value={p.id}>
+            {who(p)}
+          </option>
+        ))}
+        <option value="">No member yet</option>
+      </SelectField>
       <fieldset>
         <legend className="mb-2 font-bold">Who shares it?</legend>
         <PeoplePicker people={people} chosen={payers} onChange={setPayers} />
@@ -139,6 +156,53 @@ function BillFields({ people, today, startDate, bill, close }: Shared & Closing 
         submit={bill ? "Save changes" : "Save bill"}
         entry={bill && { kind: "bill", id: bill.id }}
       />
+    </form>
+  );
+}
+
+type RentProps = { month: string; people: Person[]; rents: Rent[]; isManager: boolean };
+
+/** The manager sets everyone's rent. Members set their own. */
+export function RentDialog({ className, ...props }: RentProps & { className: string }) {
+  const title = props.isManager ? "Set everyone's rent" : "Set your rent";
+  return (
+    <DialogButton label={props.rents.length ? "Change rent" : "Set rent"} title={title} className={className}>
+      {(close) => <RentFields {...props} close={close} />}
+    </DialogButton>
+  );
+}
+
+function RentFields({ month, people, rents, isManager, close }: RentProps & Closing) {
+  const { error, pending, save } = useSave(close);
+  const shown = isManager ? people : people.filter((p) => p.isYou);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    save(() =>
+      saveRentsAction({ month, rents: shown.map((p) => ({ membershipId: p.id, amount: String(form.get(p.id)) })) }),
+    );
+  }
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-muted">
+        Rent for one month, in taka. It stays the same from {formatDate(`${month}-01`, { month: "long" })} on, until
+        someone changes it.
+      </p>
+      {shown.map((p) => {
+        const rent = rents.find((r) => r.membershipId === p.id);
+        return (
+          <Field
+            key={p.id}
+            label={isManager ? who(p) : "Your rent"}
+            name={p.id}
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="No rent"
+            defaultValue={rent && rent.amountPaisa / 100}
+          />
+        );
+      })}
+      <FormFooter error={error} pending={pending} save={save} submit="Save rent" />
     </form>
   );
 }

@@ -15,6 +15,7 @@ type Shared = {
   people: Person[];
   myId: string;
   isManager: boolean;
+  usesDeposits: boolean;
   /** The newest day that can be chosen, and the day a new trip starts on. */
   today: string;
   startDate: string;
@@ -36,7 +37,7 @@ export function TripDialog({ className, ...shared }: Shared & { className: strin
   );
 }
 
-function TripForm({ people, myId, isManager, today, startDate, trip, close }: Shared & { close: () => void }) {
+function TripForm({ people, myId, isManager, usesDeposits, today, startDate, trip, close }: Shared & { close: () => void }) {
   const { error, pending, save } = useSave(close);
   const [shopperId, setShopperId] = useState(trip?.shopperId ?? myId);
   const [paidFrom, setPaidFrom] = useState<PaidFrom>(trip?.paidFrom ?? "mess");
@@ -171,7 +172,7 @@ function TripForm({ people, myId, isManager, today, startDate, trip, close }: Sh
           >
             {people.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.isYou ? "You" : `@${p.username}`}
+                {p.isYou ? "You" : p.name}
               </option>
             ))}
           </SelectField>
@@ -179,10 +180,10 @@ function TripForm({ people, myId, isManager, today, startDate, trip, close }: Sh
       </div>
 
       <fieldset>
-        <legend className="mb-2 font-bold">Whose money was it?</legend>
+        <legend className="mb-2 font-bold">Who paid?</legend>
         <div className="grid grid-cols-2 gap-2">
           <Choice name="paidFrom" value="mess" checked={paidFrom === "mess"} onChoose={() => setPaidFrom("mess")}>
-            Mess money
+            {usesDeposits ? "Mess fund" : "Store, to pay later"}
           </Choice>
           <Choice
             name="paidFrom"
@@ -190,12 +191,12 @@ function TripForm({ people, myId, isManager, today, startDate, trip, close }: Sh
             checked={paidFrom === "shopper"}
             onChoose={() => setPaidFrom("shopper")}
           >
-            {shopper?.isYou ? "My own money" : "Their own money"}
+            {shopper?.isYou ? "I did" : shopper?.name}
           </Choice>
         </div>
         {paidFrom === "shopper" && (
           <p className="mt-2 text-sm text-muted">
-            This also counts as {shopper?.isYou ? "your" : `@${shopper?.username}'s`} deposit.
+            This comes off what {shopper?.isYou ? "you pay" : `${shopper?.name} pays`} this month.
           </p>
         )}
       </fieldset>

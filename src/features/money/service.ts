@@ -1,8 +1,9 @@
-// Bazar, deposits and bills, free of any web framework so the mobile app can share them.
+// Bazar, rent, bills and deposits, free of any web framework so the mobile app can share them.
 import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
-import { auditLog, bazarItems, bazarTrips, billShares, bills, deposits, memberships, user } from "@/db/schema";
+import { auditLog, bazarItems, bazarTrips, billShares, bills, deposits, memberships, messes, rents, user } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { livedHere } from "@/features/meals/service";
+import { withClearNames } from "@/features/mess/names";
 import { activeMembership } from "@/features/mess/service";
 import { lastDayOf } from "@/lib/dates";
 import { dhakaDate } from "@/lib/dhaka-date";
@@ -28,8 +29,11 @@ export type BillInput = {
   kind: BillKind;
   name: string | null;
   amountPaisa: number;
+  /** Who paid it for everyone, or null when no member has. */
+  paidBy: string | null;
   memberIds: string[];
 };
+export type Rent = { membershipId: string; amountPaisa: number };
 
 type Actor = NonNullable<Awaited<ReturnType<typeof activeMembership>>> & { userId: string };
 
@@ -42,22 +46,25 @@ export const record = (db: Db, actor: Actor, change: { action: string; before?: 
   db.insert(auditLog).values({ messId: actor.messId, actorId: actor.userId, ...change });
 
 /** Everyone who has ever lived in the mess, first to join first. */
-export const roster = (db: Db, messId: string) =>
-  db
-    .select({
-      id: memberships.id,
-      userId: memberships.userId,
-      joinedOn: memberships.joinedOn,
-      leftOn: memberships.leftOn,
-      username: user.username,
-      image: user.image,
-    })
-    .from(memberships)
-    .innerJoin(user, eq(user.id, memberships.userId))
-    .where(eq(memberships.messId, messId))
-    .orderBy(asc(memberships.joinedOn), asc(user.username));
+export const roster = async (db: Db, messId: string) =>
+  withClearNames(
+    await db
+      .select({
+        id: memberships.id,
+        userId: memberships.userId,
+        joinedOn: memberships.joinedOn,
+        leftOn: memberships.leftOn,
+        name: user.name,
+        username: user.username,
+        image: user.image,
+      })
+      .from(memberships)
+      .innerJoin(user, eq(user.id, memberships.userId))
+      .where(eq(memberships.messId, messId))
+      .orderBy(asc(memberships.joinedOn), asc(user.name)),
+  );
 
-/** Deposits and bills belong to a month, so living here for part of it is enough. */
+/** Rent, bills and deposits belong to a month, so living here for part of it is enough. */
 function livedInMonthOf(stay: { joinedOn: string; leftOn: string | null }, date: string) {
   const month = date.slice(0, 7);
   return stay.joinedOn.slice(0, 7) <= month && (!stay.leftOn || stay.leftOn.slice(0, 7) >= month);
@@ -218,6 +225,7 @@ const billColumns = {
   kind: bills.kind,
   name: bills.name,
   amountPaisa: bills.amountPaisa,
+  paidBy: bills.paidBy,
 };
 const shareColumns = { membershipId: billShares.membershipId, amountPaisa: billShares.amountPaisa };
 
@@ -246,6 +254,9 @@ export async function saveBill(
   if (bill.date > today || bill.date.slice(0, 7) < everyone[0].joinedOn.slice(0, 7)) return fail("bad-date");
   const payers = everyone.filter((p) => memberIds.includes(p.id) && livedInMonthOf(p, bill.date));
   if (!payers.length || payers.length !== new Set(memberIds).size) return fail("bad-person");
+  if (bill.paidBy && !everyone.some((p) => p.id === bill.paidBy && livedInMonthOf(p, bill.date))) {
+    return fail("bad-person");
+  }
   const amounts = splitEvenly(bill.amountPaisa, payers.length);
   const shares = payers.map((p, i) => ({ membershipId: p.id, amountPaisa: amounts[i] }));
 
@@ -288,17 +299,80 @@ export async function deleteBill(db: Db, userId: string, id: string): Promise<Re
   });
 }
 
-export type Person = { id: string; username: string; image: string | null; isYou: boolean };
+/** The rent each person pays in a month: the newest amount set for that month or an earlier one. */
+async function rentsIn(db: Db, messId: string, month: string): Promise<Rent[]> {
+  const rows = await db
+    .select({ membershipId: rents.membershipId, amountPaisa: rents.amountPaisa })
+    .from(rents)
+    .innerJoin(memberships, eq(memberships.id, rents.membershipId))
+    .where(and(eq(memberships.messId, messId), lte(rents.fromMonth, `${month}-01`)))
+    .orderBy(desc(rents.fromMonth));
+  return rows.filter((row, i) => rows.findIndex((r) => r.membershipId === row.membershipId) === i);
+}
+
+/** Sets rent from a month on. Members set their own, and the manager can set anyone's. */
+export async function saveRents(
+  db: Db,
+  userId: string,
+  { month, rents: wanted }: { month: string; rents: Rent[] },
+  today = dhakaDate(),
+): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager" && wanted.some((r) => r.membershipId !== actor.id)) return fail("not-allowed");
+  if (month > today.slice(0, 7)) return fail("bad-date");
+  const fromMonth = `${month}-01`;
+  const here = (await roster(db, actor.messId)).filter((p) => livedInMonthOf(p, fromMonth));
+  if (!wanted.every((r) => here.some((p) => p.id === r.membershipId))) return fail("bad-person");
+
+  return db.transaction(async (tx) => {
+    const now = await rentsIn(tx, actor.messId, month);
+    const paying = (id: string) => now.find((r) => r.membershipId === id)?.amountPaisa ?? 0;
+    const changed = wanted.filter((r) => r.amountPaisa !== paying(r.membershipId));
+    if (!changed.length) return done;
+    for (const { membershipId, amountPaisa } of changed) {
+      await tx
+        .insert(rents)
+        .values({ membershipId, fromMonth, amountPaisa })
+        .onConflictDoUpdate({ target: [rents.membershipId, rents.fromMonth], set: { amountPaisa } });
+    }
+    const before = changed.map(({ membershipId }) => ({ membershipId, amountPaisa: paying(membershipId) }));
+    await record(tx, actor, { action: "rent.changed", before: { month, rents: before }, after: { month, rents: changed } });
+    return done;
+  });
+}
+
+export type MoneySettings = { usesDeposits: boolean; usesBills: boolean };
+
+/**
+ * Chooses what this mess keeps track of. Nothing is deleted by turning something off:
+ * deposits already written down still count, while rent and bills are left out until turned on again.
+ */
+export async function saveMoneySettings(
+  db: Db,
+  userId: string,
+  settings: Partial<MoneySettings>,
+): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager") return fail("not-allowed");
+  return db.transaction(async (tx) => {
+    await tx.update(messes).set(settings).where(eq(messes.id, actor.messId));
+    await record(tx, actor, { action: "mess.money_settings", after: settings });
+    return done;
+  });
+}
+
+export type Person = { id: string; name: string; image: string | null; isYou: boolean };
 export type Trip = TripInput & { id: string; totalPaisa: number; canEdit: boolean };
-/** `addedBy` is a username. */
+/** `addedBy` is a name. */
 type Added = { canEdit: boolean; addedBy: string | null };
-/** `fromBazar` marks bazar the person paid for themselves. Its id is the trip's. */
-export type Deposit = DepositInput & Added & { id: string; fromBazar: boolean };
+export type Deposit = DepositInput & Added & { id: string };
 export type Bill = Omit<BillInput, "memberIds"> & Added & {
   id: string;
   shares: { membershipId: string; amountPaisa: number }[];
 };
-export type MoneyMonth = {
+export type MoneyMonth = MoneySettings & {
   month: string;
   firstMonth: string;
   today: string;
@@ -312,7 +386,10 @@ export type MoneyMonth = {
   /** Newest first, as are deposits and bills. */
   trips: Trip[];
   deposits: Deposit[];
+  /** Empty while the mess leaves bills and rent out, as is `rents`. */
   bills: Bill[];
+  /** Only people who have a rent set. */
+  rents: Rent[];
 };
 
 const sum = (rows: { amountPaisa: number }[]) => rows.reduce((total, row) => total + row.amountPaisa, 0);
@@ -333,7 +410,7 @@ export async function getMoney(
   const from = `${month}-01`;
   const to = lastDayOf(month);
 
-  const [tripRows, depositRows, billRows] = await Promise.all([
+  const [tripRows, depositRows, billRows, rentRows, [mess]] = await Promise.all([
     db
       .select()
       .from(bazarTrips)
@@ -349,6 +426,11 @@ export async function getMoney(
       .from(bills)
       .where(and(eq(bills.messId, actor.messId), gte(bills.date, from), lte(bills.date, to)))
       .orderBy(desc(bills.date), desc(bills.createdAt)),
+    rentsIn(db, actor.messId, month),
+    db
+      .select({ usesDeposits: messes.usesDeposits, usesBills: messes.usesBills })
+      .from(messes)
+      .where(eq(messes.id, actor.messId)),
   ]);
   const [itemRows, shareRows] = await Promise.all([
     db
@@ -371,21 +453,12 @@ export async function getMoney(
   for (const { item } of itemRows) {
     spent.set(item.category, (spent.get(item.category) ?? 0) + item.amountPaisa);
   }
-  const fromPocket = trips
-    .filter((trip) => trip.paidFrom === "shopper")
-    .map(({ id, date, shopperId, totalPaisa }) => ({
-      id,
-      date,
-      membershipId: shopperId,
-      amountPaisa: totalPaisa,
-      fromBazar: true,
-      canEdit: false,
-      addedBy: null,
-    }));
   const added = (entry: { createdBy: string }): Added => ({
     canEdit: canEditEntry(actor, entry),
-    addedBy: everyone.find((p) => p.userId === entry.createdBy)?.username ?? null,
+    addedBy: everyone.find((p) => p.userId === entry.createdBy)?.name ?? null,
   });
+
+  const people = everyone.filter((p) => livedInMonthOf(p, from));
 
   return {
     month,
@@ -393,22 +466,19 @@ export async function getMoney(
     today,
     isManager: actor.role === "manager",
     myId: actor.id,
-    people: everyone
-      .filter((p) => livedInMonthOf(p, from))
-      .map((p) => ({ id: p.id, username: p.username, image: p.image, isYou: p.userId === userId })),
+    people: people.map((p) => ({ id: p.id, name: p.name, image: p.image, isYou: p.userId === userId })),
     bazarPaisa: sum(itemRows.map((row) => row.item)),
     byCategory: [...spent]
       .map(([category, amountPaisa]) => ({ category, amountPaisa }))
       .sort((a, b) => b.amountPaisa - a.amountPaisa),
     trips,
-    deposits: [
-      ...depositRows.map((row) => ({ ...row.deposit, ...added(row), fromBazar: false })),
-      ...fromPocket,
-    ].sort((a, b) => b.date.localeCompare(a.date)),
-    bills: billRows.map((row) => ({
+    deposits: depositRows.map((row) => ({ ...row.deposit, ...added(row) })),
+    bills: (mess.usesBills ? billRows : []).map((row) => ({
       ...row.bill,
       ...added(row),
       shares: shareRows.filter(({ billId }) => billId === row.bill.id).map(({ share }) => share),
     })),
+    rents: (mess.usesBills ? rentRows : []).filter((r) => r.amountPaisa > 0 && people.some((p) => p.id === r.membershipId)),
+    ...mess,
   };
 }

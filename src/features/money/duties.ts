@@ -128,7 +128,7 @@ export async function getSchedule(db: Db, userId: string, today = dhakaDate()): 
     isManager: actor.role === "manager",
     people: everyone
       .filter((p) => !p.leftOn)
-      .map((p) => ({ id: p.id, username: p.username, image: p.image, isYou: p.userId === userId })),
+      .map((p) => ({ id: p.id, name: p.name, image: p.image, isYou: p.userId === userId })),
     months: months.map((month) => ({ month, duties: duties.filter((d) => d.date.startsWith(month)) })),
   };
 }

@@ -47,7 +47,8 @@ export function BazarPage({ money, rate, schedule }: Props) {
   const { month, today, trips, people, myId, isManager } = money;
   const thisMonth = today.slice(0, 7);
   const monthName = formatDate(`${month}-01`, { month: "long" });
-  const form = { people, myId, isManager, today, startDate: month === thisMonth ? today : lastDayOf(month) };
+  const startDate = month === thisMonth ? today : lastDayOf(month);
+  const form = { people, myId, isManager, usesDeposits: money.usesDeposits, today, startDate };
   return (
     <div className="space-y-6">
       <AutoRefresh />
@@ -85,12 +86,12 @@ export function BazarPage({ money, rate, schedule }: Props) {
                   style={{ "--i": Math.min(i, 8) } as CSSProperties}
                 >
                   <div className="flex items-center gap-3">
-                    {shopper && <Avatar username={shopper.username} image={shopper.image} />}
+                    {shopper && <Avatar name={shopper.name} image={shopper.image} />}
                     <div className="min-w-0 flex-1">
                       <h3 className="text-lg leading-tight font-bold">
                         {formatDate(trip.date, { weekday: "short", day: "numeric", month: "short" })}
                       </h3>
-                      <p className="text-muted">{shopper?.isYou ? "You" : `@${shopper?.username}`} went</p>
+                      <p className="text-muted">{shopper?.isYou ? "You" : shopper?.name} went</p>
                     </div>
                     <p className="font-display text-2xl font-extrabold tabular-nums">{formatTaka(trip.totalPaisa)}</p>
                   </div>
@@ -99,7 +100,7 @@ export function BazarPage({ money, rate, schedule }: Props) {
                     <div className="mt-2 flex min-h-11 items-center justify-between gap-3">
                       {trip.paidFrom === "shopper" ? (
                         <p className="rounded-control bg-leaf px-3 py-1 text-sm font-bold">
-                          {shopper?.isYou ? "Your" : "Their"} own money
+                          Paid by {shopper?.isYou ? "you" : "them"}
                         </p>
                       ) : (
                         <span />

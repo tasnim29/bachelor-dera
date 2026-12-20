@@ -38,13 +38,12 @@ describe("splitByWeight", () => {
 });
 
 describe("workOutHisab", () => {
-  const person = (id: string) => ({ id, username: id, image: null, isYou: id === "a" });
+  const person = (id: string) => ({ id, name: id, image: null, isYou: id === "a" });
   const deposit = (membershipId: string, amountPaisa: number) => ({
     id: membershipId + amountPaisa,
     date: "2026-12-01",
     membershipId,
     amountPaisa,
-    fromBazar: false,
     canEdit: false,
     addedBy: null,
   });
@@ -60,6 +59,9 @@ describe("workOutHisab", () => {
     trips: [],
     deposits: [],
     bills: [],
+    rents: [],
+    usesDeposits: false,
+    usesBills: true,
     ...part,
   });
   const meals = (...totals: number[]) => ({
@@ -85,6 +87,7 @@ describe("workOutHisab", () => {
             kind: "wifi",
             name: null,
             amountPaisa: 200_01,
+            paidBy: null,
             canEdit: false,
             addedBy: null,
             shares: [
@@ -100,8 +103,46 @@ describe("workOutHisab", () => {
     expect(add(hisab.people.map((p) => p.mealPaisa))).toBe(1_000_01);
     expect(add(hisab.people.map((p) => p.balancePaisa))).toBe(hisab.inHandPaisa);
     expect(hisab.people[2].balancePaisa).toBeLessThan(0);
-    expect(hisab.you.bills).toEqual([{ id: "wifi", name: "Wi-Fi", sharePaisa: 100_01 }]);
+    expect(hisab.you.bills).toEqual([{ id: "wifi", name: "Wi-Fi", amountPaisa: 100_01 }]);
     expect(hisab.people[1].bills).toEqual([]);
+  });
+
+  it("takes a bill someone paid for everyone off what they pay", () => {
+    const trip = { date: "2026-12-02", items: [], canEdit: false };
+    const hisab = workOutHisab(
+      money({
+        bazarPaisa: 3_000_00,
+        trips: [
+          { ...trip, id: "store", shopperId: "a", paidFrom: "mess", totalPaisa: 2_500_00 },
+          { ...trip, id: "own", shopperId: "b", paidFrom: "shopper", totalPaisa: 500_00 },
+        ],
+        rents: [
+          { membershipId: "a", amountPaisa: 4_000_00 },
+          { membershipId: "b", amountPaisa: 3_500_00 },
+        ],
+        bills: [
+          {
+            id: "electricity",
+            date: "2026-12-05",
+            kind: "electricity",
+            name: null,
+            amountPaisa: 1_200_00,
+            paidBy: "a",
+            canEdit: false,
+            addedBy: null,
+            shares: ["a", "b", "c"].map((membershipId) => ({ membershipId, amountPaisa: 400_00 })),
+          },
+        ],
+      }),
+      meals(10, 10, 10),
+    );
+    // Rent 4,000 + food 1,000 + electricity 400 - 1,200 already paid.
+    expect(hisab.you).toMatchObject({ costPaisa: 5_400_00, paidPaisa: 1_200_00, balancePaisa: -4_200_00 });
+    expect(hisab.people[1]).toMatchObject({ bazarPaidPaisa: 500_00, balancePaisa: -4_400_00 });
+    expect(hisab.people[2].balancePaisa).toBe(-1_400_00);
+    // What they pay together is exactly the rent and the store's bill.
+    expect(hisab).toMatchObject({ unpaidBazarPaisa: 2_500_00, unpaidBillPaisa: 0, inHandPaisa: -10_000_00 });
+    expect(add(hisab.people.map((p) => p.balancePaisa))).toBe(hisab.inHandPaisa);
   });
 
   it("says so when there is bazar but nobody has eaten", () => {

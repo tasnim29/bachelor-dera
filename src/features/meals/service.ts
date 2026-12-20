@@ -2,6 +2,7 @@
 import { and, asc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { auditLog, meals, memberships, user } from "@/db/schema";
 import type { Db } from "@/db/types";
+import { withClearNames } from "@/features/mess/names";
 import { activeMembership } from "@/features/mess/service";
 import { addDays, eachDay, lastDayOf } from "@/lib/dates";
 import { dhakaDate } from "@/lib/dhaka-date";
@@ -142,7 +143,7 @@ export async function getUpcoming(
 
 export type MonthPerson = {
   id: string;
-  username: string;
+  name: string;
   image: string | null;
   isYou: boolean;
   total: number;
@@ -166,19 +167,21 @@ export async function getMonth(
 ): Promise<MonthMeals | null> {
   const mine = await activeMembership(db, userId);
   if (!mine) return null;
-  const everyone = await db
+  const roster = await db
     .select({
       id: memberships.id,
       userId: memberships.userId,
       joinedOn: memberships.joinedOn,
       leftOn: memberships.leftOn,
+      name: user.name,
       username: user.username,
       image: user.image,
     })
     .from(memberships)
     .innerJoin(user, eq(user.id, memberships.userId))
     .where(eq(memberships.messId, mine.messId))
-    .orderBy(asc(memberships.joinedOn), asc(user.username));
+    .orderBy(asc(memberships.joinedOn), asc(user.name));
+  const everyone = withClearNames(roster);
 
   const firstMonth = everyone[0].joinedOn.slice(0, 7);
   const thisMonth = today.slice(0, 7);
@@ -203,7 +206,7 @@ export async function getMonth(
     total: rows.reduce((sum, row) => sum + row.total, 0),
     people: people.map((p, i) => ({
       id: p.id,
-      username: p.username,
+      name: p.name,
       image: p.image,
       isYou: p.userId === userId,
       total: rows.reduce((sum, { days }) => sum + (days[i] ? mealCount(days[i]) : 0), 0),

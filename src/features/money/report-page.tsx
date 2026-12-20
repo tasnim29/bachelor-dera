@@ -13,14 +13,15 @@ type Props = { messName: string; money: MoneyMonth; hisab: Hisab };
 
 const meals = (count: number) => `${count} ${count === 1 ? "meal" : "meals"}`;
 
-/** One month on paper: meals, the meal rate, bills, and who gives or gets money. Prints on A4. */
+/** One month on paper: meals, the meal rate, bills, and who pays or gets money. Prints on A4. */
 export function ReportPage({ messName, money, hisab }: Props) {
   const { month, today, people } = money;
   const thisMonth = today.slice(0, 7);
   const last = lastDayOf(month);
   const until = month === thisMonth && today < last ? today : last;
-  const name = (id: string) => `@${people.find((p) => p.id === id)?.username}`;
-  const gives = hisab.people.filter((p) => p.balancePaisa < 0);
+  const name = (id: string) => people.find((p) => p.id === id)?.name;
+  const food = hisab.bazarPaisa - hisab.unsharedPaisa;
+  const pays = hisab.people.filter((p) => p.balancePaisa < 0);
   const gets = hisab.people.filter((p) => p.balancePaisa > 0);
 
   return (
@@ -67,70 +68,84 @@ export function ReportPage({ messName, money, hisab }: Props) {
         </Part>
 
         <Part title="Everyone's hisab">
-          <Table head={["Name", "Meals", "Food", "Bills", "Total cost", "Deposited", "Result"]}>
+          <Table head={["Name", "Meals", "Food", ...(money.usesBills ? ["Rent", "Bills", "Total"] : []), "Already paid", "Result"]}>
             {hisab.people.map((p) => (
               <tr key={p.id}>
-                <Name>@{p.username}</Name>
+                <Name>{p.name}</Name>
                 <Cell>{p.meals}</Cell>
                 <Cell>{formatTaka(p.mealPaisa)}</Cell>
-                <Cell>{formatTaka(p.billPaisa)}</Cell>
-                <Cell>{formatTaka(p.mealPaisa + p.billPaisa)}</Cell>
-                <Cell>{formatTaka(p.depositPaisa)}</Cell>
+                {money.usesBills && (
+                  <>
+                    <Cell>{formatTaka(p.rentPaisa)}</Cell>
+                    <Cell>{formatTaka(p.billPaisa)}</Cell>
+                    <Cell>{formatTaka(p.costPaisa)}</Cell>
+                  </>
+                )}
+                <Cell>{formatTaka(p.paidPaisa)}</Cell>
                 <Cell strong>{result(p)}</Cell>
               </tr>
             ))}
             <tr className="border-t-2 border-ink font-bold">
               <Name>Total</Name>
               <Cell>{hisab.meals}</Cell>
-              <Cell>{formatTaka(hisab.bazarPaisa - hisab.unsharedPaisa)}</Cell>
-              <Cell>{formatTaka(hisab.billPaisa)}</Cell>
-              <Cell>{formatTaka(hisab.bazarPaisa - hisab.unsharedPaisa + hisab.billPaisa)}</Cell>
-              <Cell>{formatTaka(hisab.depositPaisa)}</Cell>
+              <Cell>{formatTaka(food)}</Cell>
+              {money.usesBills && (
+                <>
+                  <Cell>{formatTaka(hisab.rentPaisa)}</Cell>
+                  <Cell>{formatTaka(hisab.billPaisa)}</Cell>
+                  <Cell>{formatTaka(hisab.rentPaisa + food + hisab.billPaisa)}</Cell>
+                </>
+              )}
+              <Cell>{formatTaka(hisab.paidPaisa)}</Cell>
               <Cell />
             </tr>
           </Table>
           <p className="text-sm text-muted">
-            Food is meals times the meal rate. Deposited is the money each person put into the mess, including bazar paid
-            from their own pocket.
+            Food is meals times the meal rate. Already paid is bazar each person paid from their own pocket
+            {money.usesBills && " and whole bills they paid for everyone"}
+            {hisab.depositPaisa > 0 && ", plus their deposits"}.
           </p>
         </Part>
 
         <div className="grid gap-8 sm:grid-cols-2 print:grid-cols-2 print:gap-6">
-          <Part title="Needs to give money">
-            <People people={gives} none="Nobody owes anything." />
+          <Part title="Needs to pay">
+            <People people={pays} none="Nobody needs to pay." />
           </Part>
           <Part title="Gets money back">
             <People people={gets} none="Nobody gets money back." />
           </Part>
         </div>
 
-        <Part title="Shared bills">
-          {money.bills.length === 0 ? (
-            <p>No shared bills this month.</p>
-          ) : (
-            <Table head={["Bill", "Amount", "Shared by", "Each pays"]}>
-              {money.bills.map((bill) => {
-                const shares = bill.shares.map((s) => s.amountPaisa);
-                const least = Math.min(...shares);
-                return (
-                  <tr key={bill.id}>
-                    <Name>{bill.name ?? BILLS[bill.kind]}</Name>
-                    <Cell>{formatTaka(bill.amountPaisa)}</Cell>
-                    <td className="min-w-40 px-2 py-2 text-right">
-                      {bill.shares.length === people.length
-                        ? `Everyone (${people.length})`
-                        : bill.shares.map((s) => name(s.membershipId)).join(", ")}
-                    </td>
-                    <Cell strong>
-                      {least < Math.max(...shares) && "about "}
-                      {formatTaka(least)}
-                    </Cell>
-                  </tr>
-                );
-              })}
-            </Table>
-          )}
-        </Part>
+        {money.usesBills && (
+          <Part title="Shared bills">
+            {money.bills.length === 0 ? (
+              <p>No shared bills this month.</p>
+            ) : (
+              <Table head={["Bill", "Amount", "Paid by", "Shared by", "Each share"]}>
+                {money.bills.map((bill) => {
+                  const shares = bill.shares.map((s) => s.amountPaisa);
+                  const least = Math.min(...shares);
+                  return (
+                    <tr key={bill.id}>
+                      <Name>{bill.name ?? BILLS[bill.kind]}</Name>
+                      <Cell>{formatTaka(bill.amountPaisa)}</Cell>
+                      <Cell>{bill.paidBy ? name(bill.paidBy) : "Nobody yet"}</Cell>
+                      <td className="min-w-40 px-2 py-2 text-right">
+                        {bill.shares.length === people.length
+                          ? `Everyone (${people.length})`
+                          : bill.shares.map((s) => name(s.membershipId)).join(", ")}
+                      </td>
+                      <Cell strong>
+                        {least < Math.max(...shares) && "about "}
+                        {formatTaka(least)}
+                      </Cell>
+                    </tr>
+                  );
+                })}
+              </Table>
+            )}
+          </Part>
+        )}
 
         <Part title="Bazar">
           {money.byCategory.length === 0 ? (
@@ -147,16 +162,26 @@ export function ReportPage({ messName, money, hisab }: Props) {
           )}
         </Part>
 
-        <Part title="Mess fund">
-          <p>
-            {formatTaka(hisab.depositPaisa)} deposits − {formatTaka(hisab.bazarPaisa)} bazar −{" "}
-            {formatTaka(hisab.billPaisa)} bills ={" "}
-            <strong>
-              {hisab.inHandPaisa < 0
-                ? `${formatTaka(-hisab.inHandPaisa)} short`
-                : `${formatTaka(hisab.inHandPaisa)} left`}
-            </strong>
-          </p>
+        <Part title="Still to be paid to others">
+          <Table head={["For", "Amount"]}>
+            {[
+              { title: "Rent", paisa: hisab.rentPaisa },
+              { title: "Bazar no member paid for, such as the store's bill", paisa: hisab.unpaidBazarPaisa },
+              { title: "Bills no member has paid", paisa: hisab.unpaidBillPaisa },
+              { title: "Less deposits", paisa: -hisab.depositPaisa },
+            ]
+              .filter(({ paisa }) => paisa !== 0)
+              .map(({ title, paisa }) => (
+                <tr key={title}>
+                  <Name>{title}</Name>
+                  <Cell>{formatTaka(paisa)}</Cell>
+                </tr>
+              ))}
+            <tr className="border-t-2 border-ink">
+              <Name>{hisab.inHandPaisa > 0 ? "Left in the mess fund" : "Total"}</Name>
+              <Cell strong>{formatTaka(Math.abs(hisab.inHandPaisa))}</Cell>
+            </tr>
+          </Table>
         </Part>
       </article>
     </div>
@@ -165,7 +190,7 @@ export function ReportPage({ messName, money, hisab }: Props) {
 
 function result({ balancePaisa }: PersonHisab) {
   if (balancePaisa === 0) return "Settled";
-  return `${balancePaisa < 0 ? "Gives" : "Gets"} ${formatTaka(Math.abs(balancePaisa))}`;
+  return `${balancePaisa < 0 ? "Pays" : "Gets"} ${formatTaka(Math.abs(balancePaisa))}`;
 }
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -181,14 +206,14 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
     <div className="overflow-x-auto print:overflow-visible">
-      <table className="w-full border-collapse tabular-nums print:text-sm">
+      <table className="w-full border-collapse tabular-nums print:text-xs">
         <thead>
           <tr className="border-b-2 border-ink">
             {head.map((title, i) => (
               <th
                 key={title}
                 scope="col"
-                className={`py-2 whitespace-nowrap ${i ? "px-2 text-right" : "sticky left-0 bg-surface pr-3 text-left"}`}
+                className={`py-2 whitespace-nowrap ${i ? "px-2 text-right print:px-1" : "sticky left-0 bg-surface pr-3 text-left"}`}
               >
                 {title}
               </th>
@@ -203,14 +228,14 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
 
 function Name({ children }: { children: ReactNode }) {
   return (
-    <th scope="row" className="sticky left-0 max-w-40 bg-surface py-2 pr-3 text-left text-sm font-bold break-words sm:max-w-none sm:text-base print:text-sm">
+    <th scope="row" className="sticky left-0 max-w-40 bg-surface py-2 pr-3 text-left text-sm font-bold break-words sm:max-w-none sm:text-base print:text-xs">
       {children}
     </th>
   );
 }
 
 function Cell({ children, strong }: { children?: ReactNode; strong?: boolean }) {
-  return <td className={`px-2 py-2 text-right whitespace-nowrap ${strong ? "font-bold" : ""}`}>{children}</td>;
+  return <td className={`px-2 py-2 text-right whitespace-nowrap print:px-1 ${strong ? "font-bold" : ""}`}>{children}</td>;
 }
 
 function People({ people, none }: { people: PersonHisab[]; none: string }) {
@@ -219,7 +244,7 @@ function People({ people, none }: { people: PersonHisab[]; none: string }) {
     <ul className="divide-y divide-line">
       {people.map((p) => (
         <li key={p.id} className="flex items-baseline justify-between gap-3 py-2">
-          <span className="min-w-0 font-bold break-words">@{p.username}</span>
+          <span className="min-w-0 font-bold break-words">{p.name}</span>
           <span className="font-display text-xl font-bold tabular-nums">{formatTaka(Math.abs(p.balancePaisa))}</span>
         </li>
       ))}

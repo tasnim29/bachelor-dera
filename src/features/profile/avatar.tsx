@@ -1,10 +1,10 @@
 import { CharacterArt } from "./characters";
 import { parsePicture } from "./picture";
 
-type Props = { username: string; image: string | null; className?: string };
+type Props = { name: string; image: string | null; className?: string };
 
-/** Decorative: always show the username next to it. */
-export function Avatar({ username, image, className = "size-12 text-xl" }: Props) {
+/** Decorative: always show the name next to it. */
+export function Avatar({ name, image, className = "size-12 text-xl" }: Props) {
   const picture = parsePicture(image);
   return (
     <span
@@ -18,7 +18,7 @@ export function Avatar({ username, image, className = "size-12 text-xl" }: Props
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`/api/avatar/${picture.id}`} alt="" className="size-full object-cover" />
       ) : (
-        username.charAt(0).toUpperCase()
+        Array.from(name.trim())[0]?.toUpperCase()
       )}
     </span>
   );

@@ -14,8 +14,11 @@ import {
   deleteTrip,
   saveBill,
   saveDeposit,
+  saveRents,
   saveTrip,
+  saveMoneySettings,
   type MoneyError,
+  type MoneySettings,
 } from "./service";
 
 // Every action returns an error message, or null when it worked.
@@ -80,6 +83,7 @@ const billInput = z
     kind: z.enum(BILL_KEYS),
     name,
     amount: amount("the amount"),
+    paidBy: z.union([z.uuid(), z.literal("").transform(() => null)]),
     memberIds: z.array(z.uuid()).min(1, "Choose at least one person to pay.").max(200),
   })
   .transform(({ amount: amountPaisa, ...rest }) => ({ ...rest, amountPaisa }));
@@ -108,7 +112,16 @@ export type TripForm = {
   items: { category: string; name: string; amount: string; quantity: string }[];
 };
 export type DepositForm = { date: string; membershipId: string; amount: string };
-export type BillForm = { date: string; kind: string; name: string; amount: string; memberIds: string[] };
+export type BillForm = {
+  date: string;
+  kind: string;
+  name: string;
+  amount: string;
+  /** Empty when no member has paid it. */
+  paidBy: string;
+  memberIds: string[];
+};
+export type RentForm = { month: string; rents: { membershipId: string; amount: string }[] };
 
 export async function saveTripAction(entryId: string | null, form: TripForm): Saved {
   return save(tripInput, saveTrip, entryId, form);
@@ -120,6 +133,40 @@ export async function saveDepositAction(entryId: string | null, form: DepositFor
 
 export async function saveBillAction(entryId: string | null, form: BillForm): Saved {
   return save(billInput, saveBill, entryId, form);
+}
+
+const rentInput = z.object({
+  month: z.string().regex(/^\d{4}-\d{2}$/),
+  rents: z
+    .array(
+      z.object({ membershipId: z.uuid(), amount: z.string() }).transform(({ membershipId, amount: taka }, ctx) => {
+        // Empty means no rent.
+        const amountPaisa = taka.trim() ? parseTaka(taka) : 0;
+        if (amountPaisa !== null && amountPaisa <= MAX_PAISA) return { membershipId, amountPaisa };
+        ctx.addIssue({ code: "custom", message: "Write rent in taka, such as 3500, or leave it empty." });
+        return z.NEVER;
+      }),
+    )
+    .min(1)
+    .max(200),
+});
+
+export async function saveRentsAction(form: RentForm): Saved {
+  const user = await requireUser();
+  const input = rentInput.safeParse(form);
+  if (!input.success) return input.error.issues[0].message;
+  const result = await saveRents(db, user.id, input.data);
+  refresh();
+  return result.ok ? null : messages[result.error];
+}
+
+export async function saveMoneySettingsAction(settings: Partial<MoneySettings>): Saved {
+  const user = await requireUser();
+  const input = z.object({ usesDeposits: z.boolean(), usesBills: z.boolean() }).partial().parse(settings);
+  if (!Object.keys(input).length) return null;
+  const result = await saveMoneySettings(db, user.id, input);
+  refresh();
+  return result.ok ? null : messages[result.error];
 }
 
 const remove = { trip: deleteTrip, deposit: deleteDeposit, bill: deleteBill };
