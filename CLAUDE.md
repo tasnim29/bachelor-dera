@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Milao
+# মেসের খাতা (Messer Khata)
 
 Meal and expense manager for student messes in Bangladesh. Next.js App Router, TypeScript, PostgreSQL with Drizzle, Tailwind CSS 4.
 
@@ -26,6 +26,7 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 - Money is integer paisa. Use `src/lib/money.ts` to parse and format it.
 - Hisab calculations are pure functions with tests, and shares must add up exactly to the total.
 - Every query and server action checks that the user belongs to that mess. Manager actions also check the role.
+- A mobile app will share this backend. Keep business rules in plain server functions, with server actions as thin wrappers.
 - Validate all input with Zod on the server.
 - Bazar is entered manually by category and amount. No receipt photos.
 - Never edit a migration that has already been applied.

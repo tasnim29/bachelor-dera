@@ -8,7 +8,7 @@ const anek = Anek_Bangla({
 });
 
 export const metadata: Metadata = {
-  title: "Milao",
+  title: "মেসের খাতা | Messer Khata",
   description: "Meals, bazar and month-end hisab for your mess.",
 };
 

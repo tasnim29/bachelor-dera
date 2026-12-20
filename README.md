@@ -1,8 +1,8 @@
-# Milao · মিলাও
+# মেসের খাতা · Messer Khata
 
 **Meals, bazar and month-end hisab for student messes in Bangladesh.**
 
-In Bangla, *mil* is a meal and *milao* means "make it match". That is the whole idea: at the end of the month, everyone's numbers should match.
+The name means "the mess's notebook". It is the khata every mess already keeps, except that everyone can open it and it does the maths itself.
 
 > **Status:** the workspace is ready. Features are being built in the order of the [roadmap](docs/roadmap.md).
 
@@ -20,13 +20,13 @@ One member, the manager, usually tracks all of this in a paper khata or a spread
 
 ## The idea
 
-Milao is one shared khata that every member can open on their phone. The manager writes down the bazar, members manage their own meals, and the app does the maths.
+Messer Khata is one shared khata that every member can open on their phone. The manager writes down the bazar, members manage their own meals, and the app does the maths.
 
 ### How a month works
 
 1. **Start.** The manager creates the mess, and members join with a code.
 2. **Every day.** Members turn meals on or off before the cutoff time.
-3. **After each bazar.** The shopper's spending is entered by category, such as vegetables 180 and meat 420. Milao adds it up.
+3. **After each bazar.** The shopper's spending is entered by category, such as vegetables 180 and meat 420. The app adds it up.
 4. **Any time.** Everyone can see the current meal rate and their own balance.
 5. **Month end.** The manager closes the month, and each member sees what they owe or get back.
 
@@ -43,12 +43,16 @@ Milao is one shared khata that every member can open on their phone. The manager
 
 Rent, Wi-Fi, gas and the cook's salary are split separately, so they never change the meal rate.
 
-## What Milao focuses on
+## What it focuses on
 
 - **Openness:** every member sees every entry, and who changed it.
 - **No surprises:** the meal rate is live all month, not revealed at the end.
 - **Exact money:** shares always add up to the total, down to the last paisa.
 - **Quick entry:** adding a bazar trip should be faster than writing it on paper.
+
+## Website and app
+
+The website comes first, designed for phones. The Android and iOS app follows, using the same accounts and data.
 
 ## Built with
 

@@ -10,5 +10,6 @@ Each phase ends with something usable and `pnpm check` passing.
 - [ ] **5. Month end**: closing, printable report, manager handover
 - [ ] **6. Trust and polish**: change history screen, animation, Bangla interface
 - [ ] **7. Launch**: deployment, backups, trial with one real mess
+- [ ] **8. Mobile app**: API for the existing features, then Android and iOS
 
 Changes are written to `audit_log` from phase 2 on, so history is complete before its screen exists.

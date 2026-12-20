@@ -1,6 +1,6 @@
 # Product
 
-Milao replaces the paper khata in a Bangladeshi student mess: daily meals, bazar, deposits, and the month-end hisab.
+মেসের খাতা (Messer Khata, "the mess's notebook") replaces the paper khata in a Bangladeshi student mess: daily meals, bazar, deposits, and the month-end hisab.
 
 ## People
 
@@ -8,6 +8,12 @@ Milao replaces the paper khata in a Bangladeshi student mess: daily meals, bazar
 - **Member**: turns their own meals on or off and can see every entry.
 
 There is no site-wide admin dashboard in version 1.
+
+## Website and app
+
+- **Website first**, designed for phones and installable from the browser.
+- **Android and iOS app next**, using the same accounts, database and rules.
+- To make that possible, business rules live in plain server functions, never inside pages or components. The app can then reach them through an API.
 
 ## Bazar entry
 
