@@ -16,9 +16,15 @@ type Result = { ok: true } | { ok: false; error: MessError };
 const done: Result = { ok: true };
 const fail = (error: MessError): Result => ({ ok: false, error });
 
-async function activeMembership(db: Db, userId: string) {
+/** Where the user lives now, or null. Every rule about a mess starts with this check. */
+export async function activeMembership(db: Db, userId: string) {
   const [row] = await db
-    .select({ messId: memberships.messId, role: memberships.role })
+    .select({
+      id: memberships.id,
+      messId: memberships.messId,
+      role: memberships.role,
+      joinedOn: memberships.joinedOn,
+    })
     .from(memberships)
     .where(and(eq(memberships.userId, userId), isNull(memberships.leftOn)));
   return row ?? null;

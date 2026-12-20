@@ -1,0 +1,117 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { button } from "@/components/ui/button";
+import { Avatar } from "@/features/profile/avatar";
+import { formatDate } from "@/lib/dates";
+import { mealCount, type Day } from "./day";
+import { DayControls } from "./day-controls";
+import type { MonthMeals } from "./service";
+
+const longDate = (date: string) =>
+  formatDate(date, { weekday: "long", day: "numeric", month: "long" });
+
+function describe(day: Day) {
+  const guests = day.guestLunch + day.guestDinner;
+  const own =
+    day.lunch && day.dinner ? "lunch and dinner" : day.lunch ? "lunch" : day.dinner ? "dinner" : "no meals";
+  return guests ? `${own}, ${guests} guest ${guests === 1 ? "meal" : "meals"}` : own;
+}
+
+/** Everyone's meals, one row a day. The manager taps a number to change it. */
+export function MonthTable({ month }: { month: MonthMeals }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<{ person: number; date: string } | null>(null);
+  const person = open && month.people[open.person];
+  const day = open && month.rows.find((row) => row.date === open.date)?.days[open.person];
+
+  return (
+    <>
+      <div className="overflow-x-auto rounded-card border border-line bg-surface" tabIndex={0} role="region" aria-label="Meals by day">
+        <table className="w-full border-collapse text-center tabular-nums">
+          <thead>
+            <tr className="border-b border-line align-bottom">
+              <th scope="col" className="sticky left-0 z-10 bg-surface px-3 py-3 text-left font-medium text-muted sm:px-4">
+                Day
+              </th>
+              {month.people.map((p) => (
+                <th key={p.id} scope="col" className="max-w-28 min-w-20 px-2 py-3 font-normal">
+                  <Avatar username={p.username} image={p.image} className="size-9 text-base" />
+                  <span className="mt-1 block truncate text-sm">{p.isYou ? "You" : `@${p.username}`}</span>
+                  <span className="block text-xl font-semibold">{p.total}</span>
+                </th>
+              ))}
+              <th scope="col" className="min-w-20 px-3 py-3 font-normal">
+                <span className="block text-sm">Everyone</span>
+                <span className="block text-xl font-semibold">{month.total}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {month.rows.map((row) => (
+              <tr key={row.date} className="border-b border-line last:border-0">
+                <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-1 text-left font-medium whitespace-nowrap sm:px-4">
+                  {formatDate(row.date, { day: "numeric" })}{" "}
+                  <span className="font-normal text-muted">{formatDate(row.date, { weekday: "short" })}</span>
+                </th>
+                {row.days.map((cell, i) => {
+                  const p = month.people[i];
+                  if (!cell) {
+                    return (
+                      <td key={p.id} className="text-muted">
+                        <span className="sr-only">Not here yet</span>
+                      </td>
+                    );
+                  }
+                  const count = mealCount(cell);
+                  const look = count === 0 ? "text-muted" : count === 2 ? "" : "font-semibold text-accent";
+                  return (
+                    <td key={p.id} className="p-0.5">
+                      {month.canEdit ? (
+                        <button
+                          type="button"
+                          aria-label={`@${p.username}, ${longDate(row.date)}: ${describe(cell)}. Change`}
+                          onClick={() => {
+                            setOpen({ person: i, date: row.date });
+                            dialog.current?.showModal();
+                          }}
+                          className={`min-h-11 w-full min-w-11 cursor-pointer rounded-control transition-colors hover:bg-raised ${look}`}
+                        >
+                          {count}
+                        </button>
+                      ) : (
+                        <span title={describe(cell)} className={`grid min-h-11 place-items-center ${look}`}>
+                          {count}
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
+                <td className="px-3 text-muted">{row.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <dialog
+        ref={dialog}
+        aria-labelledby="edit-day-title"
+        onClose={() => setOpen(null)}
+        className="pop-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-5 text-ink sm:p-6"
+      >
+        {person && day && (
+          <>
+            <h2 id="edit-day-title" className="text-xl font-semibold break-words">
+              @{person.username}
+            </h2>
+            <p className="mt-1 mb-5 text-muted">{longDate(open.date)}</p>
+            <DayControls membershipId={person.id} date={open.date} label={longDate(open.date)} day={day} guests />
+            <form method="dialog" className="mt-5 flex justify-end">
+              <button className={button.primary}>Done</button>
+            </form>
+          </>
+        )}
+      </dialog>
+    </>
+  );
+}

@@ -25,7 +25,7 @@ Bachelor Dera starts as one shared khata that every member can open on their pho
 ### How a month works
 
 1. **Start.** The manager creates the mess. Members find it in the list and tap Join, and the manager accepts them.
-2. **Every day.** Members turn meals on or off before the cutoff time.
+2. **Every day.** Everyone is counted for lunch and dinner. Members turn off the ones they'll skip and add guests.
 3. **After each bazar.** The shopper's spending is entered by category, such as vegetables 180 and meat 420. The app adds it up.
 4. **Any time.** Everyone can see the current meal rate and their own balance.
 5. **Month end.** The manager closes the month, and each member sees what they owe or get back.

@@ -31,6 +31,14 @@ There is no site-wide admin dashboard in version 1.
 - Photos are cropped and shrunk in the browser, which also removes GPS location. GIFs stay as they are, up to 2 MB.
 - Only logged-in people can open uploaded pictures.
 
+## Meals
+
+- Lunch and dinner, one meal each. There is no breakfast.
+- Everyone is counted for both, every day from the day they join, until they turn a meal off.
+- There is no closing time. Members change their own meals for today and up to 60 days ahead.
+- Past days are fixed by the manager only, so nobody can lower an old count before the hisab. The manager can change anyone's meals, and those changes are recorded.
+- Every member sees everyone's meals.
+
 ## Bazar entry
 
 Manual, with no receipt photos. One bazar trip has a date, a shopper and any number of lines:
@@ -56,7 +64,6 @@ Example: 18,000 / 360 = 50 taka. A member with 55 meals and a 3,000 deposit has 
 Rules:
 
 - Guest meals count towards the member who invited the guest.
-- Meal values can be fractions, for example breakfast = 0.5. Each mess sets its own.
 - Rent, Wi-Fi, gas and the cook's salary are split separately and never affect the meal rate.
 - If a shopper pays from their own pocket, that amount also counts as their deposit.
 - Leftover paisa from rounding are distributed so that all shares add up exactly to the total.
@@ -66,7 +73,7 @@ Rules:
 ## Version 1
 
 1. Sign up with a unique username, create a mess, ask to join one from the list
-2. Meals, with a cutoff time for changes
+2. Meals: lunch and dinner, guests, days away
 3. Bazar, deposits and shared bills
 4. Live meal rate and balances
 5. Month closing and a printable report

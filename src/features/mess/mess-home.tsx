@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { Panel } from "@/components/ui/panel";
 import { Avatar } from "@/features/profile/avatar";
@@ -8,7 +8,8 @@ import type { MyMess } from "./service";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function MessHome({ mess }: { mess: MyMess }) {
+/** `children` sits between anything waiting for an answer and the member list. */
+export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNode }) {
   const alone = mess.members.length === 1;
   const manager = mess.members.find((m) => m.role === "manager");
   return (
@@ -42,6 +43,8 @@ export function MessHome({ mess }: { mess: MyMess }) {
           </ul>
         </section>
       )}
+
+      {children}
 
       <section aria-labelledby="members-title">
         <h2 id="members-title" className="text-xl font-semibold">

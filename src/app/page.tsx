@@ -4,6 +4,8 @@ import { Nav } from "@/components/app/nav";
 import { db } from "@/db";
 import { getUser } from "@/features/auth/session";
 import { Landing } from "@/features/landing/landing";
+import { getUpcoming } from "@/features/meals/service";
+import { TodayMeals } from "@/features/meals/today-meals";
 import { FindMess, WaitingForMess } from "@/features/mess/find-mess";
 import { MessHome } from "@/features/mess/mess-home";
 import { getMyMess, getMyRequest, listMesses } from "@/features/mess/service";
@@ -15,11 +17,11 @@ async function Front({ searchParams }: Pick<Props, "searchParams">) {
   const user = await getUser();
   if (!user) return <Landing />;
 
-  const mess = await getMyMess(db, user.id);
+  const [mess, upcoming] = await Promise.all([getMyMess(db, user.id), getUpcoming(db, user.id)]);
   if (mess) {
     return (
-      <AppShell nav={<Nav />}>
-        <MessHome mess={mess} />
+      <AppShell nav={<Nav current="/" />}>
+        <MessHome mess={mess}>{upcoming && <TodayMeals upcoming={upcoming} />}</MessHome>
       </AppShell>
     );
   }
