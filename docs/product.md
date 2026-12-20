@@ -89,6 +89,10 @@ Rules:
 - A month with bazar but no meals cannot be closed.
 - A closed month is locked. Corrections go into the next month as an adjustment.
 
+## Month report
+
+Any month on one page, for every member to read, print or save as PDF: the meal rate, everyone's meals, food cost, bills, deposits and result, who needs to give money and who gets it back, how each shared bill was split, bazar by category, and the mess fund. A running month says which day it goes up to.
+
 ## Why did the meal rate go up?
 
 Compares a month with the one before it. The meal rate is bazar divided by meals, so the app can say exactly what moved it:

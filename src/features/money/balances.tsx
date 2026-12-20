@@ -58,7 +58,9 @@ export function Balances({ hisab }: { hisab: Hisab }) {
                   name={`${person.meals} ${person.meals === 1 ? "meal" : "meals"}${hisab.ratePaisa === null ? "" : ` at ${rate}`}`}
                   amount={`− ${formatTaka(person.mealPaisa)}`}
                 />
-                <Line name="Share of bills" amount={`− ${formatTaka(person.billPaisa)}`} />
+                {person.bills.map((bill) => (
+                  <Line key={bill.id} name={`${bill.name}, share of the bill`} amount={`− ${formatTaka(bill.sharePaisa)}`} />
+                ))}
                 <div className="flex justify-between gap-3 border-t-2 border-ink/15 pt-1.5 font-bold">
                   <dt>{words}</dt>
                   <dd>{amount ?? formatTaka(0)}</dd>

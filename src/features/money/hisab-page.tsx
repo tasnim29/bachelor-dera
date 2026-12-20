@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { WalletArt } from "@/components/art/food";
 import { BillArt } from "@/components/art/small";
@@ -39,17 +40,27 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
         <p className="mt-2 font-display text-6xl font-extrabold sm:text-7xl">
           <RollingNumber text={mine.amount ?? formatTaka(0)} />
         </p>
-        <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
+        <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           {[
-            ["Meal rate", formatTaka(hisab.ratePaisa ?? 0)],
-            [hisab.inHandPaisa < 0 ? "Mess money short by" : "Mess money left", formatTaka(Math.abs(hisab.inHandPaisa))],
-          ].map(([name, amount]) => (
+            ["Meal rate", formatTaka(hisab.ratePaisa ?? 0), "Bazar ÷ meals"],
+            [
+              hisab.inHandPaisa < 0 ? "Mess fund short by" : "Left in the mess fund",
+              formatTaka(Math.abs(hisab.inHandPaisa)),
+              "Deposits − bazar − bills",
+            ],
+          ].map(([name, amount, how]) => (
             <div key={name}>
               <dt className="font-semibold">{name}</dt>
-              <dd className="font-display text-2xl font-bold">{amount}</dd>
+              <dd>
+                <span className="block font-display text-2xl leading-tight font-bold">{amount}</span>
+                <span className="text-sm font-semibold">{how}</span>
+              </dd>
             </div>
           ))}
         </dl>
+        <Link href={`/hisab/report?month=${month}`} className={`${button.primary} mt-5`}>
+          Month report
+        </Link>
       </Hero>
 
       <section aria-labelledby="balances-title" className="rise card bg-surface p-4 sm:p-6">
@@ -82,6 +93,9 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
             </div>
             <DepositDialog {...form} className={button.primary} />
           </div>
+          <p className="mb-4 text-muted">
+            Money each person puts into the mess fund. Bazar paid from your own pocket counts too.
+          </p>
           <ul className="space-y-3">
             {given.map((person, i) => (
               <li key={person.id} className="flex items-center gap-3">
@@ -140,10 +154,12 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
             </div>
             <BillDialog {...form} className={button.primary} />
           </div>
+          <p className="mb-4 text-muted">
+            Rent, electricity and other bills. Each is split equally between the people who share it, and their part is
+            added to what they pay this month.
+          </p>
           {bills.length === 0 ? (
-            <p className="text-muted">
-              Rent, Wi-Fi, gas, electricity and the cook&apos;s salary go here. They never change the meal rate.
-            </p>
+            <p className="font-semibold">No bills yet this month.</p>
           ) : (
             <ul className="space-y-3">
               {bills.map((bill) => {

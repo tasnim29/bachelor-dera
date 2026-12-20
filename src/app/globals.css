@@ -56,36 +56,46 @@
     --art-pink: #ff9db0;
   }
 
-  [data-theme="dark"] {
-    color-scheme: dark;
-    --color-page: #1b1512;
-    --color-surface: #271f1a;
-    --color-raised: #352a23;
-    --color-line: #45372d;
-    --color-control: #9b8674;
-    --color-ink: #fcf1e5;
-    --color-muted: #c9b7a6;
-    --color-accent: #ff9d66;
-    --color-accent-strong: #ffb386;
-    --color-accent-edge: #c2622f;
-    --color-on-accent: #2d1305;
-    --color-danger: #ff93a8;
-    --color-peach: #4a2c1c;
-    --color-leaf: #263d25;
-    --color-leaf-deep: #9bdb90;
-    --color-lemon: #463815;
-    --color-lemon-deep: #ffd769;
-    --color-hero: #7a3a18;
-    --color-hero-end: #552510;
-    --color-on-hero: #ffeedd;
-    --shadow-card: none;
-    --shadow-lift: 0 16px 32px rgb(0 0 0 / 0.35);
-    --art-steam: #8f7663;
-    --art-glow: #6b4a1d;
+  /* Only on screens, so a printed page is always light. */
+  @media screen {
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --color-page: #1b1512;
+      --color-surface: #271f1a;
+      --color-raised: #352a23;
+      --color-line: #45372d;
+      --color-control: #9b8674;
+      --color-ink: #fcf1e5;
+      --color-muted: #c9b7a6;
+      --color-accent: #ff9d66;
+      --color-accent-strong: #ffb386;
+      --color-accent-edge: #c2622f;
+      --color-on-accent: #2d1305;
+      --color-danger: #ff93a8;
+      --color-peach: #4a2c1c;
+      --color-leaf: #263d25;
+      --color-leaf-deep: #9bdb90;
+      --color-lemon: #463815;
+      --color-lemon-deep: #ffd769;
+      --color-hero: #7a3a18;
+      --color-hero-end: #552510;
+      --color-on-hero: #ffeedd;
+      --shadow-card: none;
+      --shadow-lift: 0 16px 32px rgb(0 0 0 / 0.35);
+      --art-steam: #8f7663;
+      --art-glow: #6b4a1d;
+    }
+  }
+
+  @page {
+    margin: 14mm;
   }
 
   body {
     background: var(--color-page);
+    @media print {
+      background: none;
+    }
     color: var(--color-ink);
   }
 

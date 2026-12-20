@@ -55,6 +55,7 @@ Nothing may delay an action. All movement stops when the person's device asks fo
 
 ## Every screen
 
-- Works at 360px wide with no sideways scrolling. Only the month table scrolls, inside its own card.
+- Works at 360px wide with no sideways scrolling. Only the month table scrolls, inside its own card. The month report's tables do the same.
+- Printed pages are always light and leave out the header and navigation.
 - Touch targets are at least 44px.
 - Never show made-up figures as if they were real. The welcome page sample is labelled as a sample.

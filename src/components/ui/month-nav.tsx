@@ -2,7 +2,7 @@ import Link from "next/link";
 import { addMonths } from "@/lib/dates";
 import { textLink } from "./button";
 
-type Props = { path: "/meals" | "/bazar" | "/hisab"; month: string; firstMonth: string; thisMonth: string };
+type Props = { path: "/meals" | "/bazar" | "/hisab" | "/hisab/report"; month: string; firstMonth: string; thisMonth: string };
 
 /** Links to the month before and after, where there are any. */
 export function MonthNav({ path, month, firstMonth, thisMonth }: Props) {

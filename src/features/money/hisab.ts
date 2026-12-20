@@ -1,6 +1,6 @@
 // The hisab: who owes what. Pure, so it can be tested fully and shared with the mobile app.
 import type { MonthMeals } from "@/features/meals/service";
-import { mealRate } from "./kinds";
+import { BILLS, mealRate } from "./kinds";
 import type { MoneyMonth } from "./service";
 
 /**
@@ -27,6 +27,8 @@ export type PersonHisab = {
   depositPaisa: number;
   mealPaisa: number;
   billPaisa: number;
+  /** Their share of each bill. */
+  bills: { id: string; name: string; sharePaisa: number }[];
   /** Deposits minus costs. Above zero they get money back, below zero they owe it. */
   balancePaisa: number;
 };
@@ -56,15 +58,19 @@ export function workOutHisab(money: MoneyMonth, meals: Pick<MonthMeals, "people"
     const depositPaisa = sum(
       money.deposits.filter((d) => d.membershipId === person.id).map((d) => d.amountPaisa),
     );
-    const billPaisa = sum(
-      money.bills.flatMap((b) => b.shares.filter((s) => s.membershipId === person.id).map((s) => s.amountPaisa)),
+    const bills = money.bills.flatMap((bill) =>
+      bill.shares
+        .filter((s) => s.membershipId === person.id)
+        .map((s) => ({ id: bill.id, name: bill.name ?? BILLS[bill.kind], sharePaisa: s.amountPaisa })),
     );
+    const billPaisa = sum(bills.map((b) => b.sharePaisa));
     return {
       ...person,
       meals: counts[i],
       depositPaisa,
       mealPaisa: mealShares[i],
       billPaisa,
+      bills,
       balancePaisa: depositPaisa - mealShares[i] - billPaisa,
     };
   });
