@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { button, textLink } from "@/components/ui/button";
+import { shortName } from "@/features/mess/names";
 import { Avatar } from "@/features/profile/avatar";
 import { eachDay, lastDayOf } from "@/lib/dates";
 import { useT } from "@/lib/i18n/client";
@@ -77,6 +78,7 @@ type CalendarProps = { first: string; duties: Duty[]; today: string; people: Per
 
 function Calendar({ first, duties, today, people, isManager }: CalendarProps) {
   const t = useT();
+  const names = people.map((p) => p.name);
   const start = new Date(`${first}T00:00:00Z`).getUTCDay() + 1;
   return (
     <div>
@@ -92,13 +94,20 @@ function Calendar({ first, duties, today, people, isManager }: CalendarProps) {
           const label = `${t.date(date, { weekday: "long", day: "numeric", month: "long" })}: ${
             person ? (person.isYou ? t("you") : person.name) : t("nobody")
           }`;
-          const look = `flex min-h-16 w-full flex-col items-center gap-1 rounded-control py-1.5 text-sm leading-none font-bold ${
+          const look = `flex min-h-20 w-full flex-col items-center gap-1 rounded-control py-1.5 text-sm leading-none font-bold ${
             person?.isYou ? "bg-peach" : "bg-raised"
           } ${date < today ? "opacity-55" : ""} ${date === today ? "ring-3 ring-accent" : ""}`;
           const face = (
             <>
               <span aria-hidden="true">{t.number(Number(date.slice(8)))}</span>
-              {person && <Avatar name={person.name} image={person.image} className="size-8 text-sm" />}
+              {person && (
+                <>
+                  <Avatar name={person.name} image={person.image} className="size-8 text-sm" />
+                  <span aria-hidden="true" className="w-full truncate px-0.5 text-center text-[0.6875rem] leading-tight sm:text-sm">
+                    {person.isYou ? t("You") : shortName(person.name, names)}
+                  </span>
+                </>
+              )}
             </>
           );
           return (

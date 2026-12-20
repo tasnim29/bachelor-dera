@@ -63,6 +63,7 @@ Categories: store bill (one total for everything taken from a shop on credit), r
 - One person does the bazar each day. The manager makes the schedule for the rest of this month, or for next month.
 - Days are shared equally: 6 people and 30 days is 5 each. When it doesn't divide, nobody gets more than one extra day, and extra days go to whoever has had the fewest.
 - The manager chooses who takes turns and how many days in a row, and can give any day from today on to someone else. Changes are recorded.
+- The calendar shows each person's photo with their name under it.
 - The home page shows who is on bazar now, how far into their turn they are, what was added today and who is next.
 - It is a plan only. Anyone can still add bazar on any day.
 
