@@ -14,14 +14,14 @@ export function RequestRow({ request }: Props) {
     <li className="space-y-3 py-4">
       <div className="flex items-center gap-3">
         <Avatar username={request.username} image={request.image} />
-        <p className="min-w-0 text-lg leading-snug break-words">
-          <strong className="break-all">@{request.username}</strong> ({request.name}) wants to join
+        <p className="min-w-0 leading-snug break-words">
+          <strong className="font-semibold break-words">@{request.username}</strong> ({request.name}) wants to join
         </p>
       </div>
       <FormError>{error}</FormError>
       <form action={answer} className="flex gap-3">
         <input type="hidden" name="requestId" value={request.id} />
-        <button name="answer" value="accept" className={button.dark} disabled={pending}>
+        <button name="answer" value="accept" className={button.primary} disabled={pending}>
           Accept
         </button>
         <button name="answer" value="decline" className={button.quiet} disabled={pending}>

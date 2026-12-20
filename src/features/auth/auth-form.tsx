@@ -40,7 +40,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         : await authClient.signIn.email({ email, password });
       if (!result.error) {
         // A full page load, so nothing from before the login stays in memory.
-        window.location.assign(signup ? "/start" : "/home");
+        window.location.assign("/");
         return;
       }
       const { code, status } = result.error;

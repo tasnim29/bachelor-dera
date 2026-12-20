@@ -21,6 +21,7 @@ There is no site-wide admin dashboard in version 1.
 - Anyone logged in can see the list of messes: name, manager's username and number of members. Nothing else is public.
 - A person taps Join, and the manager accepts or declines. Nobody sees inside a mess before that.
 - A person can wait for one mess at a time, and can cancel.
+- The manager can make another member the manager, and becomes a normal member. There is always exactly one.
 - Logging in always uses the email, because usernames are public.
 
 ## Profile

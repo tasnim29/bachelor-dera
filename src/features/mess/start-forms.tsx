@@ -12,7 +12,7 @@ export function MessRow({ mess }: { mess: MessListing }) {
     <li className="py-3.5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 leading-snug">
-          <p className="text-xl font-semibold break-words">{mess.name}</p>
+          <p className="text-lg font-semibold break-words">{mess.name}</p>
           <p className="break-words text-muted">
             Manager @{mess.manager}, {mess.members} {mess.members === 1 ? "member" : "members"}
           </p>
@@ -47,7 +47,7 @@ export function CreateMessForm() {
         required
       />
       <FormError>{state.error}</FormError>
-      <button className={`${button.quiet} w-full sm:w-auto`} disabled={pending}>
+      <button className={`${button.quiet} w-full`} disabled={pending}>
         {pending ? "Creating…" : "Create mess"}
       </button>
     </form>

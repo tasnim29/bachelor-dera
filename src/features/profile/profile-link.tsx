@@ -10,10 +10,10 @@ export async function ProfileLink() {
     <Link
       href="/profile"
       aria-label={`Your profile, @${user.username}`}
-      className="flex min-h-12 min-w-0 items-center gap-2.5 font-semibold"
+      className="flex min-h-11 min-w-0 items-center gap-2.5 text-sm font-medium"
     >
-      <span className="hidden truncate sm:inline">@{user.username}</span>
-      <Avatar username={user.username} image={user.image} className="size-11 text-xl" />
+      <span className="hidden truncate lg:inline">@{user.username}</span>
+      <Avatar username={user.username} image={user.image} className="size-10 text-lg" />
     </Link>
   );
 }

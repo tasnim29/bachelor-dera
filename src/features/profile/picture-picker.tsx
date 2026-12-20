@@ -88,7 +88,7 @@ export function PicturePicker({ picture }: { picture: Picture }) {
       </div>
       <FormError>{error}</FormError>
       <div>
-        <h3 className="text-lg font-semibold">Or pick a character</h3>
+        <h3 className="font-semibold">Or pick a character</h3>
         <ul className="mt-3 grid grid-cols-3 gap-4 sm:grid-cols-6">
           {CHARACTERS.map((name) => (
             <li key={name}>
@@ -99,10 +99,10 @@ export function PicturePicker({ picture }: { picture: Picture }) {
                 onClick={() => choose(name)}
                 className="group w-full cursor-pointer text-center leading-tight disabled:cursor-wait"
               >
-                <span className="mx-auto block aspect-square w-full max-w-24 overflow-hidden rounded-full border-2 border-ink ring-offset-2 ring-offset-paper group-hover:ring-4 group-hover:ring-ink/20 group-aria-pressed:ring-4 group-aria-pressed:ring-pink">
+                <span className="mx-auto block aspect-square w-full max-w-24 overflow-hidden rounded-control ring-offset-2 ring-offset-page transition duration-300 ease-out-quick group-hover:-translate-y-1 group-aria-pressed:ring-2 group-aria-pressed:ring-accent">
                   <CharacterArt name={name} />
                 </span>
-                <span className="mt-2 block group-aria-pressed:font-bold">{characterLabel(name)}</span>
+                <span className="mt-2 block text-sm group-aria-pressed:font-semibold">{characterLabel(name)}</span>
               </button>
             </li>
           ))}

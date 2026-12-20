@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
@@ -9,6 +8,7 @@ import {
   answerRequest,
   cancelMyRequest,
   createMess,
+  handOverManager,
   requestToJoin,
   type MessError,
 } from "./service";
@@ -18,6 +18,7 @@ export type FormState = { error: string | null; value: string };
 const messages: Record<MessError, string> = {
   "already-in-mess": "You're already in a mess. Refresh this page to open it.",
   "already-waiting": "You're already waiting for a mess. Cancel that first.",
+  "member-gone": "They're not in this mess any more.",
   "mess-not-found": "This mess doesn't exist any more.",
   "not-manager": "Only the manager can do this.",
   "request-gone": "They cancelled, or someone already answered.",
@@ -34,7 +35,9 @@ export async function createMessAction(_: FormState, form: FormData): Promise<Fo
 
   const result = await createMess(db, user.id, name.data);
   if (!result.ok) return { error: messages[result.error], value };
-  redirect("/home");
+  // The same page now shows the new mess.
+  refresh();
+  return { error: null, value: "" };
 }
 
 export async function joinAction(_: string | null, form: FormData): Promise<string | null> {
@@ -57,6 +60,15 @@ export async function answerRequestAction(_: string | null, form: FormData): Pro
   const id = uuid.safeParse(form.get("requestId"));
   if (!id.success) return messages["request-gone"];
   const result = await answerRequest(db, user.id, id.data, form.get("answer") === "accept");
+  refresh();
+  return result.ok ? null : messages[result.error];
+}
+
+export async function handOverManagerAction(_: string | null, form: FormData): Promise<string | null> {
+  const user = await requireUser();
+  const id = uuid.safeParse(form.get("membershipId"));
+  if (!id.success) return messages["member-gone"];
+  const result = await handOverManager(db, user.id, id.data);
   refresh();
   return result.ok ? null : messages[result.error];
 }

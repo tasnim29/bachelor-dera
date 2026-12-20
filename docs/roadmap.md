@@ -4,7 +4,7 @@ Each phase ends with something usable and `pnpm check` passing.
 
 - [x] **0. Workspace**: Next.js, TypeScript, PostgreSQL tooling, tests, theme, docs
 - [x] **1. Accounts and mess**: sign up with a username, sign in, create a mess, ask to join one, profile with pictures, app layout
-- [ ] **2. New look**: choose a theme, apply it to every page, one address for visitors and members, hand over the manager role
+- [x] **2. New look**: theme with dark mode on every page, one address for visitors and members, hand over the manager role
 - [ ] **3. Meals**: daily meal grid, guest meals, on/off with cutoff
 - [ ] **4. Money**: bazar with category lines, deposits, shared bills
 - [ ] **5. Hisab**: calculation with full tests, live meal rate, balances

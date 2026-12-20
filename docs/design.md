@@ -1,16 +1,17 @@
 # Design
 
-The look comes from Bangladeshi rickshaw art: deep peacock green, marigold, vermilion and pink, with scalloped trim. Bold on the surface, calm where people read numbers.
+Modern and calm, with one memory of Bangladeshi rickshaw art: the flower, redrawn as fine lines.
 
 - **Phone first.** Design at 375px, then widen. Daily actions sit within thumb reach.
-- **Type:** Anek Bangla for everything, so Bangla and English match. Use `tabular-nums` for amounts.
+- **Type:** Geist for English and numbers, Noto Sans Bengali for Bangla. Use `tabular-nums` for amounts.
+- **Colours are named by job** in `src/app/globals.css`: `page`, `surface`, `raised`, `ink`, `muted`, `line`, `accent`, `danger`. Every colour has a light and a dark value. Never write a colour in a component.
+- **One accent.** Teal marks the main action and where you are. Gold (`rate`) is only for the meal rate, on a dark panel. Red (`danger`) is only for money owed and errors.
+- **Dark mode:** surfaces get lighter as they rise, and shadows aren't used. It follows the device until someone presses the button.
+- **Corners are tight:** `rounded-control` (6px) and `rounded-card` (10px). No pills, and pictures are squares with the same corners.
+- **One decorated surface per page:** `Panel`, with the line flower. Tables and forms stay plain.
 - **The meal rate is the hero** of the dashboard: the largest number on the screen.
-- **Colour has a job.** Peacock: main surfaces. Marigold: the meal rate and primary action. Vermilion: money owed and errors. Pink: focus and small accents.
 - Never rely on colour alone. Write "owes ৳250" or "gets back ৳250".
-- **Decoration stays at the edges.** Scallops frame a page or header, never tables or forms.
-- **Motion answers an action**, such as the rate rolling to its new value after a bazar entry. Respect reduced-motion settings.
-- **The rosette** (`src/components/ui/rosette.tsx`) is the signature ornament, for the front and sign-in pages. Things that need an answer, such as join requests, sit on a marigold panel with a double border, like a rickshaw number plate.
+- **Motion:** content rises in once (`rise`), numbers roll (`RollingNumber`), dialogs spring open and the theme opens from its button. Animate only transform and opacity, and always respect reduced-motion settings.
+- Profile characters are small. They belong to people, not to the app's look.
 - Body text contrast is at least 4.5:1, and tap targets are at least 44px.
 - Use the words people already use: bazar, meal, hisab, manager.
-
-Colours are defined in `src/app/globals.css`. Add new ones there, not inline.

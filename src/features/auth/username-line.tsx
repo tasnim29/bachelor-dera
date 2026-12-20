@@ -40,7 +40,7 @@ export function UsernameLine({ username }: { username: string }) {
       <p className="text-lg text-muted">
         You&apos;re <span className="font-semibold break-all text-ink">@{username}</span>{" "}
         <button
-          className="min-h-11 cursor-pointer px-1 font-semibold text-peacock underline underline-offset-4"
+          className="min-h-11 cursor-pointer px-1 font-semibold text-accent underline underline-offset-4"
           onClick={() => {
             setError(null);
             setEditing(true);

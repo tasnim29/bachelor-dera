@@ -1,6 +1,6 @@
 # Data model
 
-Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships` and `join_requests`. The rest is planned.
+Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships`, `join_requests` and `audit_log`. The rest is planned.
 
 | Table | Purpose | Key columns |
 |---|---|---|

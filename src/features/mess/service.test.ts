@@ -10,6 +10,7 @@ import {
   createMess,
   getMyMess,
   getMyRequest,
+  handOverManager,
   listMesses,
   requestToJoin,
 } from "./service";
@@ -23,7 +24,7 @@ let greenHouse: string;
 beforeAll(() => migrate(db, { migrationsFolder: "drizzle" }));
 afterAll(() => client.close());
 beforeEach(async () => {
-  await client.exec('truncate join_requests, memberships, messes, "user" cascade');
+  await client.exec('truncate audit_log, join_requests, memberships, messes, "user" cascade');
   await db.insert(schema.user).values(
     ["Rahim", "Karim", "Salma"].map((name) => ({
       id: `id-${name}`,
@@ -158,6 +159,52 @@ describe("answering", () => {
       .set({ leftOn: "2026-12-31" })
       .where(eq(schema.memberships.userId, "id-Karim"));
     expect(await answerRequest(db, "id-Rahim", await karimAsks(), true)).toEqual(ok);
+  });
+});
+
+describe("handing over the manager role", () => {
+  const roles = async () =>
+    (await getMyMess(db, "id-Karim"))!.members.map((m) => [m.username, m.role]);
+  async function karimJoins() {
+    await answerRequest(db, "id-Rahim", await karimAsks(), true);
+    const { members } = (await getMyMess(db, "id-Rahim"))!;
+    return { rahim: members[0].id, karim: members[1].id };
+  }
+
+  it("swaps the two roles and records who did it", async () => {
+    const { karim } = await karimJoins();
+    expect(await handOverManager(db, "id-Rahim", karim)).toEqual(ok);
+    expect(await roles()).toEqual([["karim", "manager"], ["rahim", "member"]]);
+    expect(await db.select().from(schema.auditLog)).toMatchObject([
+      {
+        actorId: "id-Rahim",
+        action: "manager.changed",
+        before: { managerId: "id-Rahim" },
+        after: { managerId: "id-Karim" },
+      },
+    ]);
+    // Rahim can't take it back alone.
+    expect(await handOverManager(db, "id-Rahim", karim)).toEqual(no("not-manager"));
+  });
+
+  it("is only for the manager, and only to someone else in the same mess", async () => {
+    const { rahim, karim } = await karimJoins();
+    await createMess(db, "id-Salma", "Blue House");
+    const salma = (await getMyMess(db, "id-Salma"))!.members[0].id;
+    expect(await handOverManager(db, "id-Karim", karim)).toEqual(no("not-manager"));
+    expect(await handOverManager(db, "id-Rahim", salma)).toEqual(no("member-gone"));
+    expect(await handOverManager(db, "id-Rahim", rahim)).toEqual(no("member-gone"));
+    expect(await roles()).toEqual([["rahim", "manager"], ["karim", "member"]]);
+  });
+
+  it("refuses someone who has left", async () => {
+    const { karim } = await karimJoins();
+    await db
+      .update(schema.memberships)
+      .set({ leftOn: "2026-12-31" })
+      .where(eq(schema.memberships.id, karim));
+    expect(await handOverManager(db, "id-Rahim", karim)).toEqual(no("member-gone"));
+    expect((await getMyMess(db, "id-Rahim"))?.role).toBe("manager");
   });
 });
 

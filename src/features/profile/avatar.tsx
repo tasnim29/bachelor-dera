@@ -9,7 +9,7 @@ export function Avatar({ username, image, className = "size-12 text-xl" }: Props
   return (
     <span
       aria-hidden="true"
-      className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-ink bg-peacock font-bold text-marigold ${className}`}
+      className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-control bg-accent font-semibold text-on-accent ${className}`}
     >
       {picture?.kind === "character" ? (
         <CharacterArt name={picture.name} />

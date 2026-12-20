@@ -1,12 +1,13 @@
 // Mess rules, free of any web framework so the mobile app can share them.
 import { aliasedTable, and, asc, count, eq, ilike, isNull } from "drizzle-orm";
-import { joinRequests, memberships, messes, user } from "@/db/schema";
+import { auditLog, joinRequests, memberships, messes, user } from "@/db/schema";
 import { brokenUniqueConstraint, type Db } from "@/db/types";
 import { dhakaDate } from "@/lib/dhaka-date";
 
 export type MessError =
   | "already-in-mess"
   | "already-waiting"
+  | "member-gone"
   | "mess-not-found"
   | "not-manager"
   | "request-gone";
@@ -119,6 +120,42 @@ export async function answerRequest(
     if (brokenUniqueConstraint(error) === "one_active_mess_per_user") return fail("request-gone");
     throw error;
   }
+}
+
+/** Makes another member the manager. The current manager becomes an ordinary member. */
+export async function handOverManager(
+  db: Db,
+  managerId: string,
+  membershipId: string,
+): Promise<Result> {
+  const mine = await activeMembership(db, managerId);
+  if (mine?.role !== "manager") return fail("not-manager");
+
+  return db.transaction(async (tx) => {
+    // Locking everyone in the mess makes two handovers at once wait for each other.
+    const people = await tx
+      .select({ id: memberships.id, userId: memberships.userId, role: memberships.role })
+      .from(memberships)
+      .where(and(eq(memberships.messId, mine.messId), isNull(memberships.leftOn)))
+      .orderBy(asc(memberships.id))
+      .for("update");
+    const from = people.find((p) => p.userId === managerId && p.role === "manager");
+    const to = people.find((p) => p.id === membershipId && p.userId !== managerId);
+    if (!from) return fail("not-manager");
+    if (!to) return fail("member-gone");
+
+    // In this order, because the database allows only one manager at any moment.
+    await tx.update(memberships).set({ role: "member" }).where(eq(memberships.id, from.id));
+    await tx.update(memberships).set({ role: "manager" }).where(eq(memberships.id, to.id));
+    await tx.insert(auditLog).values({
+      messId: mine.messId,
+      actorId: managerId,
+      action: "manager.changed",
+      before: { managerId },
+      after: { managerId: to.userId },
+    });
+    return done;
+  });
 }
 
 type Person = { id: string; name: string; username: string; image: string | null };
