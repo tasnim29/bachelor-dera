@@ -11,7 +11,7 @@ export default function Home() {
       <div className="scallop" />
       <div className="mx-auto max-w-5xl px-6 py-14 sm:py-20">
         <p className="text-3xl font-bold text-marigold" lang="bn">
-          মেসের খাতা
+          ব্যাচেলর ডেরা
         </p>
         <h1 className="mt-3 max-w-2xl text-5xl leading-[1.05] font-bold text-balance sm:text-7xl">
           Everyone sees the same hisab.

@@ -8,8 +8,8 @@ const anek = Anek_Bangla({
 });
 
 export const metadata: Metadata = {
-  title: "মেসের খাতা | Messer Khata",
-  description: "Meals, bazar and month-end hisab for your mess.",
+  title: "ব্যাচেলর ডেরা | Bachelor Dera",
+  description: "Everything about your mess, in one place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

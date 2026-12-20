@@ -1,6 +1,6 @@
 # Product
 
-মেসের খাতা (Messer Khata, "the mess's notebook") replaces the paper khata in a Bangladeshi student mess: daily meals, bazar, deposits, and the month-end hisab.
+ব্যাচেলর ডেরা (Bachelor Dera, "the bachelors' den") is one place for everything about running a mess in Bangladesh. It starts by replacing the paper khata: daily meals, bazar, deposits, and the month-end hisab. Tagline: মেসের সবকিছু, এক জায়গায়।
 
 ## People
 
@@ -58,7 +58,11 @@ Rules:
 
 ## Later
 
-Bazar duty schedule, low-balance alerts, price history, WhatsApp summary, full Bangla interface.
+- **Duties**: bazar turns, cleaning schedule, reminders
+- **People**: rooms and seats, joining and leaving, emergency contacts
+- **Together**: notices, voting, complaints, house rules
+- **Empty seats**: post a vacant seat and find a new member
+- **Extras**: weekly menu, low-balance alerts, price history, WhatsApp summary, full Bangla interface
 
 ## Assumptions to confirm
 

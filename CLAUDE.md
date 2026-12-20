@@ -1,8 +1,8 @@
 @AGENTS.md
 
-# মেসের খাতা (Messer Khata)
+# ব্যাচেলর ডেরা (Bachelor Dera)
 
-Meal and expense manager for student messes in Bangladesh. Next.js App Router, TypeScript, PostgreSQL with Drizzle, Tailwind CSS 4.
+Everything about running a student or bachelor mess in Bangladesh, starting with meals and money. Next.js App Router, TypeScript, PostgreSQL with Drizzle, Tailwind CSS 4.
 
 Read before working on the matching area: `docs/product.md` (features and hisab rules), `docs/data-model.md`, `docs/design.md`, `docs/roadmap.md`.
 

@@ -1,8 +1,8 @@
-# মেসের খাতা · Messer Khata
+# ব্যাচেলর ডেরা · Bachelor Dera
 
-**Meals, bazar and month-end hisab for student messes in Bangladesh.**
+**মেসের সবকিছু, এক জায়গায়।** Everything about your mess, in one place.
 
-The name means "the mess's notebook". It is the khata every mess already keeps, except that everyone can open it and it does the maths itself.
+The name means "the bachelors' den". It is for the students and working people in Bangladesh who share a mess, and it starts with what they argue about most: meals and money.
 
 > **Status:** the workspace is ready. Features are being built in the order of the [roadmap](docs/roadmap.md).
 
@@ -20,7 +20,7 @@ One member, the manager, usually tracks all of this in a paper khata or a spread
 
 ## The idea
 
-Messer Khata is one shared khata that every member can open on their phone. The manager writes down the bazar, members manage their own meals, and the app does the maths.
+Bachelor Dera starts as one shared khata that every member can open on their phone. The manager writes down the bazar, members manage their own meals, and the app does the maths.
 
 ### How a month works
 
@@ -49,6 +49,10 @@ Rent, Wi-Fi, gas and the cook's salary are split separately, so they never chang
 - **No surprises:** the meal rate is live all month, not revealed at the end.
 - **Exact money:** shares always add up to the total, down to the last paisa.
 - **Quick entry:** adding a bazar trip should be faster than writing it on paper.
+
+## Beyond meals
+
+Once meals and money work well, the app grows to cover the rest of mess life: bazar and cleaning turns, rooms and seats, notices and voting, and finding a new member for an empty seat.
 
 ## Website and app
 
