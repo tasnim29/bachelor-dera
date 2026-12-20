@@ -10,6 +10,7 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 
 - `pnpm dev`: development server
 - `pnpm check`: types, lint and tests. Run before calling work finished.
+- `pnpm db:start` / `pnpm db:stop`: the local project database in `.postgres/` (port 5433). Start it after a reboot.
 - `pnpm db:setup`: create the database if missing
 - `pnpm db:generate` then `pnpm db:migrate`: after changing the schema
 

@@ -13,7 +13,9 @@
     "db:setup": "node --env-file=.env.local scripts/db-setup.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:start": "pg_ctl -D .postgres -l .postgres/server.log -w start",
+    "db:stop": "pg_ctl -D .postgres -m fast -w stop"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

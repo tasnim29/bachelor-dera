@@ -67,6 +67,8 @@ You need Node.js 24, pnpm and PostgreSQL.
 3. `pnpm db:setup` to create the database
 4. `pnpm dev`, then open http://localhost:3000
 
+On the original development computer, the project has its own database in `.postgres/`. Run `pnpm db:start` after a reboot, before `pnpm dev`.
+
 Run `pnpm check` for types, lint and tests.
 
 ## Docs
