@@ -2,7 +2,12 @@ import "server-only";
 import { createTransport } from "nodemailer";
 import { env } from "@/env";
 
-export type Email = { subject: string; text: string; html: string };
+export type Email = {
+  subject: string;
+  text: string;
+  html: string;
+  attachments?: { filename: string; content: Buffer }[];
+};
 
 const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, EMAIL_FROM } = env;
 const transport =
