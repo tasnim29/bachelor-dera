@@ -8,6 +8,13 @@
       "when": 1797751293082,
       "tag": "0000_accounts_and_mess",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797752286785,
+      "tag": "0001_usernames_and_invites",
+      "breakpoints": true
     }
   ]
 }

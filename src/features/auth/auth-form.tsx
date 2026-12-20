@@ -4,8 +4,10 @@ import { useState, type FormEvent } from "react";
 import { button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { authClient } from "./client";
+import { parseUsername, USERNAME_MAX, USERNAME_RULE } from "./username";
 
 const messages: Record<string, string> = {
+  USERNAME_IS_ALREADY_TAKEN: "Someone already has that username. Try a funnier one.",
   INVALID_EMAIL_OR_PASSWORD: "That email and password don't match. Check both and try again.",
   USER_ALREADY_EXISTS: "This email already has an account. Log in instead.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email already has an account. Log in instead.",
@@ -27,11 +29,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     const name = String(data.get("name") ?? "").trim();
     if (signup && !name) return setError("Write your name so your mess knows who you are.");
 
+    const username = parseUsername(String(data.get("username") ?? ""));
+    if (signup && !username) return setError(`For the username, use ${USERNAME_RULE}.`);
+
     setPending(true);
     setError(null);
     try {
-      const result = signup
-        ? await authClient.signUp.email({ name, email, password })
+      const result = username
+        ? await authClient.signUp.email({ name, username, email, password })
         : await authClient.signIn.email({ email, password });
       if (!result.error) {
         // A full page load, so nothing from before the login stays in memory.
@@ -54,7 +59,20 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
       {signup && (
-        <Field label="Your name" name="name" autoComplete="name" maxLength={60} required />
+        <>
+          <Field label="Your name" name="name" autoComplete="name" maxLength={60} required />
+          <Field
+            label="Username"
+            name="username"
+            placeholder="ghum_pagol"
+            hint={`Make it funny. ${USERNAME_RULE}`}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={USERNAME_MAX + 1}
+            required
+          />
+        </>
       )}
       <Field label="Email" name="email" type="email" autoComplete="email" required />
       <Field

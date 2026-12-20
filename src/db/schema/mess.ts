@@ -5,7 +5,6 @@ import { user } from "./auth";
 export const messes = pgTable("messes", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
-  joinCode: text("join_code").notNull().unique("messes_join_code_key"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -32,5 +31,24 @@ export const memberships = pgTable(
     uniqueIndex("one_manager_per_mess")
       .on(t.messId)
       .where(sql`${t.role} = 'manager' and ${t.leftOn} is null`),
+  ],
+);
+
+/** Waiting invitations only. A row is deleted once accepted, declined or cancelled. */
+export const invites = pgTable(
+  "invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    messId: uuid("mess_id")
+      .notNull()
+      .references(() => messes.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("one_invite_per_mess_and_user").on(t.messId, t.userId),
+    index("invites_user_id_idx").on(t.userId),
   ],
 );

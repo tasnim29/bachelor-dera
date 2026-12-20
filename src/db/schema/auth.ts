@@ -7,6 +7,8 @@ export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  username: text("username").notNull().unique("user_username_key"),
+  displayUsername: text("display_username"),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   createdAt: at("created_at").notNull().defaultNow(),
