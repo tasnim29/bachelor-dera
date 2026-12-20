@@ -129,6 +129,29 @@ export const billShares = pgTable(
   (t) => [primaryKey({ columns: [t.billId, t.membershipId] })],
 );
 
+/**
+ * A bill that is the same every month, such as Wi-Fi, from one month on until a later row changes it.
+ * Zero means it stopped. It counts in every month that has no bill of its own for the same thing.
+ */
+export const fixedBills = pgTable(
+  "fixed_bills",
+  {
+    messId: uuid("mess_id")
+      .notNull()
+      .references(() => messes.id),
+    kind: billKind("kind").notNull(),
+    /** Only for the kind "other". */
+    name: text("name").notNull().default(""),
+    /** The first day of the month it starts in. */
+    fromMonth: date("from_month").notNull(),
+    amountPaisa: integer("amount_paisa").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.messId, t.kind, t.name, t.fromMonth] }),
+    check("fixed_bill_not_negative", sql`${t.amountPaisa} >= 0`),
+  ],
+);
+
 /** A person's rent from one month on, until a later row changes it. */
 export const rents = pgTable(
   "rents",

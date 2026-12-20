@@ -3,14 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { BillArt } from "@/components/art/small";
 import { DialogButton } from "@/components/ui/dialog-button";
-import { Field, SelectField } from "@/components/ui/field";
+import { textLink } from "@/components/ui/button";
+import { Field, SelectField, inputStyle } from "@/components/ui/field";
 import { parseTaka } from "@/lib/money";
 import type { T } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
-import { saveBillAction, saveDepositAction, saveRentsAction } from "./actions";
+import { saveBillAction, saveDepositAction, saveFixedBillsAction, saveRentsAction } from "./actions";
 import { Choice, FormFooter, PeoplePicker, useSave } from "./form-parts";
+import { splitBill } from "./hisab";
 import { BILLS, BILL_KEYS, MAX_NAME, type BillKind } from "./kinds";
-import type { Bill, Deposit, Person, Rent } from "./service";
+import type { Bill, Deposit, FixedBill, Person, Rent } from "./service";
 
 type Shared = { people: Person[]; today: string; startDate: string };
 type Closing = { close: () => void };
@@ -70,7 +72,9 @@ function DepositFields({ people, today, startDate, deposit, close }: Shared & Cl
   );
 }
 
-export function BillDialog({ className, ...shared }: Shared & { className: string; bill?: Bill }) {
+type BillProps = Shared & { bill?: Bill; fixedBills: FixedBill[] };
+
+export function BillDialog({ className, ...shared }: BillProps & { className: string }) {
   const t = useT();
   const { bill } = shared;
   return (
@@ -85,20 +89,24 @@ export function BillDialog({ className, ...shared }: Shared & { className: strin
   );
 }
 
-function BillFields({ people, today, startDate, bill, close }: Shared & Closing & { bill?: Bill }) {
+function BillFields({ people, today, startDate, bill, fixedBills, close }: BillProps & Closing) {
   const t = useT();
   const { error, pending, save } = useSave(close);
   const [kind, setKind] = useState<BillKind>(bill?.kind ?? "electricity");
   const [amount, setAmount] = useState(bill ? String(bill.amountPaisa / 100) : "");
   const [payers, setPayers] = useState(() => bill?.shares.map((s) => s.membershipId) ?? people.map((p) => p.id));
   const paisa = parseTaka(amount);
-  const share = t.taka(Math.floor((paisa ?? 0) / (payers.length || 1)));
+  const shares = splitBill(paisa ?? 0, payers.length || 1);
+  const share = t.taka(shares[0]);
+  const same = shares.every((s) => s === shares[0]);
+  const fixed = bill?.fixed ? bill : !bill && kind !== "other" && fixedBills.find((b) => b.kind === kind);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     save(() =>
-      saveBillAction(bill?.id ?? null, {
+      // A fixed bill has no entry yet, so saving it adds one for this month.
+      saveBillAction(bill && !bill.fixed ? bill.id : null, {
         date: String(form.get("date")),
         name: String(form.get("name") ?? ""),
         kind,
@@ -114,6 +122,14 @@ function BillFields({ people, today, startDate, bill, close }: Shared & Closing 
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      {fixed && (
+        <p className="rounded-control bg-lemon p-3">
+          {t("{bill} is fixed at {amount} a month. What you save here counts instead, for this month only.", {
+            bill: fixed.name ?? t(BILLS[fixed.kind]),
+            amount: t.taka(fixed.amountPaisa),
+          })}
+        </p>
+      )}
       <fieldset>
         <legend className="mb-2 font-bold">{t("What is it for?")}</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -153,7 +169,7 @@ function BillFields({ people, today, startDate, bill, close }: Shared & Closing 
           {paisa && payers.length
             ? t(payers.length === 1 ? "{count} person pays {amount}." : "{count} people pay {amount} each.", {
                 count: payers.length,
-                amount: paisa % payers.length ? t("about {amount}", { amount: share }) : share,
+                amount: !same ? t("about {amount}", { amount: share }) : share,
               })
             : t("The bill is split equally.")}
         </p>
@@ -163,7 +179,7 @@ function BillFields({ people, today, startDate, bill, close }: Shared & Closing 
         pending={pending}
         save={save}
         submit={bill ? t("Save changes") : t("Save bill")}
-        entry={bill && { kind: "bill", id: bill.id }}
+        entry={bill && !bill.fixed ? { kind: "bill", id: bill.id } : undefined}
       />
     </form>
   );
@@ -215,6 +231,100 @@ function RentFields({ month, people, rents, isManager, close }: RentProps & Clos
         );
       })}
       <FormFooter error={error} pending={pending} save={save} submit={t("Save rent")} />
+    </form>
+  );
+}
+
+type FixedProps = { month: string; fixedBills: FixedBill[] };
+
+/** For the manager: bills that are the same every month, written once. */
+export function FixedBillsDialog({ className, ...props }: FixedProps & { className: string }) {
+  const t = useT();
+  return (
+    <DialogButton label={t("Fixed bills")} title={t("Bills that are the same every month")} className={className}>
+      {(close) => <FixedBillFields {...props} close={close} />}
+    </DialogButton>
+  );
+}
+
+const USUAL = ["gas", "wifi", "cook", "electricity"] as const;
+
+function FixedBillFields({ month, fixedBills, close }: FixedProps & Closing) {
+  const t = useT();
+  const { error, pending, save } = useSave(close);
+  const others = fixedBills.filter((bill) => bill.kind === "other");
+  const [rows, setRows] = useState(others.length + 1);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const names = form.getAll("otherName").map(String);
+    const amounts = form.getAll("otherAmount").map(String);
+    save(() =>
+      saveFixedBillsAction({
+        month,
+        bills: [
+          ...USUAL.map((kind) => ({ kind, name: "", amount: String(form.get(kind)) })),
+          ...names.map((name, i) => ({ kind: "other", name, amount: amounts[i] })),
+        ],
+      }),
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-muted">
+        {t("Write them once. They count every month from {month} on, split equally, until you change them. Leave a bill empty if it changes each month.", {
+          month: t.date(`${month}-01`, { month: "long" }),
+        })}
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {USUAL.map((kind) => {
+          const bill = fixedBills.find((b) => b.kind === kind);
+          return (
+            <Field
+              key={kind}
+              label={t(BILLS[kind])}
+              name={kind}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder={t("Not fixed")}
+              defaultValue={bill && bill.amountPaisa / 100}
+            />
+          );
+        })}
+      </div>
+      <fieldset>
+        <legend className="font-bold">{t("Other")}</legend>
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="mt-2 grid grid-cols-[1fr_7rem] gap-2">
+            <input
+              name="otherName"
+              aria-label={t("Name of bill {number}", { number: i + 1 })}
+              placeholder={t("Such as rubbish")}
+              defaultValue={others[i]?.name ?? ""}
+              maxLength={MAX_NAME}
+              autoComplete="off"
+              className={inputStyle}
+            />
+            <input
+              name="otherAmount"
+              aria-label={t("Amount of bill {number}, in taka", { number: i + 1 })}
+              placeholder={t("Taka")}
+              defaultValue={others[i] ? others[i].amountPaisa / 100 : ""}
+              inputMode="decimal"
+              autoComplete="off"
+              className={inputStyle}
+            />
+          </div>
+        ))}
+        {rows < 10 && (
+          <button type="button" className={textLink} onClick={() => setRows(rows + 1)}>
+            {t("Add another")}
+          </button>
+        )}
+      </fieldset>
+      <FormFooter error={error} pending={pending} save={save} submit={t("Save fixed bills")} />
     </form>
   );
 }

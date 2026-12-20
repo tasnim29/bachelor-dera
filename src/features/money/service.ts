@@ -1,13 +1,14 @@
 // Bazar, rent, bills and deposits, free of any web framework so the mobile app can share them.
 import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
-import { auditLog, bazarItems, bazarTrips, billShares, bills, deposits, memberships, messes, rents, user } from "@/db/schema";
+import { auditLog, bazarItems, bazarTrips, billShares, bills, deposits, fixedBills, memberships, messes, rents, user } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { livedHere } from "@/features/meals/service";
 import { withClearNames } from "@/features/mess/names";
 import { activeMembership } from "@/features/mess/service";
 import { lastDayOf } from "@/lib/dates";
 import { dhakaDate } from "@/lib/dhaka-date";
-import { splitEvenly, type BillKind, type Category } from "./kinds";
+import { splitBill } from "./hisab";
+import type { BillKind, Category } from "./kinds";
 
 export type MoneyError = "no-mess" | "not-allowed" | "not-found" | "bad-date" | "bad-person";
 type Result = { ok: true } | { ok: false; error: MoneyError };
@@ -34,6 +35,12 @@ export type BillInput = {
   memberIds: string[];
 };
 export type Rent = { membershipId: string; amountPaisa: number };
+/** `name` is only for the kind "other". */
+export type FixedBill = { kind: BillKind; name: string | null; amountPaisa: number };
+
+/** Whether two bills are for the same thing, so that one takes the other's place. */
+export const sameBill = (a: Omit<FixedBill, "amountPaisa">, b: Omit<FixedBill, "amountPaisa">) =>
+  a.kind === b.kind && (a.kind !== "other" || a.name?.toLowerCase() === b.name?.toLowerCase());
 
 type Actor = NonNullable<Awaited<ReturnType<typeof activeMembership>>> & { userId: string };
 
@@ -257,7 +264,7 @@ export async function saveBill(
   if (bill.paidBy && !everyone.some((p) => p.id === bill.paidBy && livedInMonthOf(p, bill.date))) {
     return fail("bad-person");
   }
-  const amounts = splitEvenly(bill.amountPaisa, payers.length);
+  const amounts = splitBill(bill.amountPaisa, payers.length);
   const shares = payers.map((p, i) => ({ membershipId: p.id, amountPaisa: amounts[i] }));
 
   return db.transaction(async (tx) => {
@@ -342,6 +349,57 @@ export async function saveRents(
   });
 }
 
+/** The bills that repeat in a month: the newest amount set for that month or an earlier one. */
+async function fixedBillsIn(db: Db, messId: string, month: string): Promise<FixedBill[]> {
+  const rows = await db
+    .select({ kind: fixedBills.kind, name: fixedBills.name, amountPaisa: fixedBills.amountPaisa })
+    .from(fixedBills)
+    .where(and(eq(fixedBills.messId, messId), lte(fixedBills.fromMonth, `${month}-01`)))
+    .orderBy(desc(fixedBills.fromMonth), asc(fixedBills.kind), asc(fixedBills.name));
+  return rows
+    .filter((row, i) => rows.findIndex((r) => sameBill(r, row)) === i && row.amountPaisa > 0)
+    .map((row) => ({ ...row, name: row.name || null }));
+}
+
+/** Replaces the list of bills that repeat, from a month on. Only the manager can. */
+export async function saveFixedBills(
+  db: Db,
+  userId: string,
+  { month, bills: wanted }: { month: string; bills: FixedBill[] },
+  today = dhakaDate(),
+): Promise<Result> {
+  const actor = await findActor(db, userId);
+  if (!actor) return fail("no-mess");
+  if (actor.role !== "manager") return fail("not-allowed");
+  const [first] = await roster(db, actor.messId);
+  if (month > today.slice(0, 7) || month < first.joinedOn.slice(0, 7)) return fail("bad-date");
+
+  return db.transaction(async (tx) => {
+    const before = await fixedBillsIn(tx, actor.messId, month);
+    const stopped = before.filter((old) => !wanted.some((bill) => sameBill(bill, old)));
+    const changed = [
+      ...wanted
+        .map((bill) => ({ ...bill, old: before.find((b) => sameBill(b, bill)) }))
+        .filter(({ amountPaisa, old }) => amountPaisa !== old?.amountPaisa)
+        // Keeps the first spelling of a name, so there is one row for it.
+        .map(({ kind, name, amountPaisa, old }) => ({ kind, name: old ? old.name : name, amountPaisa })),
+      ...stopped.map((old) => ({ ...old, amountPaisa: 0 })),
+    ];
+    if (!changed.length) return done;
+    for (const { kind, name, amountPaisa } of changed) {
+      await tx
+        .insert(fixedBills)
+        .values({ messId: actor.messId, kind, name: name ?? "", fromMonth: `${month}-01`, amountPaisa })
+        .onConflictDoUpdate({
+          target: [fixedBills.messId, fixedBills.kind, fixedBills.name, fixedBills.fromMonth],
+          set: { amountPaisa },
+        });
+    }
+    await record(tx, actor, { action: "fixed_bills.changed", before: { month, bills: before }, after: { month, bills: wanted } });
+    return done;
+  });
+}
+
 export type MoneySettings = { usesDeposits: boolean; usesBills: boolean };
 
 /**
@@ -370,6 +428,8 @@ type Added = { canEdit: boolean; addedBy: string | null };
 export type Deposit = DepositInput & Added & { id: string };
 export type Bill = Omit<BillInput, "memberIds"> & Added & {
   id: string;
+  /** Comes from the fixed bills, and has no entry of its own in this month. */
+  fixed: boolean;
   shares: { membershipId: string; amountPaisa: number }[];
 };
 export type MoneyMonth = MoneySettings & {
@@ -386,8 +446,9 @@ export type MoneyMonth = MoneySettings & {
   /** Newest first, as are deposits and bills. */
   trips: Trip[];
   deposits: Deposit[];
-  /** Empty while the mess leaves bills and rent out, as is `rents`. */
+  /** Empty while the mess leaves bills and rent out, as are `fixedBills` and `rents`. */
   bills: Bill[];
+  fixedBills: FixedBill[];
   /** Only people who have a rent set. */
   rents: Rent[];
 };
@@ -410,7 +471,7 @@ export async function getMoney(
   const from = `${month}-01`;
   const to = lastDayOf(month);
 
-  const [tripRows, depositRows, billRows, rentRows, [mess]] = await Promise.all([
+  const [tripRows, depositRows, billRows, rentRows, fixedRows, [mess]] = await Promise.all([
     db
       .select()
       .from(bazarTrips)
@@ -427,6 +488,7 @@ export async function getMoney(
       .where(and(eq(bills.messId, actor.messId), gte(bills.date, from), lte(bills.date, to)))
       .orderBy(desc(bills.date), desc(bills.createdAt)),
     rentsIn(db, actor.messId, month),
+    fixedBillsIn(db, actor.messId, month),
     db
       .select({ usesDeposits: messes.usesDeposits, usesBills: messes.usesBills })
       .from(messes)
@@ -459,6 +521,31 @@ export async function getMoney(
   });
 
   const people = everyone.filter((p) => livedInMonthOf(p, from));
+  const fixed = mess.usesBills ? fixedRows : [];
+  const entered = (mess.usesBills ? billRows : []).map(
+    (row): Bill => ({
+      ...row.bill,
+      ...added(row),
+      fixed: false,
+      shares: shareRows.filter(({ billId }) => billId === row.bill.id).map(({ share }) => share),
+    }),
+  );
+  // Everyone here this month shares a fixed bill. Anyone can enter the real one, for example after paying it.
+  const repeated = fixed
+    .filter((bill) => !entered.some((e) => sameBill(e, bill)))
+    .map((bill): Bill => {
+      const amounts = splitBill(bill.amountPaisa, people.length);
+      return {
+        ...bill,
+        id: `fixed-${bill.kind}-${bill.name ?? ""}`,
+        date: from,
+        paidBy: null,
+        canEdit: true,
+        addedBy: null,
+        fixed: true,
+        shares: people.map((p, i) => ({ membershipId: p.id, amountPaisa: amounts[i] })),
+      };
+    });
 
   return {
     month,
@@ -473,11 +560,8 @@ export async function getMoney(
       .sort((a, b) => b.amountPaisa - a.amountPaisa),
     trips,
     deposits: depositRows.map((row) => ({ ...row.deposit, ...added(row) })),
-    bills: (mess.usesBills ? billRows : []).map((row) => ({
-      ...row.bill,
-      ...added(row),
-      shares: shareRows.filter(({ billId }) => billId === row.bill.id).map(({ share }) => share),
-    })),
+    bills: [...entered, ...repeated],
+    fixedBills: fixed,
     rents: (mess.usesBills ? rentRows : []).filter((r) => r.amountPaisa > 0 && people.some((p) => p.id === r.membershipId)),
     ...mess,
   };

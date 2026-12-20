@@ -4,19 +4,28 @@ import { mealRate, type BillKind } from "./kinds";
 import type { MoneyMonth } from "./service";
 
 /**
- * Splits an amount in proportion to whole-number weights, in whole paisa that add up exactly.
- * Paisa left over from rounding go to the shares that lost the most, then to whoever is first.
+ * Splits an amount in proportion to whole-number weights, in whole taka that add up exactly.
+ * Taka left over from rounding go to the shares that lost the most, then to whoever is first.
+ * If the amount itself has paisa, they go to one person.
  */
 export function splitByWeight(paisa: number, weights: number[]): number[] {
   const total = weights.reduce((a, b) => a + b, 0);
   if (total === 0) return weights.map(() => 0);
-  const shares = weights.map((weight) => Math.floor((paisa * weight) / total));
-  const lost = weights.map((weight) => (paisa * weight) % total);
-  const left = paisa - shares.reduce((a, b) => a + b, 0);
-  const order = weights.map((_, i) => i).sort((a, b) => lost[b] - lost[a] || a - b);
-  for (const i of order.slice(0, left)) shares[i]++;
+  const taka = Math.floor(paisa / 100);
+  const shares = weights.map((weight) => Math.floor((taka * weight) / total) * 100);
+  const lost = weights.map((weight) => (taka * weight) % total);
+  const left = taka - shares.reduce((a, b) => a + b, 0) / 100;
+  const order = weights
+    .map((_, i) => i)
+    .filter((i) => weights[i] > 0)
+    .sort((a, b) => lost[b] - lost[a] || a - b);
+  for (const i of order.slice(0, left)) shares[i] += 100;
+  shares[order[left]] += paisa % 100;
   return shares;
 }
+
+/** Equal shares of a bill, in whole taka. */
+export const splitBill = (paisa: number, people: number) => splitByWeight(paisa, Array<number>(people).fill(1));
 
 /** `name` is only set when someone wrote one. */
 type Part = { id: string; kind: BillKind; name: string | null; amountPaisa: number };
@@ -36,6 +45,8 @@ export type PersonHisab = {
   depositPaisa: number;
   /** Bazar from their own pocket. */
   bazarPaidPaisa: number;
+  /** Food less their own bazar. Below zero when they spent more on bazar than they ate. */
+  mealDuePaisa: number;
   /** Whole bills they paid for everyone. */
   billsPaid: Part[];
   /** Everything they have already put in. */
@@ -55,6 +66,9 @@ export type Hisab = {
   /** What no member has paid yet: bazar (such as the store's bill) and bills. */
   unpaidBazarPaisa: number;
   unpaidBillPaisa: number;
+  /** What everyone who needs to pay gives together, and what goes back to the others. */
+  toCollectPaisa: number;
+  toReturnPaisa: number;
   /** Deposits left after everything, or below zero for what the mess still has to pay others. */
   inHandPaisa: number;
   /** Bazar that nobody can be charged for, because no meals were eaten. */
@@ -100,6 +114,7 @@ export function workOutHisab(money: MoneyMonth, meals: Pick<MonthMeals, "people"
       costPaisa,
       depositPaisa,
       bazarPaidPaisa,
+      mealDuePaisa: mealShares[i] - bazarPaidPaisa,
       billsPaid,
       paidPaisa,
       balancePaisa: paidPaisa - costPaisa,
@@ -120,6 +135,8 @@ export function workOutHisab(money: MoneyMonth, meals: Pick<MonthMeals, "people"
     paidPaisa,
     unpaidBazarPaisa: money.bazarPaisa - total((p) => p.bazarPaidPaisa),
     unpaidBillPaisa: billPaisa - total((p) => add(p.billsPaid.map((b) => b.amountPaisa))),
+    toCollectPaisa: total((p) => Math.max(0, -p.balancePaisa)),
+    toReturnPaisa: total((p) => Math.max(0, p.balancePaisa)),
     inHandPaisa: paidPaisa - rentPaisa - money.bazarPaisa - billPaisa,
     unsharedPaisa: money.bazarPaisa - add(mealShares),
     people,

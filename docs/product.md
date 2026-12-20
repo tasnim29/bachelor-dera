@@ -72,7 +72,8 @@ Both parts are off in a new mess, so the hisab is about meals only. The manager 
 
 - Each person has their own rent, written once. It stays from that month on until it changes. Members set their own, and the manager can set anyone's.
 - Anyone can add a bill or a deposit, for anyone. Each shows who added it, and only that person or the manager can change or delete it. Changes are recorded.
-- Bills are Wi-Fi, gas, electricity, cook's salary or other. Each says who paid it, or that no member has yet. Whoever adds it chooses who shares it, and it is split equally to the exact paisa.
+- Bills are Wi-Fi, gas, electricity, cook's salary or other. Each says who paid it, or that no member has yet. Whoever adds it chooses who shares it, and it is split equally in whole taka.
+- Fixed bills are the same every month, such as gas, Wi-Fi and the cook. The manager writes them once, and they count from that month on, shared by everyone there, until they change. A bill entered for the same thing counts instead, for that month only.
 - Deposits already added still count after deposits are turned off.
 
 ## The hisab
@@ -89,15 +90,16 @@ Rules:
 - Guest meals count towards the member who invited the guest.
 - Rent, Wi-Fi, gas and the cook's salary are split separately and never affect the meal rate.
 - If a shopper pays from their own pocket, that amount comes off what they pay.
-- Leftover paisa from rounding are distributed so that all shares add up exactly to the total.
+- Shares are in whole taka. Leftover taka from rounding are distributed so that all shares add up exactly to the total.
 - What everyone pays together equals what is still owed to others: rent, the store and unpaid bills, less any deposits.
-- Each person's hisab shows its parts.
+- Each person's hisab reads like a paper khata: rent, bills and meals, and the total. The meal amount is their meal cost less their own bazar, so it can be a minus.
+- "Where the money goes" lists what everyone's payments cover (house rent, bazar on credit, bills) and adds up to exactly what they pay. A whole month worked out on paper is one of the tests.
 - A month with bazar but no meals cannot be closed.
 - A closed month is locked. Corrections go into the next month as an adjustment.
 
 ## Month report
 
-Any month on one page, for every member to read, print or save as PDF: the meal rate, everyone's meals, rent, food, bills, what they already paid and the result, who needs to pay and who gets money back, who paid each bill and how it was split, bazar by category, and what is still to be paid to others. A running month says which day it goes up to.
+Any month on one page, for every member to read, print or save as PDF: the meal rate, everyone's meals, meal cost and own bazar, rent, bills and the result, who needs to pay and who gets money back, who paid each bill and how it was split, bazar by category, and where the money goes. A running month says which day it goes up to.
 
 ## Why did the meal rate go up?
 

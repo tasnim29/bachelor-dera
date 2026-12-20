@@ -16,9 +16,11 @@ import {
   deleteTrip,
   saveBill,
   saveDeposit,
+  saveFixedBills,
   saveRents,
   saveTrip,
   saveMoneySettings,
+  sameBill,
   type MoneyError,
   type MoneySettings,
 } from "./service";
@@ -164,6 +166,38 @@ export async function saveRentsAction(form: RentForm): Saved {
   const input = rentInput(t).safeParse(form);
   if (!input.success) return input.error.issues[0].message;
   const result = await saveRents(db, user.id, input.data);
+  refresh();
+  return result.ok ? null : t(messages[result.error]);
+}
+
+export type FixedBillForm = { month: string; bills: { kind: string; name: string; amount: string }[] };
+
+const fixedBillInput = (t: T) => z.object({
+  month: z.string().regex(/^\d{4}-\d{2}$/),
+  bills: z
+    .array(z.object({ kind: z.enum(BILL_KEYS), name: name(t), amount: z.string() }))
+    .max(30)
+    // An empty amount means the bill doesn't repeat.
+    .transform((rows) => rows.filter((row) => row.amount.trim()))
+    .pipe(
+      z.array(
+        z
+          .object({ kind: z.enum(BILL_KEYS), name: z.string().nullable(), amount: amount(t) })
+          .transform(({ amount: amountPaisa, kind, name }) => ({ kind, amountPaisa, name: kind === "other" ? name : null })),
+      ),
+    )
+    // Rent has its own form.
+    .refine((rows) => rows.every((row) => row.kind !== "rent"))
+    .refine((rows) => rows.every((row) => row.kind !== "other" || row.name), t("Write what each bill is for."))
+    .refine((rows) => rows.every((row, i) => rows.findIndex((r) => sameBill(r, row)) === i), t("Write each bill only once.")),
+});
+
+export async function saveFixedBillsAction(form: FixedBillForm): Saved {
+  const user = await requireUser();
+  const t = await getActionT();
+  const input = fixedBillInput(t).safeParse(form);
+  if (!input.success) return input.error.issues[0].message;
+  const result = await saveFixedBills(db, user.id, input.data);
   refresh();
   return result.ok ? null : t(messages[result.error]);
 }

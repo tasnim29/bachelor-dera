@@ -5,6 +5,7 @@ import { MonthNav } from "@/components/ui/month-nav";
 import { lastDayOf } from "@/lib/dates";
 import type { T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
+import { moneyGoes, signed } from "./balances";
 import type { Hisab, PersonHisab } from "./hisab";
 import { BILLS, CATEGORIES } from "./kinds";
 import { PrintButton } from "./print-button";
@@ -23,6 +24,9 @@ export async function ReportPage({ messName, money, hisab }: Props) {
   const food = hisab.bazarPaisa - hisab.unsharedPaisa;
   const pays = hisab.people.filter((p) => p.balancePaisa < 0);
   const gets = hisab.people.filter((p) => p.balancePaisa > 0);
+  const bazarPaid = hisab.bazarPaisa - hisab.unpaidBazarPaisa;
+  // Whole bills paid for everyone, and deposits. Their own bazar is already in the meal amount.
+  const otherPaid = hisab.paidPaisa - bazarPaid;
 
   return (
     <div className="space-y-5 print:space-y-0">
@@ -75,45 +79,76 @@ export async function ReportPage({ messName, money, hisab }: Props) {
           )}
         </Part>
 
-        <Part title={t("Everyone's hisab")}>
-          <Table head={[t("Name"), t("Meals"), t("Food"), ...(money.usesBills ? [t("Rent"), t("Bills"), t("Total")] : []), t("Already paid"), t("Result")]}>
+        <Part title={t("Meals and bazar")}>
+          <Table head={[t("Name"), t("Meals"), t("Meal cost"), t("Own bazar"), t("Left to pay")]}>
             {hisab.people.map((p) => (
               <tr key={p.id}>
                 <Name>{p.name}</Name>
                 <Cell>{t.number(p.meals)}</Cell>
                 <Cell>{t.taka(p.mealPaisa)}</Cell>
-                {money.usesBills && (
-                  <>
-                    <Cell>{t.taka(p.rentPaisa)}</Cell>
-                    <Cell>{t.taka(p.billPaisa)}</Cell>
-                    <Cell>{t.taka(p.costPaisa)}</Cell>
-                  </>
-                )}
-                <Cell>{t.taka(p.paidPaisa)}</Cell>
-                <Cell strong>{result(p, t)}</Cell>
+                <Cell>{signed(-p.bazarPaidPaisa, t)}</Cell>
+                <Cell strong>{signed(p.mealDuePaisa, t)}</Cell>
               </tr>
             ))}
             <tr className="border-t-2 border-ink font-bold">
               <Name>{t("Total")}</Name>
               <Cell>{t.number(hisab.meals)}</Cell>
               <Cell>{t.taka(food)}</Cell>
-              {money.usesBills && (
-                <>
-                  <Cell>{t.taka(hisab.rentPaisa)}</Cell>
-                  <Cell>{t.taka(hisab.billPaisa)}</Cell>
-                  <Cell>{t.taka(hisab.rentPaisa + food + hisab.billPaisa)}</Cell>
-                </>
-              )}
-              <Cell>{t.taka(hisab.paidPaisa)}</Cell>
-              <Cell />
+              <Cell>{signed(-bazarPaid, t)}</Cell>
+              <Cell>{signed(food - bazarPaid, t)}</Cell>
             </tr>
           </Table>
           <p className="text-sm text-muted">
-            {t("Food is meals times the meal rate. Already paid is bazar each person paid from their own pocket.")}{" "}
-            {money.usesBills && `${t("It includes whole bills they paid for everyone.")} `}
-            {hisab.depositPaisa > 0 && t("It includes their deposits.")}
+            {t("Meal cost is meals times the meal rate. A minus under Left to pay means they spent more on bazar than they ate.")}
           </p>
         </Part>
+
+        {(money.usesBills || otherPaid > 0) && (
+          <Part title={t("Everyone's hisab")}>
+            <Table
+              head={[
+                t("Name"),
+                ...(money.usesBills ? [t("Rent"), t("Bills")] : []),
+                t("Meals"),
+                ...(otherPaid > 0 ? [t("Already paid")] : []),
+                t("Result"),
+              ]}
+            >
+              {hisab.people.map((p) => (
+                <tr key={p.id}>
+                  <Name>{p.name}</Name>
+                  {money.usesBills && (
+                    <>
+                      <Cell>{t.taka(p.rentPaisa)}</Cell>
+                      <Cell>{t.taka(p.billPaisa)}</Cell>
+                    </>
+                  )}
+                  <Cell>{signed(p.mealDuePaisa, t)}</Cell>
+                  {otherPaid > 0 && <Cell>{signed(p.bazarPaidPaisa - p.paidPaisa, t)}</Cell>}
+                  <Cell strong>{result(p, t)}</Cell>
+                </tr>
+              ))}
+              <tr className="border-t-2 border-ink font-bold">
+                <Name>{t("Total")}</Name>
+                {money.usesBills && (
+                  <>
+                    <Cell>{t.taka(hisab.rentPaisa)}</Cell>
+                    <Cell>{t.taka(hisab.billPaisa)}</Cell>
+                  </>
+                )}
+                <Cell>{signed(food - bazarPaid, t)}</Cell>
+                {otherPaid > 0 && <Cell>{signed(-otherPaid, t)}</Cell>}
+                <Cell />
+              </tr>
+            </Table>
+            {otherPaid > 0 && (
+              <p className="text-sm text-muted">
+                {money.usesBills && `${t("Already paid is whole bills they paid for everyone.")} `}
+                {hisab.depositPaisa > 0 && t("It includes their deposits.")}
+              </p>
+            )}
+          </Part>
+        )}
 
         <div className="grid gap-8 sm:grid-cols-2 print:grid-cols-2 print:gap-6">
           <Part title={t("Needs to pay")}>
@@ -171,24 +206,17 @@ export async function ReportPage({ messName, money, hisab }: Props) {
           )}
         </Part>
 
-        <Part title={t("Still to be paid to others")}>
+        <Part title={t("Where the money goes")}>
           <Table head={[t("For"), t("Amount")]}>
-            {[
-              { title: t("Rent"), paisa: hisab.rentPaisa },
-              { title: t("Bazar no member paid for, such as the store's bill"), paisa: hisab.unpaidBazarPaisa },
-              { title: t("Bills no member has paid"), paisa: hisab.unpaidBillPaisa },
-              { title: t("Less deposits"), paisa: -hisab.depositPaisa },
-            ]
-              .filter(({ paisa }) => paisa !== 0)
-              .map(({ title, paisa }) => (
-                <tr key={title}>
-                  <Name>{title}</Name>
-                  <Cell>{t.taka(paisa)}</Cell>
-                </tr>
-              ))}
+            {moneyGoes(hisab, t).map(({ title, paisa }) => (
+              <tr key={title}>
+                <Name>{title}</Name>
+                <Cell>{signed(paisa, t)}</Cell>
+              </tr>
+            ))}
             <tr className="border-t-2 border-ink">
-              <Name>{hisab.inHandPaisa > 0 ? t("Left in the mess fund") : t("Total")}</Name>
-              <Cell strong>{t.taka(Math.abs(hisab.inHandPaisa))}</Cell>
+              <Name>{t("Everyone pays together")}</Name>
+              <Cell strong>{t.taka(hisab.toCollectPaisa)}</Cell>
             </tr>
           </Table>
         </Part>

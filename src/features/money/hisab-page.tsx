@@ -10,9 +10,9 @@ import { RollingNumber } from "@/components/ui/rolling-number";
 import { Avatar } from "@/features/profile/avatar";
 import { lastDayOf } from "@/lib/dates";
 import { getT } from "@/lib/i18n/server";
-import { Balances, balanceText } from "./balances";
+import { Balances, MoneyGoes, balanceText, signed } from "./balances";
 import type { Hisab } from "./hisab";
-import { BillDialog, DepositDialog, RentDialog } from "./hisab-dialogs";
+import { BillDialog, DepositDialog, FixedBillsDialog, RentDialog } from "./hisab-dialogs";
 import { BILLS } from "./kinds";
 import { MoneySettings } from "./money-settings";
 import type { MoneyMonth, Person } from "./service";
@@ -21,7 +21,7 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
   const t = await getT();
   const short = (date: string) => t.date(date, { day: "numeric", month: "short" });
   const who = (person?: Person) => (person?.isYou ? t("You") : (person?.name ?? ""));
-  const { month, today, people, deposits, bills, rents, myId, isManager } = money;
+  const { month, today, people, deposits, bills, fixedBills, rents, myId, isManager } = money;
   const { you } = hisab;
   const thisMonth = today.slice(0, 7);
   const soFar = month === thisMonth;
@@ -45,15 +45,15 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
         </p>
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           {[
-            [t("Meal rate"), t.taka(hisab.ratePaisa ?? 0)],
-            [t(you.meals === 1 ? "Your {count} meal" : "Your {count} meals", { count: you.meals }), t.taka(you.mealPaisa)],
             ...(money.usesBills
               ? [
                   [t("Rent"), t.taka(you.rentPaisa)],
                   [t("Bills"), t.taka(you.billPaisa)],
                 ]
               : []),
-            [t("Already paid"), `${you.paidPaisa ? "− " : ""}${t.taka(you.paidPaisa)}`],
+            [t(you.meals === 1 ? "Your {count} meal" : "Your {count} meals", { count: you.meals }), t.taka(you.mealPaisa)],
+            [t("Already paid"), signed(-you.paidPaisa, t)],
+            [t("Meal rate"), t.taka(hisab.ratePaisa ?? 0)],
           ].map(([name, amount]) => (
             <div key={name}>
               <dt className="font-semibold">{name}</dt>
@@ -82,15 +82,17 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
             amount: t.taka(hisab.bazarPaisa),
             count: hisab.meals,
           })}{" "}
-          {t("Tap a person to see how it's worked out.")}
+          {t("Tap Meals to see how it's worked out.")}
         </p>
         {hisab.unsharedPaisa > 0 && (
           <p className="mb-4 rounded-control bg-lemon p-3 font-bold">
             {t("Nobody has eaten in {month}, so the bazar can't be shared yet.", { month: monthName })}
           </p>
         )}
-        <Balances hisab={hisab} />
+        <Balances hisab={hisab} money={money} />
       </section>
+
+      <MoneyGoes hisab={hisab} />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {money.usesBills && (
@@ -132,7 +134,10 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
                   </h2>
                   <p className="font-semibold text-muted">{t("{amount} in total", { amount: t.taka(hisab.billPaisa) })}</p>
                 </div>
-                <BillDialog {...form} className={button.primary} />
+                <div className="flex flex-wrap gap-2">
+                  {isManager && <FixedBillsDialog month={month} fixedBills={fixedBills} className={button.quiet} />}
+                  <BillDialog {...form} fixedBills={fixedBills} className={button.primary} />
+                </div>
               </div>
               <p className="mb-4 text-muted">
                 {t("Electricity, Wi-Fi and so on. Everyone pays their share, and whoever paid the bill gets all of it taken off what they pay.")}
@@ -150,7 +155,9 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
                         <div className="min-w-0 flex-1 leading-snug">
                           <p className="font-bold break-words">
                             {bill.name ?? t(BILLS[bill.kind])}{" "}
-                            <span className="text-sm font-normal text-muted">{short(bill.date)}</span>
+                            <span className="text-sm font-normal text-muted">
+                              {bill.fixed ? t("fixed every month") : short(bill.date)}
+                            </span>
                           </p>
                           <p className="text-sm">
                             {share
@@ -160,14 +167,14 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
                           </p>
                           <p className="text-sm break-words text-muted">
                             {payer ? (payer.isYou ? t("You paid it") : t("{name} paid it", { name: payer.name })) : t("No member has paid it yet")}
-                            {bill.addedBy !== payer?.name && `, ${t("added by {name}", { name: bill.addedBy ?? "" })}`}
+                            {bill.addedBy && bill.addedBy !== payer?.name && `, ${t("added by {name}", { name: bill.addedBy })}`}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="font-display text-xl leading-tight font-bold tabular-nums">
                             {t.taka(bill.amountPaisa)}
                           </p>
-                          {bill.canEdit && <BillDialog {...form} bill={bill} className={textLink} />}
+                          {bill.canEdit && <BillDialog {...form} bill={bill} fixedBills={fixedBills} className={textLink} />}
                         </div>
                       </li>
                     );
