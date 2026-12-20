@@ -37,10 +37,10 @@ export function UsernameLine({ username }: { username: string }) {
 
   if (!editing) {
     return (
-      <p className="text-lg text-muted">
-        You&apos;re <span className="font-semibold break-all text-ink">@{username}</span>{" "}
+      <p className="mt-1 text-lg font-semibold">
+        You&apos;re <span className="font-extrabold break-all">@{username}</span>{" "}
         <button
-          className="min-h-11 cursor-pointer px-1 font-semibold text-accent underline underline-offset-4"
+          className="inline-flex min-h-11 cursor-pointer items-center px-1 font-bold underline decoration-2 underline-offset-4"
           onClick={() => {
             setError(null);
             setEditing(true);
@@ -53,7 +53,7 @@ export function UsernameLine({ username }: { username: string }) {
   }
 
   return (
-    <form method="post" onSubmit={save} className="mt-3 max-w-sm space-y-3">
+    <form method="post" onSubmit={save} className="mt-3 max-w-sm space-y-3 rounded-card bg-surface p-4 text-ink">
       <Field
         label="New username"
         name="newUsername"

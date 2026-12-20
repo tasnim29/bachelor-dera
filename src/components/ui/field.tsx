@@ -6,14 +6,14 @@ export function Field({ label, hint, name, className = "", ...input }: Props) {
   const hintId = hint ? `${name}-hint` : undefined;
   return (
     <div>
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={name} className="font-bold">
         {label}
       </label>
       <input
         id={name}
         name={name}
         aria-describedby={hintId}
-        className={`mt-1.5 block min-h-11 w-full rounded-control border border-control bg-surface px-3 text-base transition-shadow outline-none focus:border-accent focus:ring-3 focus:ring-accent/25 ${className}`}
+        className={`mt-1.5 block min-h-12 w-full rounded-control border-2 border-control bg-surface px-3 text-base transition-shadow outline-none focus:border-accent focus:ring-4 focus:ring-accent/20 ${className}`}
         {...input}
       />
       {hint && (
@@ -27,7 +27,7 @@ export function Field({ label, hint, name, className = "", ...input }: Props) {
 
 export function FormError({ children }: { children?: string | null }) {
   return (
-    <p role="alert" className="text-sm font-medium text-danger empty:hidden">
+    <p role="alert" className="font-bold text-danger empty:hidden">
       {children}
     </p>
   );

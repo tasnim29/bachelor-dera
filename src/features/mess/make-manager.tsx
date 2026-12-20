@@ -15,16 +15,16 @@ export function MakeManager({ member }: { member: { id: string; username: string
         type="button"
         onClick={() => dialog.current?.showModal()}
         aria-label={`Make @${member.username} the manager`}
-        className="min-h-11 w-full cursor-pointer rounded-control border border-line text-sm font-medium text-muted transition-colors hover:border-control hover:text-ink"
+        className="mt-auto min-h-11 w-full cursor-pointer rounded-control bg-surface/60 font-bold transition-colors hover:bg-surface"
       >
         Make manager
       </button>
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="pop-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-6 text-ink"
+        className="pop-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-card bg-surface p-6 shadow-lift text-ink"
       >
-        <h2 id={titleId} className="text-xl font-semibold break-words">
+        <h2 id={titleId} className="text-2xl leading-tight font-bold break-words">
           Make @{member.username} the manager?
         </h2>
         <p className="mt-2 text-muted">

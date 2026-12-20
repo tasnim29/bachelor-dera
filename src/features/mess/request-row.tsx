@@ -15,7 +15,7 @@ export function RequestRow({ request }: Props) {
       <div className="flex items-center gap-3">
         <Avatar username={request.username} image={request.image} />
         <p className="min-w-0 leading-snug break-words">
-          <strong className="font-semibold break-words">@{request.username}</strong> ({request.name}) wants to join
+          <strong className="font-extrabold break-words">@{request.username}</strong> ({request.name}) wants to join
         </p>
       </div>
       <FormError>{error}</FormError>

@@ -17,7 +17,7 @@ export function LogoutButton() {
     <button
       onClick={logout}
       disabled={state === "pending"}
-      className="min-h-11 cursor-pointer px-2 font-semibold underline-offset-4 hover:underline"
+      className="min-h-11 cursor-pointer px-3 font-bold decoration-2 underline-offset-4 hover:underline"
     >
       <span aria-live="polite">{state === "failed" ? "Couldn't log out. Try again" : "Log out"}</span>
     </button>

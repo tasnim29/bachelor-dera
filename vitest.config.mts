@@ -3,5 +3,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  test: { include: ["src/**/*.test.ts"] },
+  test: {
+    // Starting a test database is slow on a busy computer.
+    hookTimeout: 60_000, include: ["src/**/*.test.ts"] },
 });

@@ -6,6 +6,7 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **1. Accounts and mess**: sign up with a username, sign in, create a mess, ask to join one, profile with pictures, app layout
 - [x] **2. New look**: theme with dark mode on every page, one address for visitors and members, hand over the manager role
 - [x] **3. Meals**: lunch and dinner on or off, guests, days away, cook count, month table
+- [x] **3b. Food theme**: full redesign with food drawings, animation and a dashboard home page
 - [ ] **4. Money**: bazar with category lines, deposits, shared bills
 - [ ] **5. Hisab**: calculation with full tests, live meal rate, balances
 - [ ] **6. Month end**: closing the month, printable report

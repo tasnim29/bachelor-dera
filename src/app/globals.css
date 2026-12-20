@@ -2,37 +2,43 @@
 
 /* Colours are named by their job. Light values here, dark values below. Usage rules: docs/design.md */
 @theme {
-  --color-page: #f5f7f6;
+  --color-page: #fff8ed;
   --color-surface: #ffffff;
-  --color-raised: #eaeeed;
-  --color-line: #dce2e0;
-  --color-control: #7d8a87;
-  --color-ink: #0c1514;
-  --color-muted: #55625f;
-  --color-accent: #0b7669;
-  --color-accent-strong: #085e54;
+  --color-raised: #fcefdd;
+  --color-line: #f0dfc9;
+  --color-control: #9a8571;
+  --color-ink: #2e2823;
+  --color-muted: #6b5e53;
+  --color-accent: #c8410b;
+  --color-accent-strong: #b03606;
+  --color-accent-edge: #8a2a04;
   --color-on-accent: #ffffff;
-  --color-accent-soft: #dff3ee;
-  --color-danger: #bf2f20;
+  --color-danger: #b3123f;
 
-  /* The dark panel looks the same in both themes. */
-  --color-panel: #07211e;
-  --color-on-panel: #f0f7f5;
-  --color-panel-muted: #a5c0ba;
-  --color-panel-line: #1f4640;
-  --color-glow: #35d0b5;
-  --color-rate: #ffc247;
+  /* Tinted cards. Each has a matching deep colour for text and bars. */
+  --color-peach: #ffe6d3;
+  --color-leaf: #e1f3d8;
+  --color-leaf-deep: #2c7336;
+  --color-lemon: #fff0bd;
+  --color-lemon-deep: #805600;
 
-  --radius-control: 0.375rem;
-  --radius-card: 0.625rem;
+  --color-hero: #ffb676;
+  --color-hero-end: #ff9152;
+  --color-on-hero: #3a1a08;
+
+  --radius-control: 0.875rem;
+  --radius-card: 1.5rem;
+
+  --shadow-card: 0 1px 2px rgb(94 52 20 / 0.05), 0 6px 18px rgb(94 52 20 / 0.06);
+  --shadow-lift: 0 3px 6px rgb(94 52 20 / 0.07), 0 16px 32px rgb(94 52 20 / 0.13);
 
   --ease-spring: linear(0, 0.36 12%, 0.82 26%, 1.03 38%, 1.07 46%, 1.03 60%, 1 78%, 1);
   --ease-out-quick: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-latin), var(--font-bangla);
-  --font-bn: var(--font-bangla);
+  --font-sans: var(--font-body), var(--font-round);
+  --font-display: var(--font-round);
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -40,23 +46,42 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* Used only inside drawings. */
+    --art-ink: #4a2618;
+    --art-steam: #e3cdb6;
+    --art-glow: #ffe1a6;
+    --art-peacock: #2f9d74;
+    --art-marigold: #ffc83d;
+    --art-vermilion: #f0654a;
+    --art-pink: #ff9db0;
   }
 
   [data-theme="dark"] {
     color-scheme: dark;
-    --color-page: #0b0f0f;
-    --color-surface: #131918;
-    --color-raised: #1d2624;
-    --color-line: #2a3533;
-    --color-control: #71817d;
-    --color-ink: #eef3f2;
-    --color-muted: #9daba8;
-    --color-accent: #35d0b5;
-    --color-accent-strong: #62dec8;
-    --color-on-accent: #04211c;
-    --color-accent-soft: #12302b;
-    --color-danger: #ff8a7a;
-    --color-panel: #0c2421;
+    --color-page: #1b1512;
+    --color-surface: #271f1a;
+    --color-raised: #352a23;
+    --color-line: #45372d;
+    --color-control: #9b8674;
+    --color-ink: #fcf1e5;
+    --color-muted: #c9b7a6;
+    --color-accent: #ff9d66;
+    --color-accent-strong: #ffb386;
+    --color-accent-edge: #c2622f;
+    --color-on-accent: #2d1305;
+    --color-danger: #ff93a8;
+    --color-peach: #4a2c1c;
+    --color-leaf: #263d25;
+    --color-leaf-deep: #9bdb90;
+    --color-lemon: #463815;
+    --color-lemon-deep: #ffd769;
+    --color-hero: #7a3a18;
+    --color-hero-end: #552510;
+    --color-on-hero: #ffeedd;
+    --shadow-card: none;
+    --shadow-lift: 0 16px 32px rgb(0 0 0 / 0.35);
+    --art-steam: #8f7663;
+    --art-glow: #6b4a1d;
   }
 
   body {
@@ -64,37 +89,83 @@
     color: var(--color-ink);
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-round);
+    text-wrap: balance;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 3px solid var(--color-accent);
     outline-offset: 3px;
+  }
+}
+
+/* Every boxed section. Add a tint with bg-peach, bg-leaf or bg-lemon. */
+@utility card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Rises and tips a little under the pointer. Drawings inside marked `art` grow with it. */
+@utility lift {
+  & .art {
+    transition: transform 450ms var(--ease-spring);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 350ms var(--ease-spring),
+      box-shadow 250ms ease-out;
+    &:hover {
+      transform: translateY(-4px) rotate(-0.4deg);
+      box-shadow: var(--shadow-lift);
+    }
+    &:hover .art {
+      transform: scale(1.08) rotate(3deg);
+    }
+  }
+}
+
+/* Solid buttons stand on an edge and press down into it. */
+@utility press {
+  box-shadow: 0 4px 0 var(--edge);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out,
+    background-color 200ms ease-out;
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 var(--edge);
+  }
+  &:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--edge);
   }
 }
 
 /* Content slides up once when it first appears. Stagger with style={{ "--i": n }}. */
 @utility rise {
   @media (prefers-reduced-motion: no-preference) {
-    animation: rise 520ms var(--ease-out-quick) backwards;
-    animation-delay: calc(var(--i, 0) * 55ms);
+    animation: rise 560ms var(--ease-out-quick) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
   }
 }
 
-@utility skeleton {
-  background: var(--color-raised);
-  border-radius: var(--radius-card);
+/* Bars in charts and progress meters fill up when they appear. */
+@utility fill-x {
+  transform-origin: left;
+  transition: scale 600ms var(--ease-out-quick);
   @media (prefers-reduced-motion: no-preference) {
-    animation: pulse 1.4s ease-in-out infinite alternate;
+    animation: fill-x 900ms var(--ease-out-quick) backwards;
+    animation-delay: calc(200ms + var(--i, 0) * 70ms);
   }
 }
-
-/* Line-art flower: the lines draw themselves, then it turns very slowly. */
-@utility line-flower {
+@utility fill-y {
+  transform-origin: bottom;
   @media (prefers-reduced-motion: no-preference) {
-    animation: turn 160s linear infinite;
-    & ellipse {
-      stroke-dasharray: 1;
-      animation: draw 1.8s var(--ease-out-quick) backwards;
-      animation-delay: calc(var(--i, 0) * 35ms);
-    }
+    animation: fill-y 800ms var(--ease-spring) backwards;
+    animation-delay: calc(200ms + var(--i, 0) * 70ms);
   }
 }
 
@@ -103,19 +174,76 @@
   transform: translateY(calc(var(--digit) * -1em));
   @media (prefers-reduced-motion: no-preference) {
     transition: transform 700ms var(--ease-spring);
+    animation: roll-in 1.1s var(--ease-spring) backwards;
   }
 }
 
+/* A label that appears above a control. The control still needs its own accessible name. */
+@utility tip {
+  position: relative;
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-page);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out;
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  &:focus-visible::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dialogs spring in and slip out again. */
 @utility pop-dialog {
   &::backdrop {
-    background: rgb(4 12 11 / 0.6);
+    background: rgb(46 24 12 / 0.55);
   }
   @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+    transition:
+      opacity 180ms ease-out,
+      transform 380ms var(--ease-spring),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
     &[open] {
-      animation: pop 320ms var(--ease-spring);
+      opacity: 1;
+      transform: none;
+      @starting-style {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+      }
+    }
+    &::backdrop {
+      opacity: 0;
+      transition:
+        opacity 200ms ease-out,
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
     }
     &[open]::backdrop {
-      animation: fade 200ms ease-out;
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
     }
   }
 }
@@ -123,53 +251,115 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
 }
-@keyframes pulse {
+@keyframes fill-x {
   from {
-    opacity: 0.5;
+    scale: 0 1;
   }
 }
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@keyframes draw {
+@keyframes fill-y {
   from {
-    stroke-dashoffset: 1;
+    scale: 1 0;
   }
 }
-@keyframes pop {
+@keyframes roll-in {
   from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
+    transform: none;
   }
 }
 
-/* The new theme opens in a circle from the theme button. */
+/* Moving between pages: the old page drops away and the new one slides up. */
+::view-transition {
+  pointer-events: none;
+}
+/* The whole page swaps at once, so the theme can open in a circle from its button. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-
-/* Colours used only inside the profile drawings. They don't change with the theme. */
-:root {
-  --art-peacock: #0b5a50;
-  --art-marigold: #ffc247;
-  --art-vermilion: #d8452e;
-  --art-pink: #f07ba5;
-  --art-ink: #0c1514;
+::view-transition-old(.page) {
+  animation: page-out 130ms ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-in 320ms var(--ease-out-quick) 90ms both;
+}
+::view-transition-group(.nav-pill) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-spring);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
 
-/* Profile characters (src/features/profile/characters.tsx). */
+/* Food on a plate or in a bowl: pops in when a meal is on, shrinks away when it's off. */
+@layer components {
+  .serve {
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+    transform: scale(0);
+    opacity: 0;
+  }
+  .serve-on {
+    transform: none;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .serve {
+      transition:
+        transform 260ms ease-in,
+        opacity 160ms ease-in 100ms;
+    }
+    .serve-on {
+      transition:
+        transform 560ms var(--ease-spring),
+        opacity 100ms;
+    }
+  }
+
+  /* Crumbs that fly out when a meal is turned on (src/components/ui/crumbs.tsx). */
+  .crumb {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .crumb {
+      animation: crumb 700ms var(--ease-out-quick) both;
+    }
+  }
+}
+@keyframes crumb {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(-14px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-64px) scale(1);
+  }
+}
+
+/* Movement inside drawings (src/components/art and src/features/profile/characters.tsx). */
 @layer components {
   [class^="toon-"] {
     transform-box: fill-box;
@@ -177,6 +367,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .toon-blink {
+      transform-origin: 50% 50%;
+      animation: toon-blink 4.6s linear infinite;
+    }
     .toon-breathe {
       animation: toon-breathe 2.8s ease-in-out infinite alternate;
     }
@@ -259,5 +453,15 @@
   }
   75% {
     transform: translateY(-2px) rotate(5deg);
+  }
+}
+@keyframes toon-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
   }
 }

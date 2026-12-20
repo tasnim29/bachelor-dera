@@ -3,7 +3,7 @@ import type { Character } from "./picture";
 
 // Drawn for this app on a 100 x 100 square and shown in a circle. Motion classes: globals.css
 const ink = "var(--art-ink)";
-const line = { stroke: ink, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const line = { stroke: ink, strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const drawings: Record<Character, { label: string; background: string; art: ReactNode }> = {
   egg: {

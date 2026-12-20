@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FoodDoodles } from "@/components/art/food";
 import { button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { LogoutButton } from "@/features/auth/logout-button";
@@ -15,21 +16,26 @@ export const metadata: Metadata = { title: "Your profile" };
 async function Profile() {
   const user = await requireUser();
   return (
-    <div className="rise max-w-3xl space-y-10">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <Avatar username={user.username} image={user.image} className="size-32 text-6xl" />
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="rise card relative isolate flex flex-col gap-5 overflow-hidden bg-linear-to-br from-hero to-hero-end p-5 text-on-hero sm:flex-row sm:items-center sm:p-8">
+        <FoodDoodles id="profile-doodles" />
+        <Avatar username={user.username} image={user.image} className="size-36 -rotate-3 rounded-card text-7xl shadow-lift transition-transform duration-500 ease-spring hover:rotate-3 hover:scale-105" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-4xl leading-tight font-semibold tracking-tight break-words">{user.name}</h1>
+          <h1 className="text-5xl leading-none font-extrabold break-words">{user.name}</h1>
           <UsernameLine username={user.username} />
         </div>
       </div>
-      <section aria-labelledby="picture-title">
-        <h2 id="picture-title" className="mb-4 text-xl font-semibold">
+      <section
+        aria-labelledby="picture-title"
+        style={{ "--i": 1 } as React.CSSProperties}
+        className="rise card bg-surface p-5 sm:p-8"
+      >
+        <h2 id="picture-title" className="mb-4 text-2xl font-bold">
           Profile picture
         </h2>
         <PicturePicker picture={parsePicture(user.image)} />
       </section>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
+      <div className="flex flex-wrap items-center gap-3">
         <Link href="/" className={button.quiet}>
           Back
         </Link>

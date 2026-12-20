@@ -27,7 +27,7 @@ export function MonthTable({ month }: { month: MonthMeals }) {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-card border border-line bg-surface" tabIndex={0} role="region" aria-label="Meals by day">
+      <div className="card relative overflow-x-auto bg-surface" tabIndex={0} role="region" aria-label="Meals by day">
         <table className="w-full border-collapse text-center tabular-nums">
           <thead>
             <tr className="border-b border-line align-bottom">
@@ -36,14 +36,14 @@ export function MonthTable({ month }: { month: MonthMeals }) {
               </th>
               {month.people.map((p) => (
                 <th key={p.id} scope="col" className="max-w-28 min-w-20 px-2 py-3 font-normal">
-                  <Avatar username={p.username} image={p.image} className="size-9 text-base" />
-                  <span className="mt-1 block truncate text-sm">{p.isYou ? "You" : `@${p.username}`}</span>
-                  <span className="block text-xl font-semibold">{p.total}</span>
+                  <Avatar username={p.username} image={p.image} className="size-11 text-lg" />
+                  <span className="mt-1 block truncate text-sm font-bold">{p.isYou ? "You" : `@${p.username}`}</span>
+                  <span className="block font-display text-2xl font-extrabold">{p.total}</span>
                 </th>
               ))}
               <th scope="col" className="min-w-20 px-3 py-3 font-normal">
                 <span className="block text-sm">Everyone</span>
-                <span className="block text-xl font-semibold">{month.total}</span>
+                <span className="block font-display text-2xl font-extrabold">{month.total}</span>
               </th>
             </tr>
           </thead>
@@ -64,7 +64,7 @@ export function MonthTable({ month }: { month: MonthMeals }) {
                     );
                   }
                   const count = mealCount(cell);
-                  const look = count === 0 ? "text-muted" : count === 2 ? "" : "font-semibold text-accent";
+                  const look = count === 0 ? "text-muted" : count === 2 ? "" : "font-extrabold text-accent";
                   return (
                     <td key={p.id} className="p-0.5">
                       {month.canEdit ? (
@@ -75,7 +75,7 @@ export function MonthTable({ month }: { month: MonthMeals }) {
                             setOpen({ person: i, date: row.date });
                             dialog.current?.showModal();
                           }}
-                          className={`min-h-11 w-full min-w-11 cursor-pointer rounded-control transition-colors hover:bg-raised ${look}`}
+                          className={`min-h-11 w-full min-w-11 cursor-pointer rounded-control transition hover:scale-110 hover:bg-peach ${look}`}
                         >
                           {count}
                         </button>
@@ -96,16 +96,15 @@ export function MonthTable({ month }: { month: MonthMeals }) {
       <dialog
         ref={dialog}
         aria-labelledby="edit-day-title"
-        onClose={() => setOpen(null)}
-        className="pop-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-5 text-ink sm:p-6"
+        className="pop-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-card bg-surface p-5 shadow-lift text-ink sm:p-6"
       >
         {person && day && (
           <>
-            <h2 id="edit-day-title" className="text-xl font-semibold break-words">
+            <h2 id="edit-day-title" className="text-2xl font-bold break-words">
               @{person.username}
             </h2>
             <p className="mt-1 mb-5 text-muted">{longDate(open.date)}</p>
-            <DayControls membershipId={person.id} date={open.date} label={longDate(open.date)} day={day} guests />
+            <DayControls key={`${person.id} ${open.date}`} membershipId={person.id} date={open.date} label={longDate(open.date)} day={day} big />
             <form method="dialog" className="mt-5 flex justify-end">
               <button className={button.primary}>Done</button>
             </form>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Noto_Sans_Bengali } from "next/font/google";
+import { Baloo_Da_2, Nunito } from "next/font/google";
 import { ThemeScript } from "@/components/ui/theme";
 import "./globals.css";
 
-const latin = Geist({ variable: "--font-latin", subsets: ["latin"] });
-const bangla = Noto_Sans_Bengali({ variable: "--font-bangla", subsets: ["bengali"] });
+const body = Nunito({ variable: "--font-body", subsets: ["latin"] });
+// Headings, numbers and all Bangla text.
+const round = Baloo_Da_2({ variable: "--font-round", subsets: ["bengali", "latin"] });
 
 export const metadata: Metadata = {
   title: { default: "ব্যাচেলর ডেরা | Bachelor Dera", template: "%s | ব্যাচেলর ডেরা" },
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${latin.variable} ${bangla.variable} h-full antialiased`}
+      className={`${body.variable} ${round.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full">

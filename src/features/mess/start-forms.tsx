@@ -1,18 +1,21 @@
 "use client";
 
 import { useActionState } from "react";
+import { HouseArt } from "@/components/art/food";
 import { button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { createMessAction, joinAction, type FormState } from "./actions";
 import type { MessListing } from "./service";
 
-export function MessRow({ mess }: { mess: MessListing }) {
+/** `order` staggers the entrance. */
+export function MessRow({ mess, order }: { mess: MessListing; order: number }) {
   const [error, join, pending] = useActionState(joinAction, null);
   return (
-    <li className="py-3.5">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0 leading-snug">
-          <p className="text-lg font-semibold break-words">{mess.name}</p>
+    <li className="rise" style={{ "--i": order } as React.CSSProperties}>
+      <div className="card lift flex items-center gap-4 bg-surface p-4 sm:px-5">
+        <HouseArt className="art size-14 shrink-0" />
+        <div className="min-w-0 flex-1 leading-snug">
+          <p className="font-display text-xl font-bold break-words">{mess.name}</p>
           <p className="break-words text-muted">
             Manager @{mess.manager}, {mess.members} {mess.members === 1 ? "member" : "members"}
           </p>
@@ -47,7 +50,7 @@ export function CreateMessForm() {
         required
       />
       <FormError>{state.error}</FormError>
-      <button className={`${button.quiet} w-full`} disabled={pending}>
+      <button className={`${button.primary} w-full`} disabled={pending}>
         {pending ? "Creating…" : "Create mess"}
       </button>
     </form>

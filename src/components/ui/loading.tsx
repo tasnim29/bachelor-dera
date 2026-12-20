@@ -1,13 +1,10 @@
+import { PotArt } from "@/components/art/food";
+
 export function Loading() {
   return (
-    <div role="status">
-      <span className="sr-only">Opening your mess…</span>
-      <div className="skeleton h-48" />
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="skeleton h-24" />
-        ))}
-      </div>
+    <div role="status" className="grid min-h-[60vh] place-content-center justify-items-center gap-5">
+      <PotArt className="size-36" />
+      <p className="font-display text-xl font-bold">Warming things up…</p>
     </div>
   );
 }

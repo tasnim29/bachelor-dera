@@ -54,7 +54,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-label="Switch between light and dark"
-      className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-control transition-colors ${className}`}
+      data-tip="Light or dark"
+      className={`tip grid size-11 shrink-0 cursor-pointer place-items-center rounded-control transition-colors ${className}`}
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path className="dark:hidden" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />

@@ -1,43 +1,65 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { BowlArt, FoodDoodles, PlateArt, WalletArt } from "@/components/art/food";
+import { TableScene } from "@/components/art/table-scene";
 import { button } from "@/components/ui/button";
-import { LineFlower } from "@/components/ui/line-flower";
 import { ThemeToggle } from "@/components/ui/theme";
 import { SampleMonth } from "./sample-month";
 
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
+
+const steps = [
+  { title: "Say if you're eating", text: "Tap lunch or dinner off when you'll miss it.", tint: "bg-lemon", Art: PlateArt },
+  { title: "Know how much to cook", text: "The count includes everyone's guests.", tint: "bg-peach", Art: BowlArt },
+  { title: "Split the cost fairly", text: "One meal rate, the same for everybody.", tint: "bg-leaf", Art: WalletArt },
+];
+
 export function Landing() {
   return (
-    <div className="relative isolate min-h-dvh overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_85%_10%,rgb(53_208_181/0.24),transparent_70%)]"
-      />
-      <LineFlower className="absolute -top-56 -right-64 -z-10 size-[32rem] text-accent/35 sm:-top-40 sm:-right-52 sm:size-[44rem] lg:-top-24 lg:-right-24 lg:size-[58rem]" />
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        <p className="font-bn text-2xl font-bold text-accent" lang="bn">
-          ব্যাচেলর ডেরা
-        </p>
-        <ThemeToggle className="text-muted hover:bg-raised hover:text-ink" />
-      </header>
-      <main className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-20">
-        <div className="rise">
-          <h1 className="text-5xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-7xl">
-            Everyone sees the same hisab.
-          </h1>
-          <p className="mt-6 max-w-md text-lg text-muted">
-            Write down meals and bazar each day. The meal rate works itself out.
+    <div className="min-h-dvh overflow-x-clip pb-16">
+      <div className="relative isolate overflow-hidden bg-linear-to-br from-hero to-hero-end text-on-hero">
+        <FoodDoodles id="landing-doodles" />
+        <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+          <p className="font-display text-3xl font-extrabold" lang="bn">
+            ব্যাচেলর ডেরা
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/signup" className={button.primary}>
-              Create an account
-            </Link>
-            <Link href="/login" className={button.quiet}>
-              Log in
-            </Link>
+          <ThemeToggle className="hover:bg-on-hero/10" />
+        </header>
+        <div className="mx-auto grid max-w-6xl items-end gap-x-8 gap-y-6 px-4 pt-6 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
+          <div className="rise lg:self-center lg:pb-16">
+            <h1 className="text-5xl leading-[0.98] font-extrabold sm:text-7xl">Good food, fair hisab.</h1>
+            <p className="mt-5 max-w-md text-xl leading-snug font-semibold">
+              Run your mess together: who&apos;s eating, what it costs and who owes what.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/signup" className={button.primary}>
+                Create an account
+              </Link>
+              <Link href="/login" className={button.quiet}>
+                Log in
+              </Link>
+            </div>
+          </div>
+          <div className="rise" style={order(3)}>
+            <TableScene className="mx-auto w-full max-w-2xl" />
           </div>
         </div>
-        <div className="rise" style={{ "--i": 3 } as React.CSSProperties}>
-          <SampleMonth />
-        </div>
+      </div>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-8 sm:px-6 sm:pt-12">
+        <ul className="grid gap-5 md:grid-cols-3">
+          {steps.map(({ title, text, tint, Art }, i) => (
+            <li key={title} className="rise" style={order(i + 2)}>
+              <div className={`card lift flex h-full items-center gap-4 p-5 md:flex-col md:items-start ${tint}`}>
+                <Art className="art size-24 shrink-0 md:size-36" />
+                <div>
+                  <h2 className="text-2xl leading-tight font-bold">{title}</h2>
+                  <p className="mt-1">{text}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <SampleMonth />
       </main>
     </div>
   );

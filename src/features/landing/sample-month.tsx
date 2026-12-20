@@ -1,75 +1,94 @@
 "use client";
 
 import { useState } from "react";
-import { button } from "@/components/ui/button";
+import { BasketArt } from "@/components/art/food";
+import { button, textLink } from "@/components/ui/button";
+import { Crumbs } from "@/components/ui/crumbs";
 import { RollingNumber } from "@/components/ui/rolling-number";
 import { formatTaka } from "@/lib/money";
 
 const START = { Rice: 540_000, Fish: 720_000, Vegetables: 540_000 };
 const MEALS = 360;
 type Item = keyof typeof START;
-const ADD: [Item, number][] = [
-  ["Fish", 72_000],
-  ["Rice", 108_000],
-  ["Vegetables", 36_000],
+const ITEMS: { item: Item; add: number; bar: string }[] = [
+  { item: "Rice", add: 108_000, bar: "bg-[#ffc23a]" },
+  { item: "Fish", add: 72_000, bar: "bg-[#ff7f4a]" },
+  { item: "Vegetables", add: 36_000, bar: "bg-leaf-deep" },
 ];
 
 /** A working sample on the front page, so visitors see what the app does. */
 export function SampleMonth() {
   const [spent, setSpent] = useState(START);
+  const [taps, setTaps] = useState(0);
   const total = Object.values(spent).reduce((sum, paisa) => sum + paisa, 0);
   const most = Math.max(...Object.values(spent));
   return (
-    <section
-      aria-labelledby="sample-title"
-      className="rounded-card border border-panel-line bg-panel p-5 text-on-panel sm:p-7"
-    >
-      <h2 id="sample-title" className="text-panel-muted">
-        Meal rate in a sample month
-      </h2>
-      <p aria-live="polite" className="mt-2 text-7xl font-semibold tracking-tight text-rate sm:text-8xl">
-        <RollingNumber text={formatTaka(Math.round(total / MEALS))} />
-      </p>
-      <p className="mt-3 text-panel-muted tabular-nums">
-        {formatTaka(total)} bazar, {MEALS} meals
-      </p>
-      <ul className="mt-6 space-y-3">
-        {(Object.keys(spent) as Item[]).map((item) => (
-          <li key={item}>
-            <div className="flex justify-between gap-3">
-              <span>{item}</span>
-              <span className="font-medium tabular-nums">{formatTaka(spent[item])}</span>
-            </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-panel-line">
-              <div
-                className="h-full origin-left rounded-full bg-glow transition-transform duration-700 ease-out-quick motion-reduce:transition-none"
-                style={{ transform: `scaleX(${spent[item] / most})` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 font-medium">Add some bazar and watch the rate</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {ADD.map(([item, paisa]) => (
-          <button
-            key={item}
-            type="button"
-            className={button.onPanelQuiet}
-            onClick={() => setSpent((now) => ({ ...now, [item]: now[item] + paisa }))}
-          >
-            {item} {formatTaka(paisa)}
-          </button>
-        ))}
-        {total !== 1_800_000 && (
-          <button
-            type="button"
-            className="min-h-11 cursor-pointer px-2 font-medium text-panel-muted underline underline-offset-4 hover:text-on-panel"
-            onClick={() => setSpent(START)}
-          >
-            Reset
-          </button>
-        )}
+    <section aria-labelledby="sample-title" className="card grid gap-8 bg-surface p-5 sm:p-9 md:grid-cols-2">
+      <div>
+        <h2 id="sample-title" className="text-3xl leading-tight font-extrabold sm:text-4xl">
+          Add bazar, watch the meal rate
+        </h2>
+        <p className="mt-2 text-muted">Try it with this sample month.</p>
+        <div className="mt-6 flex items-center gap-4">
+          <div className="relative shrink-0">
+            <BasketArt className="size-28 sm:size-36" />
+            {taps > 0 && <Crumbs key={taps} />}
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold">Meal rate</p>
+            <p aria-live="polite" className="font-display text-6xl font-extrabold text-accent sm:text-7xl">
+              <RollingNumber text={formatTaka(Math.round(total / MEALS))} />
+            </p>
+            <p className="mt-1 text-muted">
+              {formatTaka(total)} bazar, {MEALS} meals
+            </p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <ul className="space-y-4">
+          {ITEMS.map(({ item, bar }, i) => (
+            <li key={item}>
+              <div className="flex justify-between gap-3 font-bold">
+                <span>{item}</span>
+                <span className="tabular-nums">{formatTaka(spent[item])}</span>
+              </div>
+              <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-raised">
+                <div
+                  className={`fill-x h-full rounded-full ${bar}`}
+                  style={{ "--i": i, scale: `${spent[item] / most} 1` } as React.CSSProperties}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {ITEMS.map(({ item, add }) => (
+            <button
+              key={item}
+              type="button"
+              className={button.quiet}
+              onClick={() => {
+                setTaps((n) => n + 1);
+                setSpent((now) => ({ ...now, [item]: now[item] + add }));
+              }}
+            >
+              {item} {formatTaka(add)}
+            </button>
+          ))}
+          {taps > 0 && (
+            <button
+              type="button"
+              className={textLink}
+              onClick={() => {
+                setTaps(0);
+                setSpent(START);
+              }}
+            >
+              Start again
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
