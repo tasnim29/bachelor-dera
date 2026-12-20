@@ -1,37 +1,50 @@
-import { removeInviteAction } from "./actions";
-import { InviteForm } from "./invite-form";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
+import { RequestRow } from "./request-row";
 import type { MyMess } from "./service";
 
-function Person({ name, username, isYou }: { name: string; username: string; isYou?: boolean }) {
-  return (
-    <div className="min-w-0 leading-snug">
-      <p className="text-lg font-semibold break-all">@{username}</p>
-      <p className="break-words text-muted">
-        {name}
-        {isYou && " (you)"}
-      </p>
-    </div>
-  );
-}
-
-const list = "mt-3 divide-y divide-ink/15 border-y border-ink/15";
-const row = "flex min-h-16 items-center justify-between gap-4 py-2.5";
-
 export function MessHome({ mess }: { mess: MyMess }) {
-  const isManager = mess.role === "manager";
   const alone = mess.members.length === 1;
   return (
     <div className="space-y-10">
+      {mess.role === "manager" && <AutoRefresh />}
       <h1 className="text-4xl leading-tight font-bold break-words sm:text-5xl">{mess.name}</h1>
+
+      {mess.requests.length > 0 && (
+        <section
+          aria-labelledby="requests-title"
+          className="rounded-lg border-4 border-double border-ink bg-marigold px-5 pt-4 pb-1"
+        >
+          <h2 id="requests-title" className="text-2xl font-bold">
+            {mess.requests.length === 1 ? "New request" : `${mess.requests.length} new requests`}
+          </h2>
+          <ul className="divide-y divide-ink/25">
+            {mess.requests.map((request) => (
+              <RequestRow key={request.id} request={request} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="members-title">
         <h2 id="members-title" className="text-2xl font-bold">
           {alone ? "Only you so far" : `${mess.members.length} members`}
         </h2>
-        <ul className={list}>
+        {alone && (
+          <p className="mt-1 text-lg text-muted">
+            Ask your messmates to sign up and tap Join next to {mess.name}. You&apos;ll accept them
+            here.
+          </p>
+        )}
+        <ul className="mt-3 divide-y divide-ink/15 border-y border-ink/15">
           {mess.members.map((member) => (
-            <li key={member.id} className={row}>
-              <Person {...member} />
+            <li key={member.id} className="flex min-h-16 items-center justify-between gap-4 py-2.5">
+              <div className="min-w-0 leading-snug">
+                <p className="text-lg font-semibold break-all">@{member.username}</p>
+                <p className="break-words text-muted">
+                  {member.name}
+                  {member.isYou && " (you)"}
+                </p>
+              </div>
               {member.role === "manager" && (
                 <span className="rounded bg-peacock px-2.5 py-0.5 font-semibold text-paper">
                   Manager
@@ -41,41 +54,6 @@ export function MessHome({ mess }: { mess: MyMess }) {
           ))}
         </ul>
       </section>
-
-      {mess.invited.length > 0 && (
-        <section aria-labelledby="invited-title">
-          <h2 id="invited-title" className="text-2xl font-bold">
-            Waiting to join
-          </h2>
-          <ul className={list}>
-            {mess.invited.map((person) => (
-              <li key={person.id} className={row}>
-                <Person {...person} />
-                {isManager && (
-                  <form action={removeInviteAction}>
-                    <input type="hidden" name="inviteId" value={person.id} />
-                    <button
-                      aria-label={`Cancel the invite for @${person.username}`}
-                      className="min-h-11 cursor-pointer px-2 font-semibold underline underline-offset-4"
-                    >
-                      Cancel
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {isManager && (
-        <section aria-labelledby="invite-title">
-          <h2 id="invite-title" className="mb-3 text-2xl font-bold">
-            Invite a messmate
-          </h2>
-          <InviteForm />
-        </section>
-      )}
     </div>
   );
 }

@@ -15,12 +15,13 @@ There is no site-wide admin dashboard in version 1.
 - **Android and iOS app next**, using the same accounts, database and rules.
 - To make that possible, business rules live in plain server functions, never inside pages or components. The app can then reach them through an API.
 
-## Usernames and invites
+## Usernames and joining
 
 - Everyone picks a unique username at sign-up, and a funny one is encouraged. 3 to 20 letters, numbers or `_`. Capital letters don't make it different.
-- The manager invites people by username. Nobody enters a mess until they accept.
-- There are no join codes.
-- Usernames are public inside the app, so logging in always uses the email.
+- Anyone logged in can see the list of messes: name, manager's username and number of members. Nothing else is public.
+- A person taps Join, and the manager accepts or declines. Nobody sees inside a mess before that.
+- A person can wait for one mess at a time, and can cancel.
+- Logging in always uses the email, because usernames are public.
 
 ## Bazar entry
 
@@ -56,7 +57,7 @@ Rules:
 
 ## Version 1
 
-1. Sign up with a unique username, create a mess, invite members by username
+1. Sign up with a unique username, create a mess, ask to join one from the list
 2. Meals, with a cutoff time for changes
 3. Bazar, deposits and shared bills
 4. Live meal rate and balances

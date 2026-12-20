@@ -34,21 +34,20 @@ export const memberships = pgTable(
   ],
 );
 
-/** Waiting invitations only. A row is deleted once accepted, declined or cancelled. */
-export const invites = pgTable(
-  "invites",
+/** People waiting for a manager's answer. A row is deleted once it is answered or cancelled. */
+export const joinRequests = pgTable(
+  "join_requests",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     messId: uuid("mess_id")
       .notNull()
       .references(() => messes.id),
+    // Unique: a person can wait for one mess at a time.
     userId: text("user_id")
       .notNull()
+      .unique("one_join_request_per_user")
       .references(() => user.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [
-    uniqueIndex("one_invite_per_mess_and_user").on(t.messId, t.userId),
-    index("invites_user_id_idx").on(t.userId),
-  ],
+  (t) => [index("join_requests_mess_id_idx").on(t.messId)],
 );

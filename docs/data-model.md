@@ -1,13 +1,13 @@
 # Data model
 
-Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships` and `invites`. The rest is planned.
+Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes`, `memberships` and `join_requests`. The rest is planned.
 
 | Table | Purpose | Key columns |
 |---|---|---|
 | user, session, account, verification | Sign-in | Defined by the auth library, plus a unique username |
 | messes | One mess | name (phase 2 adds meal_cutoff and meal values) |
 | memberships | Who lives where, and when | mess_id, user_id, role, joined_on, left_on |
-| invites | Waiting invitations, deleted once answered | mess_id, user_id |
+| join_requests | People waiting for a manager's answer, deleted once answered | mess_id, user_id |
 | months | One accounting month | mess_id, starts_on, manager_id, closed_at |
 | meals | One row per member per day | month_id, membership_id, date, breakfast, lunch, dinner, guest counts |
 | bazar_trips | One shopping trip | month_id, date, shopper_id, paid_from |

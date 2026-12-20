@@ -1,20 +1,19 @@
 // Mess rules, free of any web framework so the mobile app can share them.
-import { and, asc, eq, isNull } from "drizzle-orm";
-import { invites, memberships, messes, user } from "@/db/schema";
+import { aliasedTable, and, asc, count, eq, ilike, isNull } from "drizzle-orm";
+import { joinRequests, memberships, messes, user } from "@/db/schema";
 import { brokenUniqueConstraint, type Db } from "@/db/types";
 import { dhakaDate } from "@/lib/dhaka-date";
 
 export type MessError =
   | "already-in-mess"
+  | "already-waiting"
+  | "mess-not-found"
   | "not-manager"
-  | "user-not-found"
-  | "already-member"
-  | "in-another-mess"
-  | "already-invited"
-  | "invite-gone";
-type Failed = { ok: false; error: MessError };
+  | "request-gone";
+type Result = { ok: true } | { ok: false; error: MessError };
 
-const fail = (error: MessError): Failed => ({ ok: false, error });
+const done: Result = { ok: true };
+const fail = (error: MessError): Result => ({ ok: false, error });
 
 async function activeMembership(db: Db, userId: string) {
   const [row] = await db
@@ -24,93 +23,33 @@ async function activeMembership(db: Db, userId: string) {
   return row ?? null;
 }
 
-export async function createMess(
-  db: Db,
-  userId: string,
-  name: string,
-): Promise<{ ok: true; messId: string } | Failed> {
+export async function createMess(db: Db, userId: string, name: string): Promise<Result> {
   try {
-    const messId = await db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const [mess] = await tx.insert(messes).values({ name }).returning({ id: messes.id });
       await tx
         .insert(memberships)
         .values({ messId: mess.id, userId, role: "manager", joinedOn: dhakaDate() });
-      await tx.delete(invites).where(eq(invites.userId, userId));
-      return mess.id;
+      await tx.delete(joinRequests).where(eq(joinRequests.userId, userId));
     });
-    return { ok: true, messId };
+    return done;
   } catch (error) {
     if (brokenUniqueConstraint(error) === "one_active_mess_per_user") return fail("already-in-mess");
     throw error;
   }
 }
 
-/** Only the manager can invite. `username` must already be normalised. */
-export async function inviteByUsername(
-  db: Db,
-  managerId: string,
-  username: string,
-): Promise<{ ok: true; name: string } | Failed> {
-  const mine = await activeMembership(db, managerId);
-  if (mine?.role !== "manager") return fail("not-manager");
+export type MessListing = { id: string; name: string; manager: string; members: number };
 
-  const [person] = await db
-    .select({ id: user.id, name: user.name })
-    .from(user)
-    .where(eq(user.username, username));
-  if (!person) return fail("user-not-found");
+export const LIST_LIMIT = 50;
 
-  const theirs = await activeMembership(db, person.id);
-  if (theirs) return fail(theirs.messId === mine.messId ? "already-member" : "in-another-mess");
-
-  const added = await db
-    .insert(invites)
-    .values({ messId: mine.messId, userId: person.id })
-    .onConflictDoNothing()
-    .returning({ id: invites.id });
-  return added.length ? { ok: true, name: person.name } : fail("already-invited");
-}
-
-export async function acceptInvite(
-  db: Db,
-  userId: string,
-  inviteId: string,
-): Promise<{ ok: true } | Failed> {
-  try {
-    return await db.transaction(async (tx) => {
-      const [invite] = await tx
-        .delete(invites)
-        .where(and(eq(invites.id, inviteId), eq(invites.userId, userId)))
-        .returning({ messId: invites.messId });
-      if (!invite) return fail("invite-gone");
-      await tx.insert(memberships).values({ messId: invite.messId, userId, joinedOn: dhakaDate() });
-      await tx.delete(invites).where(eq(invites.userId, userId));
-      return { ok: true as const };
-    });
-  } catch (error) {
-    if (brokenUniqueConstraint(error) === "one_active_mess_per_user") return fail("already-in-mess");
-    throw error;
-  }
-}
-
-/** The invited person declines, or the mess's manager cancels. Anyone else changes nothing. */
-export async function removeInvite(db: Db, userId: string, inviteId: string): Promise<void> {
-  const [invite] = await db.select().from(invites).where(eq(invites.id, inviteId));
-  if (!invite) return;
-  if (invite.userId !== userId) {
-    const mine = await activeMembership(db, userId);
-    if (mine?.role !== "manager" || mine.messId !== invite.messId) return;
-  }
-  await db.delete(invites).where(eq(invites.id, inviteId));
-}
-
-export type MyInvite = { id: string; messName: string; managerName: string };
-
-export async function getMyInvites(db: Db, userId: string): Promise<MyInvite[]> {
+/** Every mess with a manager, by name. This is public to anyone logged in, so keep it minimal. */
+export async function listMesses(db: Db, search = ""): Promise<MessListing[]> {
+  const everyone = aliasedTable(memberships, "everyone");
+  const pattern = `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`;
   return db
-    .select({ id: invites.id, messName: messes.name, managerName: user.name })
-    .from(invites)
-    .innerJoin(messes, eq(messes.id, invites.messId))
+    .select({ id: messes.id, name: messes.name, manager: user.username, members: count(everyone.id) })
+    .from(messes)
     .innerJoin(
       memberships,
       and(
@@ -120,8 +59,66 @@ export async function getMyInvites(db: Db, userId: string): Promise<MyInvite[]> 
       ),
     )
     .innerJoin(user, eq(user.id, memberships.userId))
-    .where(eq(invites.userId, userId))
-    .orderBy(asc(invites.createdAt));
+    .innerJoin(everyone, and(eq(everyone.messId, messes.id), isNull(everyone.leftOn)))
+    .where(ilike(messes.name, pattern))
+    .groupBy(messes.id, user.username)
+    .orderBy(asc(messes.name), asc(messes.createdAt))
+    .limit(LIST_LIMIT);
+}
+
+export async function requestToJoin(db: Db, userId: string, messId: string): Promise<Result> {
+  if (await activeMembership(db, userId)) return fail("already-in-mess");
+  const [mess] = await db.select({ id: messes.id }).from(messes).where(eq(messes.id, messId));
+  if (!mess) return fail("mess-not-found");
+
+  const added = await db
+    .insert(joinRequests)
+    .values({ messId, userId })
+    .onConflictDoNothing()
+    .returning({ id: joinRequests.id });
+  return added.length ? done : fail("already-waiting");
+}
+
+export async function getMyRequest(db: Db, userId: string) {
+  const [request] = await db
+    .select({ id: joinRequests.id, messName: messes.name })
+    .from(joinRequests)
+    .innerJoin(messes, eq(messes.id, joinRequests.messId))
+    .where(eq(joinRequests.userId, userId));
+  return request ?? null;
+}
+
+export async function cancelMyRequest(db: Db, userId: string): Promise<void> {
+  await db.delete(joinRequests).where(eq(joinRequests.userId, userId));
+}
+
+/** Only the manager of the mess that was asked can answer. */
+export async function answerRequest(
+  db: Db,
+  managerId: string,
+  requestId: string,
+  accept: boolean,
+): Promise<Result> {
+  const mine = await activeMembership(db, managerId);
+  if (mine?.role !== "manager") return fail("not-manager");
+  try {
+    return await db.transaction(async (tx) => {
+      const [request] = await tx
+        .delete(joinRequests)
+        .where(and(eq(joinRequests.id, requestId), eq(joinRequests.messId, mine.messId)))
+        .returning({ userId: joinRequests.userId });
+      if (!request) return fail("request-gone");
+      if (accept) {
+        await tx
+          .insert(memberships)
+          .values({ messId: mine.messId, userId: request.userId, joinedOn: dhakaDate() });
+      }
+      return done;
+    });
+  } catch (error) {
+    if (brokenUniqueConstraint(error) === "one_active_mess_per_user") return fail("request-gone");
+    throw error;
+  }
 }
 
 type Person = { id: string; name: string; username: string };
@@ -130,10 +127,11 @@ export type MyMess = {
   name: string;
   role: "manager" | "member";
   members: (Person & { role: "manager" | "member"; isYou: boolean })[];
-  invited: Person[];
+  /** People waiting for an answer. Always empty unless you are the manager. */
+  requests: Person[];
 };
 
-/** The user's active mess, or null. The only way to read a mess, so outsiders never can. */
+/** The user's active mess, or null. The only way to read inside a mess, so outsiders never can. */
 export async function getMyMess(db: Db, userId: string): Promise<MyMess | null> {
   const [mine] = await db
     .select({ id: messes.id, name: messes.name, role: memberships.role })
@@ -142,7 +140,7 @@ export async function getMyMess(db: Db, userId: string): Promise<MyMess | null> 
     .where(and(eq(memberships.userId, userId), isNull(memberships.leftOn)));
   if (!mine) return null;
 
-  const [members, invited] = await Promise.all([
+  const [members, requests] = await Promise.all([
     db
       .select({
         id: memberships.id,
@@ -155,17 +153,19 @@ export async function getMyMess(db: Db, userId: string): Promise<MyMess | null> 
       .innerJoin(user, eq(user.id, memberships.userId))
       .where(and(eq(memberships.messId, mine.id), isNull(memberships.leftOn)))
       .orderBy(asc(memberships.role), asc(memberships.joinedOn), asc(user.name)),
-    db
-      .select({ id: invites.id, name: user.name, username: user.username })
-      .from(invites)
-      .innerJoin(user, eq(user.id, invites.userId))
-      .where(eq(invites.messId, mine.id))
-      .orderBy(asc(invites.createdAt)),
+    mine.role === "manager"
+      ? db
+          .select({ id: joinRequests.id, name: user.name, username: user.username })
+          .from(joinRequests)
+          .innerJoin(user, eq(user.id, joinRequests.userId))
+          .where(eq(joinRequests.messId, mine.id))
+          .orderBy(asc(joinRequests.createdAt))
+      : [],
   ]);
 
   return {
     ...mine,
     members: members.map(({ userId: id, ...member }) => ({ ...member, isYou: id === userId })),
-    invited,
+    requests,
   };
 }

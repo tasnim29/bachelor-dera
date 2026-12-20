@@ -1,45 +1,31 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useTransition } from "react";
+import { useActionState } from "react";
 import { button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
-import { acceptInviteAction, createMessAction, removeInviteAction, type FormState } from "./actions";
-import type { MyInvite } from "./service";
+import { createMessAction, joinAction, type FormState } from "./actions";
+import type { MessListing } from "./service";
 
-export function InviteCard({ invite }: { invite: MyInvite }) {
-  const [error, accept, pending] = useActionState(acceptInviteAction, null);
+export function MessRow({ mess }: { mess: MessListing }) {
+  const [error, join, pending] = useActionState(joinAction, null);
   return (
-    <li className="space-y-3 py-5">
-      <p className="text-lg">
-        <strong className="block text-2xl leading-tight break-words">{invite.messName}</strong>
-        {invite.managerName} invited you
-      </p>
+    <li className="py-3.5">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 leading-snug">
+          <p className="text-xl font-semibold break-words">{mess.name}</p>
+          <p className="break-words text-muted">
+            Manager @{mess.manager}, {mess.members} {mess.members === 1 ? "member" : "members"}
+          </p>
+        </div>
+        <form action={join}>
+          <input type="hidden" name="messId" value={mess.id} />
+          <button className={button.primary} disabled={pending} aria-label={`Join ${mess.name}`}>
+            {pending ? "Asking…" : "Join"}
+          </button>
+        </form>
+      </div>
       <FormError>{error}</FormError>
-      <form action={accept} className="flex gap-3">
-        <input type="hidden" name="inviteId" value={invite.id} />
-        <button className={`${button.primary} flex-1`} disabled={pending}>
-          {pending ? "Joining…" : "Join"}
-        </button>
-        <button className={button.quiet} formAction={removeInviteAction} disabled={pending}>
-          Decline
-        </button>
-      </form>
     </li>
-  );
-}
-
-export function CheckInvites() {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  return (
-    <button
-      className={`${button.quiet} w-full`}
-      disabled={pending}
-      onClick={() => start(() => router.refresh())}
-    >
-      {pending ? "Checking…" : "Check for invites"}
-    </button>
   );
 }
 
@@ -54,14 +40,14 @@ export function CreateMessForm() {
         label="Mess name"
         name="messName"
         defaultValue={state.value}
-        hint="You'll be its manager and can invite the others."
+        hint="You'll be its manager and accept the others."
         autoComplete="off"
         minLength={2}
         maxLength={40}
         required
       />
       <FormError>{state.error}</FormError>
-      <button className={`${button.quiet} w-full`} disabled={pending}>
+      <button className={`${button.quiet} w-full sm:w-auto`} disabled={pending}>
         {pending ? "Creating…" : "Create mess"}
       </button>
     </form>
