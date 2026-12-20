@@ -1,4 +1,5 @@
 // Names and sums for money. Pure, and shared by the server and the screens.
+import { latinDigits } from "@/lib/money";
 
 export const CATEGORIES = {
   /** One total for everything taken from a shop on credit. */
@@ -35,7 +36,7 @@ export const MAX_PAISA = 100_000_000;
 
 /** Reads "2.5" as 2500 thousandths. Returns null if it isn't a sensible quantity. */
 export function parseQuantity(input: string): number | null {
-  const value = input.trim();
+  const value = latinDigits(input).trim();
   if (!/^\d{1,4}(\.\d{1,3})?$/.test(value)) return null;
   const [whole, part = ""] = value.split(".");
   return Number(whole) * 1000 + Number(part.padEnd(3, "0")) || null;

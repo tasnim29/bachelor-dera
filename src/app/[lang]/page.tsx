@@ -15,7 +15,7 @@ import { getMyMess, getMyRequest, listMesses } from "@/features/mess/service";
 import { publicKey } from "@/features/reminders/push";
 import { ReminderPrompt } from "@/features/reminders/reminder-prompt";
 
-type Props = PageProps<"/">;
+type Props = PageProps<"/[lang]">;
 
 /** One address for everyone: the welcome page, finding a mess, or your own mess. */
 async function Front({ searchParams }: Pick<Props, "searchParams">) {

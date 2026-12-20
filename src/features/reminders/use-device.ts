@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { removeDeviceAction, saveDeviceAction } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * - "install": an iPhone or iPad, where the site must be on the home screen first
@@ -32,6 +33,19 @@ const toBase64 = (buffer: ArrayBuffer | null) =>
     .replaceAll("/", "_")
     .replaceAll("=", "");
 
+const save = (subscription: PushSubscription) =>
+  saveDeviceAction({
+    endpoint: subscription.endpoint,
+    p256dh: toBase64(subscription.getKey("p256dh")),
+    auth: toBase64(subscription.getKey("auth")),
+  });
+
+/** Saves this device again, so its reminders come in the language that was just chosen. */
+export async function refreshDevice() {
+  const subscription = await currentSubscription();
+  if (subscription) await save(subscription);
+}
+
 /** Stops reminders on this device. Also used when logging out, so they don't go to the next person. */
 export async function turnOffDevice() {
   const subscription = await currentSubscription();
@@ -42,6 +56,7 @@ export async function turnOffDevice() {
 
 /** Whether this phone or computer gets reminders, and how to change that. */
 export function useDevice(publicKey: string) {
+  const t = useT();
   const [state, setState] = useState<DeviceState>("checking");
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -64,7 +79,7 @@ export function useDevice(publicKey: string) {
       await job();
       setState(await read());
     } catch {
-      setProblem("That didn't work. Check your internet and try again.");
+      setProblem(t("That didn't work. Check your internet and try again."));
       setState(await read().catch(() => "unsupported" as const));
     } finally {
       setPending(false);
@@ -80,12 +95,7 @@ export function useDevice(publicKey: string) {
         userVisibleOnly: true,
         applicationServerKey: publicKey,
       });
-      const saved = await saveDeviceAction({
-        endpoint: subscription.endpoint,
-        p256dh: toBase64(subscription.getKey("p256dh")),
-        auth: toBase64(subscription.getKey("auth")),
-      }).catch(() => false);
-      if (saved) return;
+      if (await save(subscription).catch(() => false)) return;
       await subscription.unsubscribe();
       throw new Error("not saved");
     });

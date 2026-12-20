@@ -59,3 +59,11 @@ Nothing may delay an action. All movement stops when the person's device asks fo
 - Printed pages are always light and leave out the header and navigation.
 - Touch targets are at least 44px.
 - Never show made-up figures as if they were real. The welcome page sample is labelled as a sample.
+
+## Text in two languages
+
+- Every text on screen goes through `t`: `const t = await getT()` in Server Components (`@/lib/i18n/server`), `useT()` in Client Components (`@/lib/i18n/client`), and `await getActionT()` in Server Actions (`@/lib/i18n/action`).
+- The English text is the key. Add its Bangla to `src/lib/i18n/bn.ts`, or the types fail.
+- Write whole sentences with `{parts}` to fill in. Never join pieces, because Bangla puts words in another order.
+- Show numbers with `t.number`, money with `t.taka` and dates with `t.date`.
+- Pages live in `src/app/[lang]/`. `next.config.ts` picks the language from a cookie, so links never include it.

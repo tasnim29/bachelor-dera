@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { textLink } from "@/components/ui/button";
 import { MonthNav } from "@/components/ui/month-nav";
-import { formatDate, lastDayOf } from "@/lib/dates";
-import { formatTaka } from "@/lib/money";
+import { lastDayOf } from "@/lib/dates";
+import type { T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import type { Hisab, PersonHisab } from "./hisab";
 import { BILLS, CATEGORIES } from "./kinds";
 import { PrintButton } from "./print-button";
@@ -11,10 +12,9 @@ import type { MoneyMonth } from "./service";
 
 type Props = { messName: string; money: MoneyMonth; hisab: Hisab };
 
-const meals = (count: number) => `${count} ${count === 1 ? "meal" : "meals"}`;
-
 /** One month on paper: meals, the meal rate, bills, and who pays or gets money. Prints on A4. */
-export function ReportPage({ messName, money, hisab }: Props) {
+export async function ReportPage({ messName, money, hisab }: Props) {
+  const t = await getT();
   const { month, today, people } = money;
   const thisMonth = today.slice(0, 7);
   const last = lastDayOf(month);
@@ -29,7 +29,7 @@ export function ReportPage({ messName, money, hisab }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 print:hidden">
         <div className="flex flex-wrap gap-x-5">
           <Link href={`/hisab?month=${month}`} className={textLink}>
-            Back to hisab
+            {t("Back to hisab")}
           </Link>
           <MonthNav path="/hisab/report" month={month} firstMonth={money.firstMonth} thisMonth={thisMonth} />
         </div>
@@ -40,104 +40,113 @@ export function ReportPage({ messName, money, hisab }: Props) {
         <header className="border-b-2 border-ink pb-4">
           <p className="text-xl font-bold break-words">{messName}</p>
           <h1 className="text-4xl leading-tight font-extrabold">
-            Hisab for {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
+            {t("Hisab for {date}", { date: t.date(`${month}-01`, { month: "long", year: "numeric" }) })}
           </h1>
           <p className="text-muted">
             {until === last
-              ? `1 to ${formatDate(last, { day: "numeric", month: "long" })}`
-              : `So far, up to ${formatDate(until, { day: "numeric", month: "long" })}. The numbers will change until the month ends.`}
+              ? t("1 to {date}", { date: t.date(last, { day: "numeric", month: "long" }) })
+              : t("So far, up to {date}. The numbers will change until the month ends.", {
+                  date: t.date(until, { day: "numeric", month: "long" }),
+                })}
           </p>
         </header>
 
-        <Part title="Meal rate">
+        <Part title={t("Meal rate")}>
           <p className="text-lg">
             {hisab.ratePaisa === null ? (
-              "No meals yet, so there is no meal rate."
+              t("No meals yet, so there is no meal rate.")
             ) : (
               <>
-                {formatTaka(hisab.bazarPaisa)} bazar ÷ {meals(hisab.meals)} ={" "}
-                <strong className="font-display text-2xl">{formatTaka(hisab.ratePaisa)} a meal</strong>
+                {t(hisab.meals === 1 ? "{amount} bazar ÷ {count} meal" : "{amount} bazar ÷ {count} meals", {
+                  amount: t.taka(hisab.bazarPaisa),
+                  count: hisab.meals,
+                })}{" "}
+                ={" "}
+                <strong className="font-display text-2xl">
+                  {t("{amount} a meal", { amount: t.taka(hisab.ratePaisa) })}
+                </strong>
               </>
             )}
           </p>
           {hisab.unsharedPaisa > 0 && (
             <p className="font-bold">
-              {formatTaka(hisab.unsharedPaisa)} of bazar isn&apos;t shared yet, because nobody has eaten.
+              {t("{amount} of bazar isn't shared yet, because nobody has eaten.", { amount: t.taka(hisab.unsharedPaisa) })}
             </p>
           )}
         </Part>
 
-        <Part title="Everyone's hisab">
-          <Table head={["Name", "Meals", "Food", ...(money.usesBills ? ["Rent", "Bills", "Total"] : []), "Already paid", "Result"]}>
+        <Part title={t("Everyone's hisab")}>
+          <Table head={[t("Name"), t("Meals"), t("Food"), ...(money.usesBills ? [t("Rent"), t("Bills"), t("Total")] : []), t("Already paid"), t("Result")]}>
             {hisab.people.map((p) => (
               <tr key={p.id}>
                 <Name>{p.name}</Name>
-                <Cell>{p.meals}</Cell>
-                <Cell>{formatTaka(p.mealPaisa)}</Cell>
+                <Cell>{t.number(p.meals)}</Cell>
+                <Cell>{t.taka(p.mealPaisa)}</Cell>
                 {money.usesBills && (
                   <>
-                    <Cell>{formatTaka(p.rentPaisa)}</Cell>
-                    <Cell>{formatTaka(p.billPaisa)}</Cell>
-                    <Cell>{formatTaka(p.costPaisa)}</Cell>
+                    <Cell>{t.taka(p.rentPaisa)}</Cell>
+                    <Cell>{t.taka(p.billPaisa)}</Cell>
+                    <Cell>{t.taka(p.costPaisa)}</Cell>
                   </>
                 )}
-                <Cell>{formatTaka(p.paidPaisa)}</Cell>
-                <Cell strong>{result(p)}</Cell>
+                <Cell>{t.taka(p.paidPaisa)}</Cell>
+                <Cell strong>{result(p, t)}</Cell>
               </tr>
             ))}
             <tr className="border-t-2 border-ink font-bold">
-              <Name>Total</Name>
-              <Cell>{hisab.meals}</Cell>
-              <Cell>{formatTaka(food)}</Cell>
+              <Name>{t("Total")}</Name>
+              <Cell>{t.number(hisab.meals)}</Cell>
+              <Cell>{t.taka(food)}</Cell>
               {money.usesBills && (
                 <>
-                  <Cell>{formatTaka(hisab.rentPaisa)}</Cell>
-                  <Cell>{formatTaka(hisab.billPaisa)}</Cell>
-                  <Cell>{formatTaka(hisab.rentPaisa + food + hisab.billPaisa)}</Cell>
+                  <Cell>{t.taka(hisab.rentPaisa)}</Cell>
+                  <Cell>{t.taka(hisab.billPaisa)}</Cell>
+                  <Cell>{t.taka(hisab.rentPaisa + food + hisab.billPaisa)}</Cell>
                 </>
               )}
-              <Cell>{formatTaka(hisab.paidPaisa)}</Cell>
+              <Cell>{t.taka(hisab.paidPaisa)}</Cell>
               <Cell />
             </tr>
           </Table>
           <p className="text-sm text-muted">
-            Food is meals times the meal rate. Already paid is bazar each person paid from their own pocket
-            {money.usesBills && " and whole bills they paid for everyone"}
-            {hisab.depositPaisa > 0 && ", plus their deposits"}.
+            {t("Food is meals times the meal rate. Already paid is bazar each person paid from their own pocket.")}{" "}
+            {money.usesBills && `${t("It includes whole bills they paid for everyone.")} `}
+            {hisab.depositPaisa > 0 && t("It includes their deposits.")}
           </p>
         </Part>
 
         <div className="grid gap-8 sm:grid-cols-2 print:grid-cols-2 print:gap-6">
-          <Part title="Needs to pay">
-            <People people={pays} none="Nobody needs to pay." />
+          <Part title={t("Needs to pay")}>
+            <People people={pays} none={t("Nobody needs to pay.")} />
           </Part>
-          <Part title="Gets money back">
-            <People people={gets} none="Nobody gets money back." />
+          <Part title={t("Gets money back")}>
+            <People people={gets} none={t("Nobody gets money back.")} />
           </Part>
         </div>
 
         {money.usesBills && (
-          <Part title="Shared bills">
+          <Part title={t("Shared bills")}>
             {money.bills.length === 0 ? (
-              <p>No shared bills this month.</p>
+              <p>{t("No shared bills this month.")}</p>
             ) : (
-              <Table head={["Bill", "Amount", "Paid by", "Shared by", "Each share"]}>
+              <Table head={[t("Bill"), t("Amount"), t("Paid by"), t("Shared by"), t("Each share")]}>
                 {money.bills.map((bill) => {
                   const shares = bill.shares.map((s) => s.amountPaisa);
                   const least = Math.min(...shares);
                   return (
                     <tr key={bill.id}>
-                      <Name>{bill.name ?? BILLS[bill.kind]}</Name>
-                      <Cell>{formatTaka(bill.amountPaisa)}</Cell>
-                      <Cell>{bill.paidBy ? name(bill.paidBy) : "Nobody yet"}</Cell>
+                      <Name>{bill.name ?? t(BILLS[bill.kind])}</Name>
+                      <Cell>{t.taka(bill.amountPaisa)}</Cell>
+                      <Cell>{bill.paidBy ? name(bill.paidBy) : t("Nobody yet")}</Cell>
                       <td className="min-w-40 px-2 py-2 text-right">
                         {bill.shares.length === people.length
-                          ? `Everyone (${people.length})`
+                          ? `${t("Everyone")} (${t.number(people.length)})`
                           : bill.shares.map((s) => name(s.membershipId)).join(", ")}
                       </td>
                       <Cell strong>
-                        {least < Math.max(...shares) && "about "}
-                        {formatTaka(least)}
+                        {least < Math.max(...shares)
+                          ? t("about {amount}", { amount: t.taka(least) })
+                          : t.taka(least)}
                       </Cell>
                     </tr>
                   );
@@ -147,39 +156,39 @@ export function ReportPage({ messName, money, hisab }: Props) {
           </Part>
         )}
 
-        <Part title="Bazar">
+        <Part title={t("Bazar")}>
           {money.byCategory.length === 0 ? (
-            <p>No bazar this month.</p>
+            <p>{t("No bazar this month.")}</p>
           ) : (
-            <Table head={["Category", "Spent"]}>
+            <Table head={[t("Category"), t("Spent")]}>
               {money.byCategory.map(({ category, amountPaisa }) => (
                 <tr key={category}>
-                  <Name>{CATEGORIES[category].label}</Name>
-                  <Cell>{formatTaka(amountPaisa)}</Cell>
+                  <Name>{t(CATEGORIES[category].label)}</Name>
+                  <Cell>{t.taka(amountPaisa)}</Cell>
                 </tr>
               ))}
             </Table>
           )}
         </Part>
 
-        <Part title="Still to be paid to others">
-          <Table head={["For", "Amount"]}>
+        <Part title={t("Still to be paid to others")}>
+          <Table head={[t("For"), t("Amount")]}>
             {[
-              { title: "Rent", paisa: hisab.rentPaisa },
-              { title: "Bazar no member paid for, such as the store's bill", paisa: hisab.unpaidBazarPaisa },
-              { title: "Bills no member has paid", paisa: hisab.unpaidBillPaisa },
-              { title: "Less deposits", paisa: -hisab.depositPaisa },
+              { title: t("Rent"), paisa: hisab.rentPaisa },
+              { title: t("Bazar no member paid for, such as the store's bill"), paisa: hisab.unpaidBazarPaisa },
+              { title: t("Bills no member has paid"), paisa: hisab.unpaidBillPaisa },
+              { title: t("Less deposits"), paisa: -hisab.depositPaisa },
             ]
               .filter(({ paisa }) => paisa !== 0)
               .map(({ title, paisa }) => (
                 <tr key={title}>
                   <Name>{title}</Name>
-                  <Cell>{formatTaka(paisa)}</Cell>
+                  <Cell>{t.taka(paisa)}</Cell>
                 </tr>
               ))}
             <tr className="border-t-2 border-ink">
-              <Name>{hisab.inHandPaisa > 0 ? "Left in the mess fund" : "Total"}</Name>
-              <Cell strong>{formatTaka(Math.abs(hisab.inHandPaisa))}</Cell>
+              <Name>{hisab.inHandPaisa > 0 ? t("Left in the mess fund") : t("Total")}</Name>
+              <Cell strong>{t.taka(Math.abs(hisab.inHandPaisa))}</Cell>
             </tr>
           </Table>
         </Part>
@@ -188,9 +197,9 @@ export function ReportPage({ messName, money, hisab }: Props) {
   );
 }
 
-function result({ balancePaisa }: PersonHisab) {
-  if (balancePaisa === 0) return "Settled";
-  return `${balancePaisa < 0 ? "Pays" : "Gets"} ${formatTaka(Math.abs(balancePaisa))}`;
+function result({ balancePaisa }: PersonHisab, t: T) {
+  if (balancePaisa === 0) return t("Settled");
+  return t(balancePaisa < 0 ? "Pays {amount}" : "Gets {amount}", { amount: t.taka(Math.abs(balancePaisa)) });
 }
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -238,14 +247,15 @@ function Cell({ children, strong }: { children?: ReactNode; strong?: boolean }) 
   return <td className={`px-2 py-2 text-right whitespace-nowrap print:px-1 ${strong ? "font-bold" : ""}`}>{children}</td>;
 }
 
-function People({ people, none }: { people: PersonHisab[]; none: string }) {
+async function People({ people, none }: { people: PersonHisab[]; none: string }) {
+  const t = await getT();
   if (!people.length) return <p>{none}</p>;
   return (
     <ul className="divide-y divide-line">
       {people.map((p) => (
         <li key={p.id} className="flex items-baseline justify-between gap-3 py-2">
           <span className="min-w-0 font-bold break-words">{p.name}</span>
-          <span className="font-display text-xl font-bold tabular-nums">{formatTaka(Math.abs(p.balancePaisa))}</span>
+          <span className="font-display text-xl font-bold tabular-nums">{t.taka(Math.abs(p.balancePaisa))}</span>
         </li>
       ))}
     </ul>

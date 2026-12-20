@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { NavIcon } from "@/components/art/nav-icons";
+import { getT } from "@/lib/i18n/server";
 
 const links = [
   { href: "/", name: "Home" },
@@ -13,10 +14,11 @@ const item =
   "group relative isolate flex min-h-16 flex-col items-center justify-center text-center text-sm leading-tight font-bold md:min-h-12 md:flex-row md:gap-2 md:px-4 md:text-base";
 
 /** At the bottom on phones, in the header on wider screens. */
-export function Nav({ current }: { current: (typeof links)[number]["href"] }) {
+export async function Nav({ current }: { current: (typeof links)[number]["href"] }) {
+  const t = await getT();
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("Main")}
       className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:p-0"
     >
       <ul className="grid grid-cols-4 md:flex md:gap-1">
@@ -35,7 +37,7 @@ export function Nav({ current }: { current: (typeof links)[number]["href"] }) {
                   </ViewTransition>
                 )}
                 <NavIcon name={name} />
-                {name}
+                {t(name)}
               </Link>
             </li>
           );

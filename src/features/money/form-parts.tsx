@@ -4,11 +4,13 @@ import { useState, useTransition, type ReactNode } from "react";
 import { button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
 import { Avatar } from "@/features/profile/avatar";
+import { useT } from "@/lib/i18n/client";
 import { deleteEntryAction } from "./actions";
 import type { Person } from "./service";
 
 /** Runs a save, closing the dialog when it works and showing the problem when it doesn't. */
 export function useSave(close: () => void) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   function save(job: () => Promise<string | null>) {
@@ -19,7 +21,7 @@ export function useSave(close: () => void) {
         if (problem) setError(problem);
         else close();
       } catch {
-        setError("That didn't save. Check your internet and try again.");
+        setError(t("That didn't save. Check your internet and try again."));
       }
     });
   }
@@ -42,6 +44,7 @@ type PickerProps = { people: Person[]; chosen: string[]; onChange: (ids: string[
 
 /** Tick the people something is shared between. */
 export function PeoplePicker({ people, chosen, onChange }: PickerProps) {
+  const t = useT();
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {people.map((p) => {
@@ -58,7 +61,7 @@ export function PeoplePicker({ people, chosen, onChange }: PickerProps) {
               className="size-5 shrink-0 accent-leaf-deep"
             />
             <Avatar name={p.name} image={p.image} className="size-9 text-base" />
-            <span className="truncate">{p.isYou ? "You" : p.name}</span>
+            <span className="truncate">{p.isYou ? t("You") : p.name}</span>
           </label>
         );
       })}
@@ -78,6 +81,7 @@ type FooterProps = {
 
 /** Stays in view at the bottom of the dialog, so a problem is never hidden below the form. */
 export function FormFooter({ error, pending, save, submit, entry, children }: FooterProps) {
+  const t = useT();
   const [sure, setSure] = useState(false);
   return (
     <div className="sticky bottom-0 space-y-3 border-t-2 border-line bg-surface pt-3 pb-5">
@@ -85,7 +89,7 @@ export function FormFooter({ error, pending, save, submit, entry, children }: Fo
       <FormError>{error}</FormError>
       <div className="flex flex-wrap gap-3">
         <button className={`${button.primary} flex-1`} disabled={pending}>
-          {pending ? "Saving…" : submit}
+          {pending ? t("Saving…") : submit}
         </button>
         {entry && (
           <button
@@ -94,7 +98,7 @@ export function FormFooter({ error, pending, save, submit, entry, children }: Fo
             className={`${button.quiet} text-danger`}
             onClick={() => (sure ? save(() => deleteEntryAction(entry.kind, entry.id)) : setSure(true))}
           >
-            <span aria-live="polite">{sure ? "Yes, delete it" : "Delete"}</span>
+            <span aria-live="polite">{sure ? t("Yes, delete it") : t("Delete")}</span>
           </button>
         )}
       </div>

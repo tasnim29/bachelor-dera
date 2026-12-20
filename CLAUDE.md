@@ -16,7 +16,7 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 
 ## Where code goes
 
-- `src/app/`: routes only. Keep pages thin.
+- `src/app/[lang]/`: routes only. Keep pages thin. Links leave out the language.
 - `src/features/<area>/`: UI, server actions and queries for one area (meals, mess, money, profile, reminders)
 - `src/components/ui/`: shared components with no business logic
 - `src/db/schema/`: tables, exported from `index.ts`
@@ -28,6 +28,7 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 - Hisab calculations are pure functions with tests, and shares must add up exactly to the total.
 - Every query and server action checks that the user belongs to that mess. Manager actions also check the role.
 - A mobile app will share this backend. Keep business rules in plain server functions, with server actions as thin wrappers.
+- Every text on screen goes through `t` and has Bangla in `src/lib/i18n/bn.ts` (see `docs/design.md`).
 - Validate all input with Zod on the server.
 - Bazar is entered manually by category and amount. No receipt photos.
 - Login forms call `/api/auth` through `authClient`, never `auth.api` in a server action: rate limits only apply there.

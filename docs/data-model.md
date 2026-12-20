@@ -15,7 +15,7 @@ Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in table
 | bazar_items | Lines of a trip | trip_id, position, category, name, amount_paisa, quantity_milli |
 | bazar_duties | Whose turn it is to do the bazar | mess_id, date, membership_id |
 | deposits | Money put in by members, without own-pocket bazar | mess_id, membership_id, date, amount_paisa, created_by |
-| push_devices | Phones and computers with reminders on | user_id, endpoint, p256dh, auth |
+| push_devices | Phones and computers with reminders on | user_id, endpoint, p256dh, auth, lang |
 | reminder_settings | Which reminders a person wants. No row means all | user_id, meals, bazar |
 | reminders_sent | Stops the same reminder going out twice. Cleared after a week | user_id, kind, date |
 | rents | Each person's rent from a month on | membership_id, from_month, amount_paisa |

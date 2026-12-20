@@ -56,10 +56,15 @@ beforeEach(async () => {
     { messId: mess.id, date: "2026-12-21", membershipId: ids.karim },
   ]);
   // Salma has no mess, so she never gets anything.
-  for (const name of names) await saveDevice(db, name, device(name));
+  for (const name of names) await saveDevice(db, name, device(name), "en");
 });
 
 describe("what is sent", () => {
+  it("writes to each device in its own language", async () => {
+    await saveDevice(db, "rahim", device("rahim"), "bn");
+    expect(await due("10:00")).toEqual(["karim: Eating lunch today?", "rahim: আজ দুপুরে খাবেন?"]);
+  });
+
   it("asks about lunch at 10 and dinner at 7, and tells tomorrow's shopper", async () => {
     expect(await due("10:00")).toEqual(["karim: Eating lunch today?", "rahim: Eating lunch today?"]);
     expect(await due("19:05")).toEqual([
@@ -108,7 +113,7 @@ describe("choices", () => {
 
 describe("devices", () => {
   it("reminds every device someone uses, until it's turned off there", async () => {
-    await saveDevice(db, "karim", device("karims-phone"));
+    await saveDevice(db, "karim", device("karims-phone"), "en");
     expect(await due("10:00")).toHaveLength(3);
     await removeDevice(db, "rahim", device("karims-phone").endpoint);
     await removeDevice(db, "karim", device("karim").endpoint);
@@ -116,7 +121,7 @@ describe("devices", () => {
   });
 
   it("belongs to whoever turned it on last", async () => {
-    await saveDevice(db, "rahim", device("karim"));
+    await saveDevice(db, "rahim", device("karim"), "en");
     await saveSettings(db, "rahim", { bazar: false });
     expect(await due("19:00")).toEqual(["karim: Eating dinner tonight?", "rahim: Eating dinner tonight?"]);
   });

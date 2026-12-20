@@ -109,6 +109,12 @@ Compares a month with the one before it. The meal rate is bazar divided by meals
 
 It needs two months of entries, uses only arithmetic, and never blames a person.
 
+## Languages
+
+- English by default, with a button in the header for Bangla. The choice is remembered on that device.
+- Bangla also changes dates, money and numbers, and the reminders sent to that device. Amounts can be typed in Bangla digits in either language.
+- Names people write themselves (people, messes, items) stay as written.
+
 ## Reminders
 
 - Notifications on a phone or computer, with the device's own sound, even when the site is closed. No SMS, because it costs money for every message.

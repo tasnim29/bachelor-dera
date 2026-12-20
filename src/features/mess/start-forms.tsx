@@ -4,11 +4,13 @@ import { useActionState } from "react";
 import { HouseArt } from "@/components/art/food";
 import { button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { useT } from "@/lib/i18n/client";
 import { createMessAction, joinAction, type FormState } from "./actions";
 import type { MessListing } from "./service";
 
 /** `order` staggers the entrance. */
 export function MessRow({ mess, order }: { mess: MessListing; order: number }) {
+  const t = useT();
   const [error, join, pending] = useActionState(joinAction, null);
   return (
     <li className="rise" style={{ "--i": order } as React.CSSProperties}>
@@ -17,13 +19,14 @@ export function MessRow({ mess, order }: { mess: MessListing; order: number }) {
         <div className="min-w-0 flex-1 leading-snug">
           <p className="font-display text-xl font-bold break-words">{mess.name}</p>
           <p className="break-words text-muted">
-            Manager @{mess.manager}, {mess.members} {mess.members === 1 ? "member" : "members"}
+            {t("Manager")} @{mess.manager},{" "}
+            {t(mess.members === 1 ? "{count} member" : "{count} members", { count: mess.members })}
           </p>
         </div>
         <form action={join}>
           <input type="hidden" name="messId" value={mess.id} />
-          <button className={button.primary} disabled={pending} aria-label={`Join ${mess.name}`}>
-            {pending ? "Asking…" : "Join"}
+          <button className={button.primary} disabled={pending} aria-label={t("Join {name}", { name: mess.name })}>
+            {pending ? t("Asking…") : t("Join")}
           </button>
         </form>
       </div>
@@ -33,6 +36,7 @@ export function MessRow({ mess, order }: { mess: MessListing; order: number }) {
 }
 
 export function CreateMessForm() {
+  const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(createMessAction, {
     error: null,
     value: "",
@@ -40,10 +44,10 @@ export function CreateMessForm() {
   return (
     <form action={action} className="space-y-4">
       <Field
-        label="Mess name"
+        label={t("Mess name")}
         name="messName"
         defaultValue={state.value}
-        hint="You'll be its manager and accept the others."
+        hint={t("You'll be its manager and accept the others.")}
         autoComplete="off"
         minLength={2}
         maxLength={40}
@@ -51,7 +55,7 @@ export function CreateMessForm() {
       />
       <FormError>{state.error}</FormError>
       <button className={`${button.primary} w-full`} disabled={pending}>
-        {pending ? "Creating…" : "Create mess"}
+        {pending ? t("Creating…") : t("Create mess")}
       </button>
     </form>
   );

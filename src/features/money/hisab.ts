@@ -1,6 +1,6 @@
 // The hisab: who pays what. Pure, so it can be tested fully and shared with the mobile app.
 import type { MonthMeals } from "@/features/meals/service";
-import { BILLS, mealRate } from "./kinds";
+import { mealRate, type BillKind } from "./kinds";
 import type { MoneyMonth } from "./service";
 
 /**
@@ -18,7 +18,8 @@ export function splitByWeight(paisa: number, weights: number[]): number[] {
   return shares;
 }
 
-type Part = { id: string; name: string; amountPaisa: number };
+/** `name` is only set when someone wrote one. */
+type Part = { id: string; kind: BillKind; name: string | null; amountPaisa: number };
 export type PersonHisab = {
   id: string;
   name: string;
@@ -69,18 +70,17 @@ export function workOutHisab(money: MoneyMonth, meals: Pick<MonthMeals, "people"
   const eaten = new Map(meals.people.map((p) => [p.id, p.total]));
   const counts = money.people.map((p) => eaten.get(p.id) ?? 0);
   const mealShares = splitByWeight(money.bazarPaisa, counts);
-  const billName = (bill: MoneyMonth["bills"][number]) => bill.name ?? BILLS[bill.kind];
 
   const people = money.people.map((person, i): PersonHisab => {
     const rentPaisa = money.rents.find((r) => r.membershipId === person.id)?.amountPaisa ?? 0;
     const bills = money.bills.flatMap((bill) =>
       bill.shares
         .filter((s) => s.membershipId === person.id)
-        .map((s) => ({ id: bill.id, name: billName(bill), amountPaisa: s.amountPaisa })),
+        .map((s) => ({ id: bill.id, kind: bill.kind, name: bill.name, amountPaisa: s.amountPaisa })),
     );
     const billsPaid = money.bills
       .filter((bill) => bill.paidBy === person.id)
-      .map((bill) => ({ id: bill.id, name: billName(bill), amountPaisa: bill.amountPaisa }));
+      .map((bill) => ({ id: bill.id, kind: bill.kind, name: bill.name, amountPaisa: bill.amountPaisa }));
     const billPaisa = add(bills.map((b) => b.amountPaisa));
     const depositPaisa = add(
       money.deposits.filter((d) => d.membershipId === person.id).map((d) => d.amountPaisa),

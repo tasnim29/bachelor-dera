@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FoodDoodles } from "@/components/art/food";
+import { getT } from "@/lib/i18n/server";
 
 const groups = {
   visitor: [
@@ -42,7 +43,8 @@ const groups = {
 } as const;
 
 /** The end of every page. `member` leaves room for the menu at the bottom of phones. */
-export function Footer({ who }: { who: keyof typeof groups }) {
+export async function Footer({ who }: { who: keyof typeof groups }) {
+  const t = await getT();
   return (
     <footer
       className={`relative isolate overflow-hidden bg-linear-to-br from-hero to-hero-end text-on-hero print:hidden ${who === "member" ? "pb-20 md:pb-0" : ""}`}
@@ -57,10 +59,10 @@ export function Footer({ who }: { who: keyof typeof groups }) {
             মেসের সবকিছু, এক জায়গায়।
           </p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 sm:flex sm:gap-x-16">
+        <nav aria-label={t("Footer")} className="grid grid-cols-2 gap-x-10 sm:flex sm:gap-x-16">
           {groups[who].map(({ title, links }) => (
             <div key={title}>
-              <h2 className="mb-1 text-lg font-bold">{title}</h2>
+              <h2 className="mb-1 text-lg font-bold">{t(title)}</h2>
               <ul>
                 {links.map(({ href, name }) => (
                   <li key={href}>
@@ -68,7 +70,7 @@ export function Footer({ who }: { who: keyof typeof groups }) {
                       href={href}
                       className="inline-flex min-h-11 items-center font-semibold decoration-2 underline-offset-4 hover:underline"
                     >
-                      {name}
+                      {t(name)}
                     </Link>
                   </li>
                 ))}

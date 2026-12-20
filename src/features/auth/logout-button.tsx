@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { turnOffDevice } from "@/features/reminders/use-device";
+import { useT } from "@/lib/i18n/client";
 import { authClient } from "./client";
 
 export function LogoutButton() {
+  const t = useT();
   const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
 
   async function logout() {
@@ -22,7 +24,7 @@ export function LogoutButton() {
       disabled={state === "pending"}
       className="min-h-11 cursor-pointer px-3 font-bold decoration-2 underline-offset-4 hover:underline"
     >
-      <span aria-live="polite">{state === "failed" ? "Couldn't log out. Try again" : "Log out"}</span>
+      <span aria-live="polite">{state === "failed" ? t("Couldn't log out. Try again") : t("Log out")}</span>
     </button>
   );
 }

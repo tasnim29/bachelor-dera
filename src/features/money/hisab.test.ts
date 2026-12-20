@@ -103,7 +103,7 @@ describe("workOutHisab", () => {
     expect(add(hisab.people.map((p) => p.mealPaisa))).toBe(1_000_01);
     expect(add(hisab.people.map((p) => p.balancePaisa))).toBe(hisab.inHandPaisa);
     expect(hisab.people[2].balancePaisa).toBeLessThan(0);
-    expect(hisab.you.bills).toEqual([{ id: "wifi", name: "Wi-Fi", amountPaisa: 100_01 }]);
+    expect(hisab.you.bills).toEqual([{ id: "wifi", kind: "wifi", name: null, amountPaisa: 100_01 }]);
     expect(hisab.people[1].bills).toEqual([]);
   });
 

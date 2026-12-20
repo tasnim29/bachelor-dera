@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { useT } from "@/lib/i18n/client";
 import { authClient } from "./client";
 import { parseUsername, USERNAME_MAX, USERNAME_RULE } from "./username";
 
 export function UsernameLine({ username }: { username: string }) {
+  const t = useT();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState(false);
@@ -16,7 +18,7 @@ export function UsernameLine({ username }: { username: string }) {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = parseUsername(String(new FormData(event.currentTarget).get("newUsername")));
-    if (!next) return setError(`Use ${USERNAME_RULE}.`);
+    if (!next) return setError(t("Use {rule}.", { rule: t(USERNAME_RULE) }));
     setPending(true);
     setError(null);
     const failure = await authClient.updateUser({ username: next, displayUsername: next }).then(
@@ -27,8 +29,8 @@ export function UsernameLine({ username }: { username: string }) {
     if (failure) {
       return setError(
         failure === "USERNAME_IS_ALREADY_TAKEN"
-          ? "Someone already has that username. Try a funnier one."
-          : "Couldn't change it. Try again in a moment.",
+          ? t("Someone already has that username. Try a funnier one.")
+          : t("Couldn't change it. Try again in a moment."),
       );
     }
     setEditing(false);
@@ -38,7 +40,9 @@ export function UsernameLine({ username }: { username: string }) {
   if (!editing) {
     return (
       <p className="mt-1 text-lg font-semibold">
-        You&apos;re <span className="font-extrabold break-all">@{username}</span>{" "}
+        {t.rich("You're {username}", {
+          username: <span className="font-extrabold break-all">@{username}</span>,
+        })}{" "}
         <button
           className="inline-flex min-h-11 cursor-pointer items-center px-1 font-bold underline decoration-2 underline-offset-4"
           onClick={() => {
@@ -46,7 +50,7 @@ export function UsernameLine({ username }: { username: string }) {
             setEditing(true);
           }}
         >
-          Change
+          {t("Change")}
         </button>
       </p>
     );
@@ -55,10 +59,10 @@ export function UsernameLine({ username }: { username: string }) {
   return (
     <form method="post" onSubmit={save} className="mt-3 max-w-sm space-y-3 rounded-card bg-surface p-4 text-ink">
       <Field
-        label="New username"
+        label={t("New username")}
         name="newUsername"
         defaultValue={username}
-        hint={USERNAME_RULE}
+        hint={t(USERNAME_RULE)}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
@@ -69,10 +73,10 @@ export function UsernameLine({ username }: { username: string }) {
       <FormError>{error}</FormError>
       <div className="flex gap-3">
         <button className={button.primary} disabled={pending}>
-          {pending ? "Saving…" : "Save"}
+          {pending ? t("Saving…") : t("Save")}
         </button>
         <button type="button" className={button.quiet} onClick={() => setEditing(false)}>
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </form>

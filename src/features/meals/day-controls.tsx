@@ -4,6 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { BowlArt, PlateArt } from "@/components/art/food";
 import { Crumbs } from "@/components/ui/crumbs";
 import { FormError } from "@/components/ui/field";
+import { useT } from "@/lib/i18n/client";
 import { changeMealAction } from "./actions";
 import { MAX_GUESTS, type Change, type Day } from "./day";
 
@@ -27,6 +28,7 @@ const step =
 
 /** Lunch and dinner switches for one day. They change at once and save in the background. */
 export function DayControls({ membershipId, date, label, day, big = false }: Props) {
+  const t = useT();
   const [shown, showChange] = useOptimistic(day, (now, change: Change) => ({ ...now, ...change }));
   const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState({ lunch: 0, dinner: 0 });
@@ -40,7 +42,7 @@ export function DayControls({ membershipId, date, label, day, big = false }: Pro
       try {
         problem = await changeMealAction(membershipId, date, next);
       } catch {
-        problem = "That didn't save. Check your internet and try again.";
+        problem = t("That didn't save. Check your internet and try again.");
       }
       startTransition(() => setError(problem));
     });
@@ -49,7 +51,8 @@ export function DayControls({ membershipId, date, label, day, big = false }: Pro
   return (
     <div className="min-w-0">
       <div className={`grid grid-cols-2 ${big ? "gap-3 sm:gap-4" : "gap-2"}`}>
-        {MEALS.map(({ meal, guests, name, tint, Art }) => {
+        {MEALS.map(({ meal, guests, name: title, tint, Art }) => {
+          const name = t(title);
           const on = shown[meal];
           const count = shown[guests];
           const toggle = () => {
@@ -88,23 +91,23 @@ export function DayControls({ membershipId, date, label, day, big = false }: Pro
                 {burst[meal] > 0 && <Crumbs key={burst[meal]} />}
                 <span className="mt-2 font-display text-xl leading-tight font-bold">{name}</span>
                 <span className={`mt-1.5 rounded-control px-3 py-1 text-sm font-bold ${on ? "bg-leaf-deep text-surface" : "bg-surface text-muted"}`}>
-                  {on ? "Eating" : "Skipping"}
+                  {on ? t("Eating") : t("Skipping")}
                 </span>
               </button>
               <div
                 role="group"
-                aria-label={`${name} guests, ${label}`}
+                aria-label={t("{meal} guests, {day}", { meal: name, day: label })}
                 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2 pt-3 pb-4"
               >
-                <span className="text-sm font-semibold">Guests</span>
+                <span className="text-sm font-semibold">{t("Guests")}</span>
                 <span className="flex items-center gap-1">
-                  <button type="button" aria-label="One guest fewer" disabled={count === 0} onClick={() => change({ [guests]: count - 1 })} className={step}>
+                  <button type="button" aria-label={t("One guest fewer")} disabled={count === 0} onClick={() => change({ [guests]: count - 1 })} className={step}>
                     −
                   </button>
                   <span aria-live="polite" className="min-w-8 text-center font-display text-xl font-bold">
-                    {count}
+                    {t.number(count)}
                   </span>
-                  <button type="button" aria-label="One more guest" disabled={count === MAX_GUESTS} onClick={() => change({ [guests]: count + 1 })} className={step}>
+                  <button type="button" aria-label={t("One more guest")} disabled={count === MAX_GUESTS} onClick={() => change({ [guests]: count + 1 })} className={step}>
                     +
                   </button>
                 </span>

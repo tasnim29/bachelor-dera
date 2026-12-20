@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { useT } from "@/lib/i18n/client";
 
 type Props = {
   label: ReactNode;
@@ -13,6 +14,7 @@ type Props = {
 
 /** A button that opens a dialog. The content starts fresh each time it opens. */
 export function DialogButton({ label, ariaLabel, className, title, children }: Props) {
+  const t = useT();
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const titleId = useId();
   const [opened, setOpened] = useState(0);
@@ -42,7 +44,7 @@ export function DialogButton({ label, ariaLabel, className, title, children }: P
           </h2>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t("Close")}
             onClick={close}
             className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-2xl leading-none font-bold text-muted transition-colors hover:bg-raised hover:text-ink"
           >

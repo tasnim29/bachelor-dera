@@ -8,8 +8,8 @@ import { Hero } from "@/components/ui/hero";
 import { MonthNav } from "@/components/ui/month-nav";
 import { RollingNumber } from "@/components/ui/rolling-number";
 import { Avatar } from "@/features/profile/avatar";
-import { formatDate, lastDayOf } from "@/lib/dates";
-import { formatTaka } from "@/lib/money";
+import { lastDayOf } from "@/lib/dates";
+import { getT } from "@/lib/i18n/server";
 import { Balances, balanceText } from "./balances";
 import type { Hisab } from "./hisab";
 import { BillDialog, DepositDialog, RentDialog } from "./hisab-dialogs";
@@ -17,43 +17,43 @@ import { BILLS } from "./kinds";
 import { MoneySettings } from "./money-settings";
 import type { MoneyMonth, Person } from "./service";
 
-const short = (date: string) => formatDate(date, { day: "numeric", month: "short" });
-const who = (person?: Person) => (person?.isYou ? "You" : person?.name);
-
-export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab }) {
+export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab }) {
+  const t = await getT();
+  const short = (date: string) => t.date(date, { day: "numeric", month: "short" });
+  const who = (person?: Person) => (person?.isYou ? t("You") : (person?.name ?? ""));
   const { month, today, people, deposits, bills, rents, myId, isManager } = money;
   const { you } = hisab;
   const thisMonth = today.slice(0, 7);
-  const soFar = month === thisMonth ? " so far" : "";
-  const monthName = formatDate(`${month}-01`, { month: "long" });
+  const soFar = month === thisMonth;
+  const monthName = t.date(`${month}-01`, { month: "long" });
   const form = { people, today, startDate: month === thisMonth ? today : lastDayOf(month) };
-  const mine = balanceText(you);
+  const mine = balanceText(you, t);
   const showDeposits = money.usesDeposits || deposits.length > 0;
   const given = [...hisab.people].sort((a, b) => b.depositPaisa - a.depositPaisa);
   const most = given[0].depositPaisa || 1;
 
+  const big = mine.amount ?? t.taka(0);
   return (
     <div className="space-y-6">
       <AutoRefresh />
       <Hero id="hisab-doodles" art={<WalletArt className="mx-auto size-44 sm:mt-4 sm:size-72" />}>
         <h1 className="text-2xl font-bold">
-          {mine.words} in {monthName}
-          {soFar}
+          {t(soFar ? "{balance} in {month} so far" : "{balance} in {month}", { balance: mine.words, month: monthName })}
         </h1>
-        <p className="mt-2 font-display text-6xl font-extrabold sm:text-7xl">
-          <RollingNumber text={mine.amount ?? formatTaka(0)} />
+        <p className={`mt-2 font-display font-extrabold sm:text-7xl ${big.length > 7 ? "text-[2.75rem]" : "text-6xl"}`}>
+          <RollingNumber text={big} />
         </p>
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           {[
-            ["Meal rate", formatTaka(hisab.ratePaisa ?? 0)],
-            [`Your ${you.meals} ${you.meals === 1 ? "meal" : "meals"}`, formatTaka(you.mealPaisa)],
+            [t("Meal rate"), t.taka(hisab.ratePaisa ?? 0)],
+            [t(you.meals === 1 ? "Your {count} meal" : "Your {count} meals", { count: you.meals }), t.taka(you.mealPaisa)],
             ...(money.usesBills
               ? [
-                  ["Rent", formatTaka(you.rentPaisa)],
-                  ["Bills", formatTaka(you.billPaisa)],
+                  [t("Rent"), t.taka(you.rentPaisa)],
+                  [t("Bills"), t.taka(you.billPaisa)],
                 ]
               : []),
-            ["Already paid", `${you.paidPaisa ? "− " : ""}${formatTaka(you.paidPaisa)}`],
+            [t("Already paid"), `${you.paidPaisa ? "− " : ""}${t.taka(you.paidPaisa)}`],
           ].map(([name, amount]) => (
             <div key={name}>
               <dt className="font-semibold">{name}</dt>
@@ -62,25 +62,31 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
           ))}
         </dl>
         <Link href={`/hisab/report?month=${month}`} className={`${button.primary} mt-5`}>
-          Month report
+          {t("Month report")}
         </Link>
       </Hero>
 
       <section aria-labelledby="balances-title" className="rise card bg-surface p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <h2 id="balances-title" className="text-2xl font-bold">
-            Who pays what, {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
+            {t("Who pays what, {date}", { date: t.date(`${month}-01`, { month: "long", year: "numeric" }) })}
           </h2>
           <MonthNav path="/hisab" month={month} firstMonth={money.firstMonth} thisMonth={thisMonth} />
         </div>
         <p className="mt-1 mb-4 text-muted">
-          <strong className="text-ink">Meal rate {formatTaka(hisab.ratePaisa ?? 0)}</strong>:{" "}
-          {formatTaka(hisab.bazarPaisa)} bazar shared by {hisab.meals} {hisab.meals === 1 ? "meal" : "meals"}
-          {soFar}. Tap a person to see how it&apos;s worked out.
+          <strong className="text-ink">
+            {t("Meal rate {amount}", { amount: t.taka(hisab.ratePaisa ?? 0) })}
+          </strong>
+          :{" "}
+          {t(hisab.meals === 1 ? "{amount} bazar shared by {count} meal." : "{amount} bazar shared by {count} meals.", {
+            amount: t.taka(hisab.bazarPaisa),
+            count: hisab.meals,
+          })}{" "}
+          {t("Tap a person to see how it's worked out.")}
         </p>
         {hisab.unsharedPaisa > 0 && (
           <p className="mb-4 rounded-control bg-lemon p-3 font-bold">
-            Nobody has eaten in {monthName}, so the bazar can&apos;t be shared yet.
+            {t("Nobody has eaten in {month}, so the bazar can't be shared yet.", { month: monthName })}
           </p>
         )}
         <Balances hisab={hisab} />
@@ -93,15 +99,15 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 id="rent-title" className="text-2xl font-bold">
-                    Rent
+                    {t("Rent")}
                   </h2>
-                  <p className="font-semibold text-muted">{formatTaka(hisab.rentPaisa)} in total</p>
+                  <p className="font-semibold text-muted">{t("{amount} in total", { amount: t.taka(hisab.rentPaisa) })}</p>
                 </div>
                 <RentDialog month={month} people={people} rents={rents} isManager={isManager} className={button.primary} />
               </div>
               {rents.length === 0 ? (
                 <p className="text-muted">
-                  Write each person&apos;s rent once. It is added to what they pay every month, next to food and bills.
+                  {t("Write each person's rent once. It is added to what they pay every month, next to food and bills.")}
                 </p>
               ) : (
                 <ul className="divide-y-2 divide-line">
@@ -110,7 +116,7 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
                       <Avatar name={person.name} image={person.image} className="size-10 text-lg" />
                       <span className="min-w-0 flex-1 truncate font-bold">{who(person)}</span>
                       <span className={person.rentPaisa ? "font-bold tabular-nums" : "text-muted"}>
-                        {person.rentPaisa ? formatTaka(person.rentPaisa) : "Not set"}
+                        {person.rentPaisa ? t.taka(person.rentPaisa) : t("Not set")}
                       </span>
                     </li>
                   ))}
@@ -122,18 +128,17 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 id="bills-title" className="text-2xl font-bold">
-                    Shared bills
+                    {t("Shared bills")}
                   </h2>
-                  <p className="font-semibold text-muted">{formatTaka(hisab.billPaisa)} in total</p>
+                  <p className="font-semibold text-muted">{t("{amount} in total", { amount: t.taka(hisab.billPaisa) })}</p>
                 </div>
                 <BillDialog {...form} className={button.primary} />
               </div>
               <p className="mb-4 text-muted">
-                Electricity, Wi-Fi and so on. Everyone pays their share, and whoever paid the bill gets all of it taken off
-                what they pay.
+                {t("Electricity, Wi-Fi and so on. Everyone pays their share, and whoever paid the bill gets all of it taken off what they pay.")}
               </p>
               {bills.length === 0 ? (
-                <p className="font-semibold">No bills yet this month.</p>
+                <p className="font-semibold">{t("No bills yet this month.")}</p>
               ) : (
                 <ul className="space-y-3">
                   {bills.map((bill) => {
@@ -144,21 +149,23 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
                         <BillArt name={bill.kind} className="size-11" />
                         <div className="min-w-0 flex-1 leading-snug">
                           <p className="font-bold break-words">
-                            {bill.name ?? BILLS[bill.kind]}{" "}
+                            {bill.name ?? t(BILLS[bill.kind])}{" "}
                             <span className="text-sm font-normal text-muted">{short(bill.date)}</span>
                           </p>
                           <p className="text-sm">
-                            {share ? `Your share ${formatTaka(share.amountPaisa)}` : "Not shared with you"}, split by{" "}
-                            {bill.shares.length}
+                            {share
+                              ? t("Your share {amount}", { amount: t.taka(share.amountPaisa) })
+                              : t("Not shared with you")}
+                            , {t("split by {count}", { count: bill.shares.length })}
                           </p>
                           <p className="text-sm break-words text-muted">
-                            {payer ? `${who(payer)} paid it` : "No member has paid it yet"}
-                            {bill.addedBy !== payer?.name && `, added by ${bill.addedBy}`}
+                            {payer ? (payer.isYou ? t("You paid it") : t("{name} paid it", { name: payer.name })) : t("No member has paid it yet")}
+                            {bill.addedBy !== payer?.name && `, ${t("added by {name}", { name: bill.addedBy ?? "" })}`}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="font-display text-xl leading-tight font-bold tabular-nums">
-                            {formatTaka(bill.amountPaisa)}
+                            {t.taka(bill.amountPaisa)}
                           </p>
                           {bill.canEdit && <BillDialog {...form} bill={bill} className={textLink} />}
                         </div>
@@ -176,14 +183,14 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="deposits-title" className="text-2xl font-bold">
-                  Deposits
+                  {t("Deposits")}
                 </h2>
-                <p className="font-semibold text-muted">{formatTaka(hisab.depositPaisa)} in total</p>
+                <p className="font-semibold text-muted">{t("{amount} in total", { amount: t.taka(hisab.depositPaisa) })}</p>
               </div>
               <DepositDialog {...form} className={button.primary} />
             </div>
             <p className="mb-4 text-muted">
-              Money each person puts into the mess fund before it is spent.
+              {t("Money each person puts into the mess fund before it is spent.")}
             </p>
             <ul className="space-y-3">
               {given.map((person, i) => (
@@ -193,7 +200,7 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
                     <p className="flex items-baseline justify-between gap-3">
                       <span className="truncate font-bold">{who(person)}</span>
                       <span className="font-display text-lg leading-tight font-bold tabular-nums">
-                        {formatTaka(person.depositPaisa)}
+                        {t.taka(person.depositPaisa)}
                       </span>
                     </p>
                     <span aria-hidden="true" className="mt-1 block h-3 overflow-hidden rounded-full bg-raised">
@@ -208,7 +215,7 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
             </ul>
             {deposits.length > 0 && (
               <>
-                <h3 className="mt-6 text-xl font-bold">Every deposit</h3>
+                <h3 className="mt-6 text-xl font-bold">{t("Every deposit")}</h3>
                 <ul className="divide-y-2 divide-line">
                   {deposits.map((deposit) => {
                     const giver = people.find((p) => p.id === deposit.membershipId);
@@ -218,10 +225,10 @@ export function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab })
                           <span className="font-bold break-words">{who(giver)}</span>{" "}
                           <span className="text-muted">
                             {short(deposit.date)}
-                            {deposit.addedBy !== giver?.name && `, added by ${deposit.addedBy}`}
+                            {deposit.addedBy !== giver?.name && `, ${t("added by {name}", { name: deposit.addedBy ?? "" })}`}
                           </span>
                         </span>
-                        <span className="font-bold tabular-nums">{formatTaka(deposit.amountPaisa)}</span>
+                        <span className="font-bold tabular-nums">{t.taka(deposit.amountPaisa)}</span>
                         {deposit.canEdit && <DepositDialog {...form} deposit={deposit} className={textLink} />}
                       </li>
                     );

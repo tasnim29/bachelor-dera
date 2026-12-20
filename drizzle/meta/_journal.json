@@ -78,6 +78,13 @@
       "when": 1797766560447,
       "tag": "0010_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797768135647,
+      "tag": "0011_device_language",
+      "breakpoints": true
     }
   ]
 }

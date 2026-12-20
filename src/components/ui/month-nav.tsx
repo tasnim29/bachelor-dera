@@ -1,21 +1,23 @@
 import Link from "next/link";
 import { addMonths } from "@/lib/dates";
+import { getT } from "@/lib/i18n/server";
 import { textLink } from "./button";
 
 type Props = { path: "/meals" | "/bazar" | "/hisab" | "/hisab/report"; month: string; firstMonth: string; thisMonth: string };
 
 /** Links to the month before and after, where there are any. */
-export function MonthNav({ path, month, firstMonth, thisMonth }: Props) {
+export async function MonthNav({ path, month, firstMonth, thisMonth }: Props) {
+  const t = await getT();
   return (
     <div className="flex gap-5">
       {month > firstMonth && (
         <Link href={`${path}?month=${addMonths(month, -1)}`} scroll={false} className={textLink}>
-          Previous month
+          {t("Previous month")}
         </Link>
       )}
       {month < thisMonth && (
         <Link href={`${path}?month=${addMonths(month, 1)}`} scroll={false} className={textLink}>
-          Next month
+          {t("Next month")}
         </Link>
       )}
     </div>

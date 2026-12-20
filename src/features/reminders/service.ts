@@ -3,8 +3,9 @@ import { and, eq, inArray, isNull, lt } from "drizzle-orm";
 import { bazarDuties, meals, memberships, pushDevices, reminderSettings, remindersSent } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { USUAL_DAY } from "@/features/meals/day";
-import { addDays, formatDate } from "@/lib/dates";
+import { addDays } from "@/lib/dates";
 import { dhakaDate, dhakaHour } from "@/lib/dhaka-date";
+import { translator, type Lang } from "@/lib/i18n";
 
 type Kind = (typeof remindersSent.$inferSelect)["kind"];
 
@@ -17,33 +18,36 @@ export type Settings = { meals: boolean; bazar: boolean };
 /** "gone" means the browser gave up this address, so it should be forgotten. */
 export type Send = (device: Device, message: Message) => Promise<"sent" | "gone" | "failed">;
 
-export function messageFor(kind: Kind, today: string): Message {
+export function messageFor(kind: Kind, today: string, lang: Lang): Message {
+  const t = translator(lang);
   switch (kind) {
     case "lunch":
       return {
-        title: "Eating lunch today?",
-        body: "You're counted for lunch. Tap to cancel it if you won't eat.",
+        title: t("Eating lunch today?"),
+        body: t("You're counted for lunch. Tap to cancel it if you won't eat."),
         url: "/meals",
         tag: kind,
       };
     case "dinner":
       return {
-        title: "Eating dinner tonight?",
-        body: "You're counted for dinner. Tap to cancel it if you won't eat.",
+        title: t("Eating dinner tonight?"),
+        body: t("You're counted for dinner. Tap to cancel it if you won't eat."),
         url: "/meals",
         tag: kind,
       };
     case "bazar-today":
       return {
-        title: "It's your bazar day today",
-        body: "Tap to write down what you buy.",
+        title: t("It's your bazar day today"),
+        body: t("Tap to write down what you buy."),
         url: "/bazar",
         tag: "bazar",
       };
     case "bazar-tomorrow":
       return {
-        title: "Tomorrow is your bazar day",
-        body: `${formatDate(addDays(today, 1), { weekday: "long", day: "numeric", month: "long" })}. Tap to see the schedule.`,
+        title: t("Tomorrow is your bazar day"),
+        body: t("{day}. Tap to see the schedule.", {
+          day: t.date(addDays(today, 1), { weekday: "long", day: "numeric", month: "long" }),
+        }),
         url: "/bazar",
         tag: "bazar",
       };
@@ -59,9 +63,9 @@ export function isPushAddress(endpoint: string): boolean {
 }
 
 /** Turns reminders on for a device. If someone else used it before, it's yours now. */
-export async function saveDevice(db: Db, userId: string, { endpoint, p256dh, auth }: Device): Promise<boolean> {
+export async function saveDevice(db: Db, userId: string, { endpoint, p256dh, auth }: Device, lang: Lang): Promise<boolean> {
   if (!isPushAddress(endpoint)) return false;
-  const device = { userId, p256dh, auth };
+  const device = { userId, p256dh, auth, lang };
   await db
     .insert(pushDevices)
     .values({ endpoint, ...device })
@@ -95,7 +99,13 @@ export async function sendTest(db: Db, userId: string, endpoint: string, send: S
     .from(pushDevices)
     .where(and(eq(pushDevices.endpoint, endpoint), eq(pushDevices.userId, userId)));
   if (!device) return false;
-  const message = { title: "Reminders are working", body: "This is how they look and sound.", url: "/", tag: "test" };
+  const t = translator(device.lang);
+  const message = {
+    title: t("Reminders are working"),
+    body: t("This is how they look and sound."),
+    url: "/",
+    tag: "test",
+  };
   return (await send(device, message)) === "sent";
 }
 
@@ -162,7 +172,7 @@ export async function sendDue(db: Db, send: Send, now = new Date()): Promise<num
     const devices = rows.filter((row) => row.userId === userId).map((row) => row.device);
     const results = await Promise.all(
       devices.map(async (device) => {
-        const result = await send(device, messageFor(kind, today));
+        const result = await send(device, messageFor(kind, today, device.lang));
         if (result === "gone") await removeDevice(db, userId, device.endpoint);
         return result;
       }),

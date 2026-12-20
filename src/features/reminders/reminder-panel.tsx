@@ -3,11 +3,13 @@
 import { useState, useTransition } from "react";
 import { button, textLink } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
+import type { Plain } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 import { saveReminderSettingsAction, sendTestAction } from "./actions";
 import type { Settings } from "./service";
 import { useDevice, type DeviceState } from "./use-device";
 
-const help: Partial<Record<DeviceState, string>> = {
+const help: Partial<Record<DeviceState, Plain>> = {
   unsupported: "This browser can't show reminders. Try Chrome, Edge or Firefox.",
   install:
     "On an iPhone or iPad, tap the Share button, then Add to Home Screen. Open the app from there and turn reminders on.",
@@ -24,16 +26,17 @@ const choices = [
 
 /** On the profile: turn reminders on for this device, and choose which ones. */
 export function ReminderPanel({ publicKey, settings }: { publicKey: string; settings: Settings }) {
+  const t = useT();
   const { state, problem, pending, turnOn, turnOff, endpoint } = useDevice(publicKey);
   const [test, setTest] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const [failed, setFailed] = useState(false);
 
   async function sendTest() {
-    setTest("Sending…");
+    setTest(t("Sending…"));
     const address = await endpoint();
     const sent = address && (await sendTestAction(address).catch(() => false));
-    setTest(sent ? "Sent. Nothing appeared? Check that your device isn't on Do not disturb." : "The test didn't go through. Turn reminders off and on again.");
+    setTest(sent ? t("Sent. Nothing appeared? Check that your device isn't on Do not disturb.") : t("The test didn't go through. Turn reminders off and on again."));
   }
 
   function choose(change: Partial<Settings>) {
@@ -45,21 +48,21 @@ export function ReminderPanel({ publicKey, settings }: { publicKey: string; sett
   return (
     <div className="space-y-4">
       <p aria-live="polite" className="text-muted">
-        {help[state] ?? "Checking this device…"}
+        {t(help[state] ?? "Checking this device…")}
       </p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {state === "off" && (
           <button type="button" onClick={turnOn} disabled={pending} className={button.primary}>
-            {pending ? "Turning on…" : "Turn on reminders"}
+            {pending ? t("Turning on…") : t("Turn on reminders")}
           </button>
         )}
         {state === "on" && (
           <>
             <button type="button" onClick={sendTest} disabled={pending} className={button.primary}>
-              Send a test
+              {t("Send a test")}
             </button>
             <button type="button" onClick={turnOff} disabled={pending} className={textLink}>
-              Turn off on this device
+              {t("Turn off on this device")}
             </button>
           </>
         )}
@@ -68,7 +71,7 @@ export function ReminderPanel({ publicKey, settings }: { publicKey: string; sett
       {state === "on" && test && <p role="status">{test}</p>}
 
       <fieldset disabled={saving}>
-        <legend className="font-bold">Remind me about</legend>
+        <legend className="font-bold">{t("Remind me about")}</legend>
         <ul className="mt-2 grid gap-3 sm:grid-cols-2">
           {choices.map(({ key, title, text }) => (
             <li key={key}>
@@ -80,16 +83,16 @@ export function ReminderPanel({ publicKey, settings }: { publicKey: string; sett
                   className="mt-0.5 size-5 shrink-0 accent-leaf-deep outline-none"
                 />
                 <span>
-                  <span className="block leading-tight font-bold">{title}</span>
-                  <span className="text-sm">{text}</span>
+                  <span className="block leading-tight font-bold">{t(title)}</span>
+                  <span className="text-sm">{t(text)}</span>
                 </span>
               </label>
             </li>
           ))}
         </ul>
       </fieldset>
-      <FormError>{failed ? "That didn't save. Try again." : null}</FormError>
-      <p className="text-sm text-muted">A reminder never changes anything. Your meals count unless you cancel them.</p>
+      <FormError>{failed ? t("That didn't save. Try again.") : null}</FormError>
+      <p className="text-sm text-muted">{t("A reminder never changes anything. Your meals count unless you cancel them.")}</p>
     </div>
   );
 }

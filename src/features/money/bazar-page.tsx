@@ -7,8 +7,8 @@ import { Hero } from "@/components/ui/hero";
 import { MonthNav } from "@/components/ui/month-nav";
 import { RollingNumber } from "@/components/ui/rolling-number";
 import { Avatar } from "@/features/profile/avatar";
-import { formatDate, lastDayOf } from "@/lib/dates";
-import { formatTaka } from "@/lib/money";
+import { lastDayOf } from "@/lib/dates";
+import { getT } from "@/lib/i18n/server";
 import type { Schedule } from "./duties";
 import { CATEGORIES } from "./kinds";
 import { ScheduleCard } from "./schedule-card";
@@ -16,7 +16,8 @@ import type { MoneyMonth, Trip } from "./service";
 import { SpendingChart } from "./spending-chart";
 import { TripDialog } from "./trip-dialog";
 
-function Items({ items }: { items: Trip["items"] }) {
+async function Items({ items }: { items: Trip["items"] }) {
+  const t = await getT();
   return (
     <ul className="mt-3 space-y-1">
       {items.map(({ category, name, amountPaisa, quantityMilli }, i) => {
@@ -25,15 +26,15 @@ function Items({ items }: { items: Trip["items"] }) {
           <li key={i} className="flex items-center gap-2.5">
             <CategoryArt name={category} className="size-7" />
             <span className="min-w-0 flex-1 leading-snug break-words">
-              {name ?? label}
+              {name ?? t(label)}
               {quantityMilli && (
                 <span className="text-sm text-muted">
                   {" "}
-                  {quantityMilli / 1000} {unit}
+                  {t.number(quantityMilli / 1000)} {unit && t(unit)}
                 </span>
               )}
             </span>
-            <span className="font-bold tabular-nums">{formatTaka(amountPaisa)}</span>
+            <span className="font-bold tabular-nums">{t.taka(amountPaisa)}</span>
           </li>
         );
       })}
@@ -43,22 +44,24 @@ function Items({ items }: { items: Trip["items"] }) {
 
 type Props = { money: MoneyMonth; rate: number | null; schedule: Schedule };
 
-export function BazarPage({ money, rate, schedule }: Props) {
+export async function BazarPage({ money, rate, schedule }: Props) {
+  const t = await getT();
   const { month, today, trips, people, myId, isManager } = money;
   const thisMonth = today.slice(0, 7);
-  const monthName = formatDate(`${month}-01`, { month: "long" });
+  const monthName = t.date(`${month}-01`, { month: "long" });
   const startDate = month === thisMonth ? today : lastDayOf(month);
   const form = { people, myId, isManager, usesDeposits: money.usesDeposits, today, startDate };
+  const big = t.taka(money.bazarPaisa);
   return (
     <div className="space-y-6">
       <AutoRefresh />
       <Hero id="bazar-doodles" art={<BasketArt className="mx-auto size-44 sm:mt-4 sm:size-72" />}>
-        <h1 className="text-2xl font-bold">{monthName} bazar</h1>
-        <p className="mt-2 font-display text-6xl font-extrabold sm:text-7xl">
-          <RollingNumber text={formatTaka(money.bazarPaisa)} />
+        <h1 className="text-2xl font-bold">{t("{month} bazar", { month: monthName })}</h1>
+        <p className={`mt-2 font-display font-extrabold sm:text-7xl ${big.length > 7 ? "text-[2.75rem]" : "text-6xl"}`}>
+          <RollingNumber text={big} />
         </p>
         <p className="mt-3 text-lg font-semibold">
-          {rate === null || !money.bazarPaisa ? "Add what you buy to see the meal rate." : `${formatTaka(rate)} a meal so far`}
+          {rate === null || !money.bazarPaisa ? t("Add what you buy to see the meal rate.") : t("{amount} a meal so far", { amount: t.taka(rate) })}
         </p>
         <div className="mt-5">
           <TripDialog {...form} className={button.primary} />
@@ -69,12 +72,12 @@ export function BazarPage({ money, rate, schedule }: Props) {
         <section aria-labelledby="trips-title" className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4">
             <h2 id="trips-title" className="text-2xl font-bold">
-              {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
+              {t.date(`${month}-01`, { month: "long", year: "numeric" })}
             </h2>
             <MonthNav path="/bazar" month={month} firstMonth={money.firstMonth} thisMonth={thisMonth} />
           </div>
           {trips.length === 0 && (
-            <p className="card bg-surface p-6 text-lg font-bold">No bazar written down for {monthName} yet.</p>
+            <p className="card bg-surface p-6 text-lg font-bold">{t("No bazar written down for {month} yet.", { month: monthName })}</p>
           )}
           <ul className="space-y-4">
             {trips.map((trip, i) => {
@@ -89,18 +92,18 @@ export function BazarPage({ money, rate, schedule }: Props) {
                     {shopper && <Avatar name={shopper.name} image={shopper.image} />}
                     <div className="min-w-0 flex-1">
                       <h3 className="text-lg leading-tight font-bold">
-                        {formatDate(trip.date, { weekday: "short", day: "numeric", month: "short" })}
+                        {t.date(trip.date, { weekday: "short", day: "numeric", month: "short" })}
                       </h3>
-                      <p className="text-muted">{shopper?.isYou ? "You" : shopper?.name} went</p>
+                      <p className="text-muted">{shopper?.isYou ? t("You went") : t("{name} went", { name: shopper?.name ?? "" })}</p>
                     </div>
-                    <p className="font-display text-2xl font-extrabold tabular-nums">{formatTaka(trip.totalPaisa)}</p>
+                    <p className="font-display text-2xl font-extrabold tabular-nums">{t.taka(trip.totalPaisa)}</p>
                   </div>
                   <Items items={trip.items} />
                   {(trip.paidFrom === "shopper" || trip.canEdit) && (
                     <div className="mt-2 flex min-h-11 items-center justify-between gap-3">
                       {trip.paidFrom === "shopper" ? (
                         <p className="rounded-control bg-leaf px-3 py-1 text-sm font-bold">
-                          Paid by {shopper?.isYou ? "you" : "them"}
+                          {t(shopper?.isYou ? "Paid by you" : "Paid by them")}
                         </p>
                       ) : (
                         <span />
@@ -118,7 +121,7 @@ export function BazarPage({ money, rate, schedule }: Props) {
           {money.byCategory.length > 0 && (
             <section aria-labelledby="spending-title" className="rise card bg-surface p-4 sm:p-6">
               <h2 id="spending-title" className="mb-4 text-2xl font-bold">
-                Where the money went
+                {t("Where the money went")}
               </h2>
               <SpendingChart spending={money.byCategory} />
             </section>

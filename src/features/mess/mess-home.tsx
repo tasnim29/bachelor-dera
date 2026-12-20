@@ -3,6 +3,7 @@ import { TableScene } from "@/components/art/table-scene";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { Hero } from "@/components/ui/hero";
 import { Avatar } from "@/features/profile/avatar";
+import { getT } from "@/lib/i18n/server";
 import { MakeManager } from "./make-manager";
 import { RequestRow } from "./request-row";
 import type { MyMess } from "./service";
@@ -11,7 +12,8 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
 const tints = ["bg-peach", "bg-leaf", "bg-lemon"];
 
 /** `children` sits between anything waiting for an answer and the member list. */
-export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNode }) {
+export async function MessHome({ mess, children }: { mess: MyMess; children?: ReactNode }) {
+  const t = await getT();
   const alone = mess.members.length === 1;
   const manager = mess.members.find((m) => m.role === "manager");
   return (
@@ -21,15 +23,19 @@ export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNod
       <Hero id="home-doodles" art={<TableScene className="w-full" />}>
         <h1 className="text-5xl leading-none font-extrabold break-words sm:text-6xl">{mess.name}</h1>
         <p className="mt-3 text-lg font-semibold">
-          {mess.members.length} {alone ? "member" : "members"}
-          {manager && (manager.isYou ? ", managed by you" : `, managed by ${manager.name}`)}
+          {[
+            t(alone ? "{count} member" : "{count} members", { count: mess.members.length }),
+            manager && (manager.isYou ? t("managed by you") : t("managed by {name}", { name: manager.name })),
+          ]
+            .filter(Boolean)
+            .join(", ")}
         </p>
       </Hero>
 
       {mess.requests.length > 0 && (
         <section aria-labelledby="requests-title" className="rise card bg-leaf px-5 pt-5 pb-1 sm:px-6">
           <h2 id="requests-title" className="text-2xl font-bold">
-            {mess.requests.length === 1 ? "Someone's at the door" : `${mess.requests.length} people are at the door`}
+            {mess.requests.length === 1 ? t("Someone's at the door") : t("{count} people are at the door", { count: mess.requests.length })}
           </h2>
           <ul className="divide-y-2 divide-leaf-deep/20">
             {mess.requests.map((request) => (
@@ -43,12 +49,11 @@ export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNod
 
       <section aria-labelledby="members-title" className="pt-2">
         <h2 id="members-title" className="text-2xl font-bold">
-          {alone ? "Only you so far" : "Messmates"}
+          {alone ? t("Only you so far") : t("Messmates")}
         </h2>
         {alone && (
           <p className="mt-1 max-w-prose text-muted">
-            Ask your messmates to sign up and tap Join next to {mess.name}. You&apos;ll accept them
-            here.
+            {t("Ask your messmates to sign up and tap Join next to {name}. You'll accept them here.", { name: mess.name })}
           </p>
         )}
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -62,14 +67,14 @@ export function MessHome({ mess, children }: { mess: MyMess; children?: ReactNod
                   <div className="min-w-0 flex-1">
                     <p className="text-lg leading-snug font-extrabold break-words">
                       {member.name}
-                      {member.isYou && " (you)"}
+                      {member.isYou && ` (${t("you")})`}
                     </p>
                     <p className="break-words">
                       @{member.username}
                     </p>
                     {member.role === "manager" && (
                       <span className="mt-1.5 inline-block rounded-control bg-accent px-3 py-0.5 text-sm font-bold text-on-accent">
-                        Manager
+                        {t("Manager")}
                       </span>
                     )}
                   </div>

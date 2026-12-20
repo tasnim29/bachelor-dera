@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app/app-shell";
@@ -6,12 +5,13 @@ import { Nav } from "@/components/app/nav";
 import { Loading } from "@/components/ui/loading";
 import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
+import { pageTitle } from "@/lib/i18n/server";
 import { MealsPage } from "@/features/meals/meals-page";
 import { getMonth, getUpcoming } from "@/features/meals/service";
 
-export const metadata: Metadata = { title: "Meals" };
+export const generateMetadata = pageTitle("Meals");
 
-type Props = PageProps<"/meals">;
+type Props = PageProps<"/[lang]/meals">;
 
 async function Meals({ searchParams }: Pick<Props, "searchParams">) {
   const user = await requireUser();

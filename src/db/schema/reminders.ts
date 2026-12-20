@@ -12,6 +12,8 @@ export const pushDevices = pgTable(
     endpoint: text("endpoint").notNull().unique(),
     p256dh: text("p256dh").notNull(),
     auth: text("auth").notNull(),
+    /** The language reminders are written in. */
+    lang: text("lang", { enum: ["en", "bn"] }).notNull().default("en"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("push_devices_user_id_idx").on(t.userId)],

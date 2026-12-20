@@ -112,6 +112,11 @@
   }
 }
 
+/* Bangla letters reach higher and lower than English ones. */
+:root[lang="bn"] :is(h1, h2, h3) {
+  line-height: 1.25;
+}
+
 /* Every boxed section. Add a tint with bg-peach, bg-leaf or bg-lemon. */
 @utility card {
   border-radius: var(--radius-card);

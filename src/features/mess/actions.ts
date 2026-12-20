@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
+import type { Plain } from "@/lib/i18n";
+import { getActionT } from "@/lib/i18n/action";
 import {
   answerRequest,
   cancelMyRequest,
@@ -15,7 +17,7 @@ import {
 
 export type FormState = { error: string | null; value: string };
 
-const messages: Record<MessError, string> = {
+const messages: Record<MessError, Plain> = {
   "already-in-mess": "You're already in a mess. Refresh this page to open it.",
   "already-waiting": "You're already waiting for a mess. Cancel that first.",
   "member-gone": "They're not in this mess any more.",
@@ -29,12 +31,13 @@ const uuid = z.uuid();
 
 export async function createMessAction(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
+  const t = await getActionT();
   const value = String(form.get("messName") ?? "");
   const name = messName.safeParse(value);
-  if (!name.success) return { error: "Use 2 to 40 characters for the name.", value };
+  if (!name.success) return { error: t("Use 2 to 40 characters for the name."), value };
 
   const result = await createMess(db, user.id, name.data);
-  if (!result.ok) return { error: messages[result.error], value };
+  if (!result.ok) return { error: t(messages[result.error]), value };
   // The same page now shows the new mess.
   refresh();
   return { error: null, value: "" };
@@ -42,11 +45,12 @@ export async function createMessAction(_: FormState, form: FormData): Promise<Fo
 
 export async function joinAction(_: string | null, form: FormData): Promise<string | null> {
   const user = await requireUser();
+  const t = await getActionT();
   const id = uuid.safeParse(form.get("messId"));
-  if (!id.success) return messages["mess-not-found"];
+  if (!id.success) return t(messages["mess-not-found"]);
   const result = await requestToJoin(db, user.id, id.data);
   refresh();
-  return result.ok ? null : messages[result.error];
+  return result.ok ? null : t(messages[result.error]);
 }
 
 export async function cancelRequestAction(): Promise<void> {
@@ -57,18 +61,20 @@ export async function cancelRequestAction(): Promise<void> {
 
 export async function answerRequestAction(_: string | null, form: FormData): Promise<string | null> {
   const user = await requireUser();
+  const t = await getActionT();
   const id = uuid.safeParse(form.get("requestId"));
-  if (!id.success) return messages["request-gone"];
+  if (!id.success) return t(messages["request-gone"]);
   const result = await answerRequest(db, user.id, id.data, form.get("answer") === "accept");
   refresh();
-  return result.ok ? null : messages[result.error];
+  return result.ok ? null : t(messages[result.error]);
 }
 
 export async function handOverManagerAction(_: string | null, form: FormData): Promise<string | null> {
   const user = await requireUser();
+  const t = await getActionT();
   const id = uuid.safeParse(form.get("membershipId"));
-  if (!id.success) return messages["member-gone"];
+  if (!id.success) return t(messages["member-gone"]);
   const result = await handOverManager(db, user.id, id.data);
   refresh();
-  return result.ok ? null : messages[result.error];
+  return result.ok ? null : t(messages[result.error]);
 }

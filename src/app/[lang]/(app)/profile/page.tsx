@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FoodDoodles } from "@/components/art/food";
@@ -14,10 +13,12 @@ import { PicturePicker } from "@/features/profile/picture-picker";
 import { publicKey } from "@/features/reminders/push";
 import { ReminderPanel } from "@/features/reminders/reminder-panel";
 import { getSettings } from "@/features/reminders/service";
+import { getT, pageTitle } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Your profile" };
+export const generateMetadata = pageTitle("Your profile");
 
 async function Profile() {
+  const t = await getT();
   const user = await requireUser();
   const settings = await getSettings(db, user.id);
   return (
@@ -36,7 +37,7 @@ async function Profile() {
         className="rise card bg-surface p-5 sm:p-8"
       >
         <h2 id="picture-title" className="mb-4 text-2xl font-bold">
-          Profile picture
+          {t("Profile picture")}
         </h2>
         <PicturePicker picture={parsePicture(user.image)} />
       </section>
@@ -48,14 +49,14 @@ async function Profile() {
           className="rise card scroll-mt-24 bg-surface p-5 sm:p-8"
         >
           <h2 id="reminders-title" className="mb-2 text-2xl font-bold">
-            Reminders
+            {t("Reminders")}
           </h2>
           <ReminderPanel publicKey={publicKey} settings={settings} />
         </section>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/" className={button.quiet}>
-          Back
+          {t("Back")}
         </Link>
         <LogoutButton />
       </div>

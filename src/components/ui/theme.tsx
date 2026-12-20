@@ -1,6 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
+import { useT } from "@/lib/i18n/client";
 
 const KEY = "theme";
 
@@ -49,12 +50,13 @@ function toggle(event: MouseEvent<HTMLButtonElement>) {
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label="Switch between light and dark"
-      data-tip="Light or dark"
+      aria-label={t("Switch between light and dark")}
+      data-tip={t("Light or dark")}
       className={`tip grid size-11 shrink-0 cursor-pointer place-items-center rounded-control transition-colors ${className}`}
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
