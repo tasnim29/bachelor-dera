@@ -1,12 +1,12 @@
-# Data model (planned)
+# Data model
 
-Tables are added phase by phase in `src/db/schema/`. Nothing here exists in code yet.
+Tables are added phase by phase in `src/db/schema/`. Built so far: sign-in tables, `messes` and `memberships`. The rest is planned.
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| user, session, account | Sign-in | Defined by the auth library |
-| messes | One mess | name, join_code, meal_cutoff, meal values |
-| memberships | Who lives where, and when | mess_id, user_id, joined_on, left_on |
+| user, session, account, verification | Sign-in | Defined by the auth library |
+| messes | One mess | name, join_code (phase 2 adds meal_cutoff and meal values) |
+| memberships | Who lives where, and when | mess_id, user_id, role, joined_on, left_on |
 | months | One accounting month | mess_id, starts_on, manager_id, closed_at |
 | meals | One row per member per day | month_id, membership_id, date, breakfast, lunch, dinner, guest counts |
 | bazar_trips | One shopping trip | month_id, date, shopper_id, paid_from |
@@ -23,4 +23,5 @@ Rules:
 - Meal and bazar dates are `date`. Cutoffs are evaluated in Asia/Dhaka.
 - Totals are calculated from entries, not stored, until a month is closed.
 - `meals` is unique on (membership_id, date).
+- The database itself allows only one active mess per person and one active manager per mess.
 - Members who leave are marked with `left_on`, not deleted, so old months stay correct.

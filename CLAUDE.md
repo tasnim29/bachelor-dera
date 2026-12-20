@@ -30,5 +30,8 @@ Read before working on the matching area: `docs/product.md` (features and hisab 
 - A mobile app will share this backend. Keep business rules in plain server functions, with server actions as thin wrappers.
 - Validate all input with Zod on the server.
 - Bazar is entered manually by category and amount. No receipt photos.
+- Login forms call `/api/auth` through `authClient`, never `auth.api` in a server action: rate limits only apply there.
+- Read the user with `requireUser()` inside a `<Suspense>` boundary, and read a mess only through `getMyMess()`.
+- Tests that need a database use PGlite with the real migrations (see `src/features/mess/service.test.ts`).
 - Never edit a migration that has already been applied.
 - Never commit `.env.local`.

@@ -4,7 +4,7 @@
 
 The name means "the bachelors' den". It is for the students and working people in Bangladesh who share a mess, and it starts with what they argue about most: meals and money.
 
-> **Status:** the workspace is ready. Features are being built in the order of the [roadmap](docs/roadmap.md).
+> **Status:** accounts, creating a mess and joining one all work. Meals come next. See the [roadmap](docs/roadmap.md).
 
 ## The problem
 
@@ -67,8 +67,8 @@ Next.js, TypeScript, PostgreSQL, Drizzle and Tailwind CSS.
 You need Node.js 24, pnpm and PostgreSQL.
 
 1. `pnpm install`
-2. Copy `.env.example` to `.env.local` and put in your PostgreSQL password
-3. `pnpm db:setup` to create the database
+2. Copy `.env.example` to `.env.local` and fill in your PostgreSQL password and a login secret
+3. `pnpm db:setup`, then `pnpm db:migrate`, to create the database and its tables
 4. `pnpm dev`, then open http://localhost:3000
 
 On the original development computer, the project has its own database in `.postgres/`. Run `pnpm db:start` after a reboot, before `pnpm dev`.

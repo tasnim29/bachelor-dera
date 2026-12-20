@@ -8,7 +8,7 @@ const anek = Anek_Bangla({
 });
 
 export const metadata: Metadata = {
-  title: "ব্যাচেলর ডেরা | Bachelor Dera",
+  title: { default: "ব্যাচেলর ডেরা | Bachelor Dera", template: "%s | ব্যাচেলর ডেরা" },
   description: "Everything about your mess, in one place.",
 };
 

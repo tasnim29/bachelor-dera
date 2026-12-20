@@ -5,7 +5,8 @@
   --color-peacock: #07403b;
   --color-peacock-deep: #042925;
   --color-marigold: #ffb420;
-  --color-vermilion: #d9361c;
+  --color-marigold-deep: #f5a300;
+  --color-vermilion: #c92f16;
   --color-pink: #f2558f;
   --color-paper: #f3f7f4;
   --color-ink: #0d211e;
@@ -33,4 +34,18 @@
   height: 1.25rem;
   background: radial-gradient(circle at 50% 0, var(--color-marigold) 68%, transparent 71%) 0 0 /
     2.5rem 1.25rem repeat-x;
+}
+
+/* Petals open once when a rosette appears. */
+@utility bloom {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bloom 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  }
+}
+
+@keyframes bloom {
+  from {
+    transform: scale(0.2) rotate(-25deg);
+    opacity: 0;
+  }
 }

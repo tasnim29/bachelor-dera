@@ -1,0 +1,25 @@
+"use client";
+
+import { useState } from "react";
+import { authClient } from "./client";
+
+export function LogoutButton() {
+  const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
+
+  async function logout() {
+    setState("pending");
+    const failed = await authClient.signOut().then((r) => Boolean(r.error), () => true);
+    if (failed) return setState("failed");
+    window.location.assign("/");
+  }
+
+  return (
+    <button
+      onClick={logout}
+      disabled={state === "pending"}
+      className="min-h-11 cursor-pointer px-2 font-semibold underline-offset-4 hover:underline"
+    >
+      <span aria-live="polite">{state === "failed" ? "Couldn't log out. Try again" : "Log out"}</span>
+    </button>
+  );
+}
