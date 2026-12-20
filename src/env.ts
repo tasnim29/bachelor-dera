@@ -9,5 +9,12 @@ export const env = z
     // Reminders are unavailable without these.
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+    // Emails are unavailable without a user and password.
+    SMTP_HOST: z.string().min(1).default("smtp.gmail.com"),
+    SMTP_PORT: z.coerce.number().int().default(465),
+    SMTP_USER: z.string().min(1).optional(),
+    // Google shows app passwords with spaces, which are not part of them.
+    SMTP_PASSWORD: z.string().min(1).transform((text) => text.replaceAll(" ", "")).optional(),
+    EMAIL_FROM: z.email().optional(),
   })
   .parse(process.env);

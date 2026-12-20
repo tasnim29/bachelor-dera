@@ -3,20 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
-import type { Plain } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
 import { authClient } from "./client";
+import { tryAuth } from "./problems";
 import { parseUsername, USERNAME_MAX, USERNAME_RULE } from "./username";
-
-const messages: Record<string, Plain> = {
-  USERNAME_IS_ALREADY_TAKEN: "Someone already has that username. Try a funnier one.",
-  INVALID_EMAIL_OR_PASSWORD: "That email and password don't match. Check both and try again.",
-  USER_ALREADY_EXISTS: "This email already has an account. Log in instead.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email already has an account. Log in instead.",
-  INVALID_EMAIL: "That doesn't look like an email address.",
-  PASSWORD_TOO_SHORT: "Use at least 8 characters for your password.",
-  PASSWORD_TOO_LONG: "That password is too long. Use up to 128 characters.",
-};
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const t = useT();
@@ -37,24 +27,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
     setPending(true);
     setError(null);
-    try {
-      const result = username
-        ? await authClient.signUp.email({ name, username, email, password })
-        : await authClient.signIn.email({ email, password });
-      if (!result.error) {
-        // A full page load, so nothing from before the login stays in memory.
-        window.location.assign("/");
-        return;
-      }
-      const { code, status } = result.error;
-      setError(
-        status === 429
-          ? t("Too many tries. Wait a minute, then try again.")
-          : t(messages[code ?? ""] ?? "Something went wrong on our side. Try again in a moment."),
-      );
-    } catch {
-      setError(t("Couldn't reach the app. Check your internet and try again."));
+    const problem = await tryAuth(t, () =>
+      username ? authClient.signUp.email({ name, username, email, password }) : authClient.signIn.email({ email, password }),
+    );
+    if (!problem) {
+      // A full page load, so nothing from before the login stays in memory.
+      window.location.assign("/");
+      return;
     }
+    setError(problem);
     setPending(false);
   }
 

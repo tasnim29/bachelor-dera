@@ -15,7 +15,8 @@ Each phase ends with something usable and `pnpm check` passing.
 - [ ] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
 - [ ] **6. Month end** (later, if messes ask for it): closing the month, carrying balances into the next one
 - [ ] **7. Trust and polish**: change history screen, Bangla interface
-- [ ] **8. Launch**: password reset by email, deployment on a server that stays running (reminders need it), backups, trial with one real mess
+- [x] **8a. Account emails**: welcome and confirm, forgotten password
+- [ ] **8. Launch**: deployment on a server that stays running (reminders need it), backups, trial with one real mess
 - [ ] **9. Mobile app**: API for the existing features, then Android and iOS
 - [ ] **10. Mess life**: duties, rooms and seats, notices, voting
 - [ ] **11. Empty seats**: post a vacancy and find a new member

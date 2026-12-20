@@ -11,7 +11,12 @@ export default async function LoginPage() {
     <>
       <h1 className="mb-6 text-5xl leading-none font-extrabold">{t("Log in")}</h1>
       <AuthForm mode="login" />
-      <p className="mt-7 text-muted">
+      <p className="mt-4">
+        <Link href="/forgot-password" className={textLink}>
+          {t("Forgot your password?")}
+        </Link>
+      </p>
+      <p className="mt-3 text-muted">
         {t("New here?")}{" "}
         <Link href="/signup" className={textLink}>
           {t("Create an account")}

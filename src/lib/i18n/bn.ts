@@ -98,6 +98,57 @@ export const bn = {
     "অ্যাপে পৌঁছানো যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
   "Couldn't change it. Try again in a moment.": "বদলানো যায়নি। একটু পরে আবার চেষ্টা করুন।",
 
+  // Forgotten passwords and emails
+  "Forgot your password?": "পাসওয়ার্ড ভুলে গেছেন?",
+  "Write the email you signed up with, and we'll send you a link to choose a new one.":
+    "যে ইমেইল দিয়ে অ্যাকাউন্ট খুলেছেন সেটি লিখুন। নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠিয়ে দেব।",
+  "Send me a link": "লিংক পাঠান",
+  "Try again": "আবার চেষ্টা করুন",
+  "Check your email": "ইমেইল দেখুন",
+  "If {email} has an account, a link is on its way. It works once, for 1 hour. Look in spam too.":
+    "{email} দিয়ে অ্যাকাউন্ট থাকলে একটি লিংক যাচ্ছে। লিংকটি ১ ঘণ্টার মধ্যে একবার কাজ করবে। স্প্যাম ফোল্ডারেও দেখুন।",
+  "Back to log in": "লগ ইনে ফিরে যান",
+  "Choose a new password": "নতুন পাসওয়ার্ড দিন",
+  "New password": "নতুন পাসওয়ার্ড",
+  "Save new password": "নতুন পাসওয়ার্ড সেভ করুন",
+  "Your new password is saved": "নতুন পাসওয়ার্ড সেভ হয়েছে",
+  "You've been logged out on every device. Log in with the new password.":
+    "সব ডিভাইস থেকে লগ আউট হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগ ইন করুন।",
+  "Link not working?": "লিংক কাজ করছে না?",
+  "Get a new one": "নতুন লিংক নিন",
+  "This link was already used or is too old. Ask for a new one.":
+    "লিংকটি আগে ব্যবহার হয়েছে বা মেয়াদ শেষ। নতুন লিংক নিন।",
+  "Emails aren't set up yet. Ask whoever runs the app for help.":
+    "ইমেইল পাঠানো এখনো চালু হয়নি। যিনি অ্যাপটি চালান তাঁকে বলুন।",
+  "Confirm your email": "ইমেইল নিশ্চিত করুন",
+  "Your email is confirmed": "আপনার ইমেইল নিশ্চিত হয়েছে",
+  "If you ever forget your password, we can send you a link.": "পাসওয়ার্ড ভুলে গেলে আমরা আপনাকে লিংক পাঠাতে পারব।",
+  "This link doesn't work any more": "লিংকটি আর কাজ করছে না",
+  "It may be too old. You can send yourself a new one from your profile.":
+    "হয়তো মেয়াদ শেষ। আপনার প্রোফাইল থেকে নতুন লিংক পাঠাতে পারবেন।",
+  "Go to my profile": "প্রোফাইলে যান",
+  "Open the app": "অ্যাপ খুলুন",
+  Confirmed: "নিশ্চিত",
+  "Not confirmed yet": "এখনো নিশ্চিত নয়",
+  "Confirm it, so you can get back in if you ever forget your password.":
+    "নিশ্চিত করুন, যাতে পাসওয়ার্ড ভুলে গেলেও ঢুকতে পারেন।",
+  "Send me the email": "ইমেইল পাঠান",
+  "Sent. Open the link in it, and look in spam too.": "পাঠানো হয়েছে। ইমেইলের লিংকটি খুলুন, স্প্যাম ফোল্ডারেও দেখুন।",
+  "If the button doesn't work, open this link:": "বাটন কাজ না করলে এই লিংকটি খুলুন:",
+  "Welcome to Bachelor Dera": "ব্যাচেলর ডেরায় স্বাগতম",
+  "Your account is ready": "আপনার অ্যাকাউন্ট তৈরি",
+  "Find your mess or create a new one, and start counting meals.":
+    "আপনার মেস খুঁজে নিন বা নতুন মেস খুলুন, আর মিলের হিসাব শুরু করুন।",
+  "First, confirm that this is your email, so you can get back in if you ever forget your password.":
+    "আগে নিশ্চিত করুন যে এটি আপনার ইমেইল, যাতে পাসওয়ার্ড ভুলে গেলেও ঢুকতে পারেন।",
+  "Confirm my email": "ইমেইল নিশ্চিত করুন",
+  "If you didn't create this account, you can ignore this email.":
+    "অ্যাকাউন্টটি আপনি না খুলে থাকলে এই ইমেইল বাদ দিন।",
+  "Someone asked for a new password for this account. The link works once, for 1 hour.":
+    "এই অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড চাওয়া হয়েছে। লিংকটি ১ ঘণ্টার মধ্যে একবার কাজ করবে।",
+  "If it wasn't you, ignore this email. Your password stays the same.":
+    "আপনি না চেয়ে থাকলে এই ইমেইল বাদ দিন। পাসওয়ার্ড আগেরটাই থাকবে।",
+
   // Profile
   "Your profile": "আপনার প্রোফাইল",
   "Your profile, {name}": "আপনার প্রোফাইল, {name}",
