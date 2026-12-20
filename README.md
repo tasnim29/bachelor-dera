@@ -4,7 +4,7 @@
 
 The name means "the bachelors' den". It is for the students and working people in Bangladesh who share a mess, and it starts with what they argue about most: meals and money.
 
-> **Status:** accounts, creating a mess and joining one all work. Meals come next. See the [roadmap](docs/roadmap.md).
+> **Status:** meals, bazar, rent, bills, the month-end hisab and reminders all work, in Bangla and English. The first real mess starts in January 2027. See the [roadmap](docs/roadmap.md).
 
 ## The problem
 
