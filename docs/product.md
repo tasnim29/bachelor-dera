@@ -115,6 +115,10 @@ It needs two months of entries, uses only arithmetic, and never blames a person.
 - Bangla also changes dates, money and numbers, and the reminders sent to that device. Amounts can be typed in Bangla digits in either language.
 - Names people write themselves (people, messes, items) stay as written.
 
+## How-it-works video
+
+A one-minute animated film on the welcome page and at `/how-it-works`, linked in every footer. It's spoken and subtitled in Bangla or English, following the chosen language, and only starts when someone presses play. `video/README.md` says how to change it.
+
 ## Reminders
 
 - Notifications on a phone or computer, with the device's own sound, even when the site is closed. No SMS, because it costs money for every message.

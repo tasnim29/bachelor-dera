@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { LANG_COOKIE } from "./src/lib/i18n/cookie";
 
 // Everything except the API, Next.js's own files and the files that have no language.
-const PAGE = "/:path((?!api/|_next/|__nextjs|sw\\.js|manifest\\.webmanifest|icon-|apple-icon|badge\\.png|favicon\\.ico).+)";
+const PAGE = "/:path((?!api/|_next/|__nextjs|sw\\.js|manifest\\.webmanifest|icon-|apple-icon|badge\\.png|favicon\\.ico|video/).+)";
 const bangla = [{ type: "cookie" as const, key: LANG_COOKIE, value: "bn" }];
 
 const nextConfig: NextConfig = {

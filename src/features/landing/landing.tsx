@@ -7,6 +7,7 @@ import { button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { ThemeToggle } from "@/components/ui/theme";
 import { getT } from "@/lib/i18n/server";
+import { HowItWorks } from "./how-it-works";
 import { SampleMonth } from "./sample-month";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -53,6 +54,7 @@ export async function Landing() {
         </div>
       </div>
       <main className="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+        <HowItWorks />
         <ul className="grid gap-5 md:grid-cols-3">
           {steps.map(({ title, text, tint, Art }, i) => (
             <li key={title} className="rise" style={order(i + 2)}>

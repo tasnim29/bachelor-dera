@@ -9,6 +9,7 @@ const groups = {
       links: [
         { href: "/signup", name: "Create an account" },
         { href: "/login", name: "Log in" },
+        { href: "/how-it-works", name: "How it works" },
       ],
     },
   ],
@@ -18,6 +19,7 @@ const groups = {
       links: [
         { href: "/", name: "Find a mess" },
         { href: "/profile", name: "Profile" },
+        { href: "/how-it-works", name: "How it works" },
       ],
     },
   ],
@@ -37,6 +39,7 @@ const groups = {
         { href: "/hisab/report", name: "Month report" },
         { href: "/profile#reminders", name: "Reminders" },
         { href: "/profile", name: "Profile" },
+        { href: "/how-it-works", name: "How it works" },
       ],
     },
   ],

@@ -11,6 +11,7 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **5. Hisab**: calculation with full tests, who pays what, optional rent and bills, month report to print or save as PDF
 - [x] **5a. Reminders**: meals and bazar days, on phones and computers, plus a footer on every page
 - [x] **5c. Bangla**: every screen in English or Bangla, switched from the header
+- [x] **5d. How-it-works video**: one minute, animated, spoken in English or Bangla
 - [ ] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
 - [ ] **6. Month end** (later, if messes ask for it): closing the month, carrying balances into the next one
 - [ ] **7. Trust and polish**: change history screen, Bangla interface

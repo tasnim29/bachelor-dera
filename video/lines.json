@@ -1,0 +1,24 @@
+{
+  "voices": { "en": ["en-US-EmmaNeural", "+0%"], "bn": ["bn-BD-NabanitaNeural", "+6%"] },
+  "scenes": [
+    [
+      { "en": "Living in a mess is fun. Keeping the hisab isn't.", "bn": "মেসে থাকা মজার। কিন্তু হিসাব রাখা? একদমই না।" },
+      { "en": "Who ate? Who paid? Whose bazar is it tomorrow?", "bn": "কে খেয়েছে? কে টাকা দিয়েছে? কাল বাজারে যাবে কে?" }
+    ],
+    [{ "en": "Meet Bachelor Dera. Everything about your mess, in one place.", "bn": "তাই এলো ব্যাচেলর ডেরা। মেসের সবকিছু, এক জায়গায়।" }],
+    [{ "en": "Create your mess, or find it and tap Join. The manager lets you in.", "bn": "নিজের মেস খুলুন, অথবা খুঁজে নিয়ে যোগ দিন চাপুন। ম্যানেজার আপনাকে নিয়ে নেবেন।" }],
+    [
+      { "en": "Your meals are on every day. Not eating? Just tap to turn it off.", "bn": "প্রতিদিন আপনার মিল চালু থাকে। খাবেন না? এক চাপে বন্ধ করে দিন।" },
+      { "en": "And everyone can see how many to cook for.", "bn": "আর কতজনের রান্না হবে, সবাই দেখতে পায়।" }
+    ],
+    [
+      { "en": "Bazar days are shared out equally, so everyone knows whose turn it is.", "bn": "বাজারের দিন সবার মধ্যে সমান ভাগ হয়। কার পালা, সবাই জানে।" },
+      { "en": "When it's your turn, you get a reminder.", "bn": "আর আপনার পালা এলে, রিমাইন্ডার চলে আসবে।" }
+    ],
+    [
+      { "en": "Write down what you spent, and the meal rate works itself out.", "bn": "বাজারের খরচ লিখুন। মিল রেট নিজে থেকেই বের হয়ে যাবে।" },
+      { "en": "At the end of the month, everyone sees who pays, and who gets money back.", "bn": "মাস শেষে সবাই দেখবে, কে টাকা দেবে আর কে পাবে।" }
+    ],
+    [{ "en": "Bachelor Dera. Good food, fair hisab. Start your mess today.", "bn": "ব্যাচেলর ডেরা। ভালো খাবার, সঠিক হিসাব। আজই আপনার মেস শুরু করুন।" }]
+  ]
+}
