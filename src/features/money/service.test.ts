@@ -119,12 +119,20 @@ describe("bazar", () => {
 describe("deposits", () => {
   const give = { date: "2026-12-01", amountPaisa: 3000_00 };
 
-  it("are recorded, changed and deleted by the manager only", async () => {
+  it("can be added by anyone, but changed only by whoever added it and the manager", async () => {
+    const rahims = { ...give, membershipId: ids.rahim };
+    expect(await saveDeposit(db, "karim", null, rahims, today)).toEqual(ok);
+    const [karimAdded] = (await money("karim")).deposits;
+    expect(karimAdded).toMatchObject({ addedBy: "karim", canEdit: true });
+    expect(await saveDeposit(db, "karim", karimAdded.id, { ...rahims, amountPaisa: 5 }, today)).toEqual(ok);
+    expect(await deleteDeposit(db, "rahim", karimAdded.id)).toEqual(ok);
+    await db.delete(schema.auditLog);
+
     const karims = { ...give, membershipId: ids.karim };
-    expect(await saveDeposit(db, "karim", null, karims, today)).toEqual(no("not-allowed"));
     expect(await saveDeposit(db, "rahim", null, karims, today)).toEqual(ok);
     const [added] = (await money("karim")).deposits;
-    expect(added).toMatchObject({ ...karims, fromBazar: false });
+    expect(added).toMatchObject({ ...karims, fromBazar: false, addedBy: "rahim", canEdit: false });
+    expect(await saveDeposit(db, "karim", added.id, karims, today)).toEqual(no("not-allowed"));
     expect(await saveDeposit(db, "rahim", added.id, { ...karims, amountPaisa: 1 }, today)).toEqual(ok);
     expect(await deleteDeposit(db, "karim", added.id)).toEqual(no("not-allowed"));
     expect(await deleteDeposit(db, "salma", added.id)).toEqual(no("not-found"));
@@ -145,13 +153,15 @@ describe("bills", () => {
 
   it("split exactly between the chosen people and stay out of bazar", async () => {
     const both = { ...wifi, memberIds: [ids.karim, ids.rahim] };
-    expect(await saveBill(db, "karim", null, both, today)).toEqual(no("not-allowed"));
     expect(await saveBill(db, "rahim", null, both, today)).toEqual(ok);
     const seen = await money("karim");
     expect(seen.bazarPaisa).toBe(0);
     expect(seen.bills[0].shares.map((s) => s.amountPaisa).sort()).toEqual([500_00, 500_01]);
 
     const { id } = seen.bills[0];
+    expect(seen.bills[0]).toMatchObject({ addedBy: "rahim", canEdit: false });
+    expect(await saveBill(db, "karim", id, both, today)).toEqual(no("not-allowed"));
+    expect(await deleteBill(db, "karim", id)).toEqual(no("not-allowed"));
     expect(await saveBill(db, "rahim", id, { ...wifi, memberIds: [ids.rahim] }, today)).toEqual(ok);
     expect((await money("karim")).bills[0].shares).toEqual([
       { membershipId: ids.rahim, amountPaisa: 1000_01 },
@@ -159,6 +169,13 @@ describe("bills", () => {
     expect(await deleteBill(db, "salma", id)).toEqual(no("not-found"));
     expect(await deleteBill(db, "rahim", id)).toEqual(ok);
     expect((await money("karim")).bills).toEqual([]);
+  });
+
+  it("can be added and deleted by a member", async () => {
+    expect(await saveBill(db, "karim", null, { ...wifi, memberIds: [ids.karim, ids.rahim] }, today)).toEqual(ok);
+    const [bill] = (await money("karim")).bills;
+    expect(bill).toMatchObject({ addedBy: "karim", canEdit: true });
+    expect(await deleteBill(db, "karim", bill.id)).toEqual(ok);
   });
 
   it("can't include people from outside, or nobody", async () => {

@@ -23,7 +23,7 @@ type Saved = Promise<string | null>;
 
 const messages: Record<MoneyError, string> = {
   "no-mess": "You're not in a mess any more. Refresh this page.",
-  "not-allowed": "Only the manager can do that.",
+  "not-allowed": "Only the manager, or the person who added it, can do that.",
   "not-found": "Someone already deleted that. Refresh this page.",
   "bad-date": "Choose a day up to today, when that person lived in this mess.",
   "bad-person": "Choose people who lived in this mess that month.",

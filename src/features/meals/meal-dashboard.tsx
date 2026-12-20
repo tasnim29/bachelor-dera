@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { BasketArt, PlateArt, PotArt } from "@/components/art/food";
+import { BasketArt, PlateArt, WalletArt } from "@/components/art/food";
 import { textLink } from "@/components/ui/button";
 import { RollingNumber } from "@/components/ui/rolling-number";
-import { mealRate } from "@/features/money/kinds";
+import { balanceText } from "@/features/money/balances";
+import { workOutHisab } from "@/features/money/hisab";
 import type { MoneyMonth } from "@/features/money/service";
 import { SpendingChart } from "@/features/money/spending-chart";
 import { formatDate } from "@/lib/dates";
@@ -44,7 +45,9 @@ export function MealDashboard({ upcoming, month, money }: Props) {
   const label = formatDate(today.date, { weekday: "long", day: "numeric", month: "long" });
   const monthName = formatDate(today.date, { month: "long" });
   const mine = month.people.find((p) => p.isYou);
-  const rate = mealRate(money.bazarPaisa, month.total);
+  const hisab = workOutHisab(money, month);
+  const rate = hisab.ratePaisa;
+  const balance = balanceText(hisab.you);
   const art = "size-24 sm:size-28";
   return (
     <>
@@ -67,13 +70,22 @@ export function MealDashboard({ upcoming, month, money }: Props) {
         </section>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
           <Stat i={2} name="Your meals" value={mine?.total ?? 0} note={`in ${monthName} so far`} tint="bg-leaf" art={<PlateArt className={art} />} />
-          <Stat i={3} name="Everyone's meals" value={month.total} note={`in ${monthName} so far`} tint="bg-lemon" art={<PotArt className={art} />} />
+          <Link href="/hisab" style={order(3)} className="rise block rounded-card">
+            <Stat
+              i={0}
+              name={`${balance.words} so far`}
+              value={balance.amount ?? formatTaka(0)}
+              note={rate && money.bazarPaisa ? `Meal rate ${formatTaka(rate)}` : "See the hisab"}
+              tint="bg-lemon"
+              art={<WalletArt className={art} />}
+            />
+          </Link>
           <Link href="/bazar" style={order(4)} className="rise block rounded-card sm:col-span-2 lg:col-span-1">
             <Stat
               i={0}
               name={`${monthName} bazar`}
               value={formatTaka(money.bazarPaisa)}
-              note={rate && money.bazarPaisa ? `${formatTaka(rate)} a meal so far` : "Add what you buy"}
+              note={rate && money.bazarPaisa ? `${month.total} meals so far` : "Add what you buy"}
               tint="bg-peach"
               art={<BasketArt className={art} />}
             />

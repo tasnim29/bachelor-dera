@@ -154,7 +154,10 @@ const depositColumns = {
   amountPaisa: deposits.amountPaisa,
 };
 
-/** Only the manager records deposits, because the manager receives the money. */
+/** Anyone can add a deposit or a bill. Changing one is for whoever added it, and the manager. */
+const canEditEntry = (actor: Actor, entry: { createdBy: string }) =>
+  actor.role === "manager" || entry.createdBy === actor.userId;
+
 export async function saveDeposit(
   db: Db,
   userId: string,
@@ -164,7 +167,6 @@ export async function saveDeposit(
 ): Promise<Result> {
   const actor = await findActor(db, userId);
   if (!actor) return fail("no-mess");
-  if (actor.role !== "manager") return fail("not-allowed");
   const person = (await roster(db, actor.messId)).find((p) => p.id === deposit.membershipId);
   if (!person) return fail("bad-person");
   if (deposit.date > today || !livedInMonthOf(person, deposit.date)) return fail("bad-date");
@@ -179,10 +181,15 @@ export async function saveDeposit(
       return done;
     }
     const key = and(eq(deposits.id, id), eq(deposits.messId, actor.messId));
-    const [before] = await tx.select(depositColumns).from(deposits).where(key).for("update");
-    if (!before) return fail("not-found");
+    const [old] = await tx
+      .select({ createdBy: deposits.createdBy, before: depositColumns })
+      .from(deposits)
+      .where(key)
+      .for("update");
+    if (!old) return fail("not-found");
+    if (!canEditEntry(actor, old)) return fail("not-allowed");
     const [after] = await tx.update(deposits).set(deposit).where(key).returning(depositColumns);
-    await record(tx, actor, { action: "deposit.changed", before, after });
+    await record(tx, actor, { action: "deposit.changed", before: old.before, after });
     return done;
   });
 }
@@ -190,14 +197,17 @@ export async function saveDeposit(
 export async function deleteDeposit(db: Db, userId: string, id: string): Promise<Result> {
   const actor = await findActor(db, userId);
   if (!actor) return fail("no-mess");
-  if (actor.role !== "manager") return fail("not-allowed");
   return db.transaction(async (tx) => {
-    const [before] = await tx
-      .delete(deposits)
-      .where(and(eq(deposits.id, id), eq(deposits.messId, actor.messId)))
-      .returning(depositColumns);
-    if (!before) return fail("not-found");
-    await record(tx, actor, { action: "deposit.deleted", before });
+    const key = and(eq(deposits.id, id), eq(deposits.messId, actor.messId));
+    const [old] = await tx
+      .select({ createdBy: deposits.createdBy, before: depositColumns })
+      .from(deposits)
+      .where(key)
+      .for("update");
+    if (!old) return fail("not-found");
+    if (!canEditEntry(actor, old)) return fail("not-allowed");
+    await tx.delete(deposits).where(key);
+    await record(tx, actor, { action: "deposit.deleted", before: old.before });
     return done;
   });
 }
@@ -212,13 +222,14 @@ const billColumns = {
 const shareColumns = { membershipId: billShares.membershipId, amountPaisa: billShares.amountPaisa };
 
 async function lockBill(tx: Db, actor: Actor, id: string) {
-  const [bill] = await tx
-    .select(billColumns)
+  const [row] = await tx
+    .select({ createdBy: bills.createdBy, bill: billColumns })
     .from(bills)
     .where(and(eq(bills.id, id), eq(bills.messId, actor.messId)))
     .for("update");
-  if (!bill) return null;
-  return { ...bill, shares: await tx.select(shareColumns).from(billShares).where(eq(billShares.billId, id)) };
+  if (!row) return null;
+  const shares = await tx.select(shareColumns).from(billShares).where(eq(billShares.billId, id));
+  return { createdBy: row.createdBy, before: { ...row.bill, shares } };
 }
 
 /** Adds or replaces a bill, split equally between the chosen people. */
@@ -231,7 +242,6 @@ export async function saveBill(
 ): Promise<Result> {
   const actor = await findActor(db, userId);
   if (!actor) return fail("no-mess");
-  if (actor.role !== "manager") return fail("not-allowed");
   const everyone = await roster(db, actor.messId);
   if (bill.date > today || bill.date.slice(0, 7) < everyone[0].joinedOn.slice(0, 7)) return fail("bad-date");
   const payers = everyone.filter((p) => memberIds.includes(p.id) && livedInMonthOf(p, bill.date));
@@ -240,8 +250,9 @@ export async function saveBill(
   const shares = payers.map((p, i) => ({ membershipId: p.id, amountPaisa: amounts[i] }));
 
   return db.transaction(async (tx) => {
-    const before = id ? await lockBill(tx, actor, id) : null;
-    if (id && !before) return fail("not-found");
+    const old = id ? await lockBill(tx, actor, id) : null;
+    if (id && !old) return fail("not-found");
+    if (old && !canEditEntry(actor, old)) return fail("not-allowed");
     let billId = id;
     if (billId) {
       await tx.update(bills).set(bill).where(eq(bills.id, billId));
@@ -256,8 +267,8 @@ export async function saveBill(
     const savedId = billId;
     await tx.insert(billShares).values(shares.map((share) => ({ ...share, billId: savedId })));
     await record(tx, actor, {
-      action: before ? "bill.changed" : "bill.added",
-      before: before ?? undefined,
+      action: old ? "bill.changed" : "bill.added",
+      before: old?.before,
       after: { id: savedId, ...bill, shares },
     });
     return done;
@@ -267,21 +278,23 @@ export async function saveBill(
 export async function deleteBill(db: Db, userId: string, id: string): Promise<Result> {
   const actor = await findActor(db, userId);
   if (!actor) return fail("no-mess");
-  if (actor.role !== "manager") return fail("not-allowed");
   return db.transaction(async (tx) => {
-    const before = await lockBill(tx, actor, id);
-    if (!before) return fail("not-found");
+    const old = await lockBill(tx, actor, id);
+    if (!old) return fail("not-found");
+    if (!canEditEntry(actor, old)) return fail("not-allowed");
     await tx.delete(bills).where(eq(bills.id, id));
-    await record(tx, actor, { action: "bill.deleted", before });
+    await record(tx, actor, { action: "bill.deleted", before: old.before });
     return done;
   });
 }
 
 export type Person = { id: string; username: string; image: string | null; isYou: boolean };
 export type Trip = TripInput & { id: string; totalPaisa: number; canEdit: boolean };
+/** `addedBy` is a username. */
+type Added = { canEdit: boolean; addedBy: string | null };
 /** `fromBazar` marks bazar the person paid for themselves. Its id is the trip's. */
-export type Deposit = DepositInput & { id: string; fromBazar: boolean };
-export type Bill = Omit<BillInput, "memberIds"> & {
+export type Deposit = DepositInput & Added & { id: string; fromBazar: boolean };
+export type Bill = Omit<BillInput, "memberIds"> & Added & {
   id: string;
   shares: { membershipId: string; amountPaisa: number }[];
 };
@@ -327,12 +340,12 @@ export async function getMoney(
       .where(and(eq(bazarTrips.messId, actor.messId), gte(bazarTrips.date, from), lte(bazarTrips.date, to)))
       .orderBy(desc(bazarTrips.date), desc(bazarTrips.createdAt)),
     db
-      .select(depositColumns)
+      .select({ createdBy: deposits.createdBy, deposit: depositColumns })
       .from(deposits)
       .where(and(eq(deposits.messId, actor.messId), gte(deposits.date, from), lte(deposits.date, to)))
       .orderBy(desc(deposits.date), desc(deposits.createdAt)),
     db
-      .select(billColumns)
+      .select({ createdBy: bills.createdBy, bill: billColumns })
       .from(bills)
       .where(and(eq(bills.messId, actor.messId), gte(bills.date, from), lte(bills.date, to)))
       .orderBy(desc(bills.date), desc(bills.createdAt)),
@@ -346,7 +359,7 @@ export async function getMoney(
     db
       .select({ billId: billShares.billId, share: shareColumns })
       .from(billShares)
-      .where(inArray(billShares.billId, billRows.map((b) => b.id))),
+      .where(inArray(billShares.billId, billRows.map((row) => row.bill.id))),
   ]);
 
   const trips = tripRows.map((trip): Trip => {
@@ -366,7 +379,13 @@ export async function getMoney(
       membershipId: shopperId,
       amountPaisa: totalPaisa,
       fromBazar: true,
+      canEdit: false,
+      addedBy: null,
     }));
+  const added = (entry: { createdBy: string }): Added => ({
+    canEdit: canEditEntry(actor, entry),
+    addedBy: everyone.find((p) => p.userId === entry.createdBy)?.username ?? null,
+  });
 
   return {
     month,
@@ -382,12 +401,14 @@ export async function getMoney(
       .map(([category, amountPaisa]) => ({ category, amountPaisa }))
       .sort((a, b) => b.amountPaisa - a.amountPaisa),
     trips,
-    deposits: [...depositRows.map((d) => ({ ...d, fromBazar: false })), ...fromPocket].sort((a, b) =>
-      b.date.localeCompare(a.date),
-    ),
-    bills: billRows.map((bill) => ({
-      ...bill,
-      shares: shareRows.filter((row) => row.billId === bill.id).map((row) => row.share),
+    deposits: [
+      ...depositRows.map((row) => ({ ...row.deposit, ...added(row), fromBazar: false })),
+      ...fromPocket,
+    ].sort((a, b) => b.date.localeCompare(a.date)),
+    bills: billRows.map((row) => ({
+      ...row.bill,
+      ...added(row),
+      shares: shareRows.filter(({ billId }) => billId === row.bill.id).map(({ share }) => share),
     })),
   };
 }

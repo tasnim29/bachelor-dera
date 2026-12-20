@@ -46,7 +46,7 @@ function DepositFields({ people, today, startDate, deposit, close }: Shared & Cl
   }
   return (
     <form onSubmit={submit} className="space-y-4">
-      <SelectField label="Person" name="person" defaultValue={deposit?.membershipId ?? people[0]?.id}>
+      <SelectField label="Person" name="person" defaultValue={deposit?.membershipId ?? people.find((p) => p.isYou)?.id}>
         {people.map((p) => (
           <option key={p.id} value={p.id}>
             {who(p)}

@@ -4,8 +4,8 @@
 
 ## People
 
-- **Manager**: one per mess per month. Records bazar, deposits and bills, and closes the month. The role is handed over, usually monthly.
-- **Member**: turns their own meals on or off and can see every entry.
+- **Manager**: one per mess per month. Can fix any entry, makes the bazar schedule and closes the month. The role is handed over, usually monthly.
+- **Member**: turns their own meals on or off, adds bazar, deposits and bills, and can see every entry.
 
 There is no site-wide admin dashboard in version 1.
 
@@ -66,8 +66,8 @@ Categories: rice, vegetables, fish, chicken, beef and mutton, eggs, dal, oil, sp
 
 ## Deposits and shared bills
 
-- Only the manager records, changes and deletes them. Everyone sees them, and changes are recorded.
-- Bills are rent, Wi-Fi, gas, electricity, cook's salary or other. The manager chooses who shares each one, and it is split equally to the exact paisa.
+- Anyone can add one, for anyone. Each shows who added it, and only that person or the manager can change or delete it. Changes are recorded.
+- Bills are rent, Wi-Fi, gas, electricity, cook's salary or other. Whoever adds it chooses who shares it, and it is split equally to the exact paisa.
 - Rent that differs by room is entered as one bill per room.
 
 ## The hisab
@@ -84,6 +84,8 @@ Rules:
 - Rent, Wi-Fi, gas and the cook's salary are split separately and never affect the meal rate.
 - If a shopper pays from their own pocket, that amount also counts as their deposit.
 - Leftover paisa from rounding are distributed so that all shares add up exactly to the total.
+- Everyone's balances together equal the mess money left: deposits minus bazar minus bills.
+- Each person's hisab shows its parts: deposits, meals times rate, and share of bills.
 - A month with bazar but no meals cannot be closed.
 - A closed month is locked. Corrections go into the next month as an adjustment.
 
@@ -118,4 +120,4 @@ It needs two months of entries, uses only arithmetic, and never blames a person.
 
 - Sign-in uses email and password, because SMS codes cost money.
 - A person belongs to one active mess at a time.
-- Other bills are split equally between the people the manager chooses.
+- Other bills are split equally between the people chosen.
