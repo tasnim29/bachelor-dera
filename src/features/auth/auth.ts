@@ -67,6 +67,8 @@ export const auth = betterAuth({
       }
     }),
   },
+  // Counted in the database, so the limits hold even when several servers run.
+  rateLimit: { storage: "database" },
   // A login lasts 30 days. Server Components cannot extend the cookie, so it is not refreshed.
   session: { expiresIn: 60 * 60 * 24 * 30, disableSessionRefresh: true },
 });

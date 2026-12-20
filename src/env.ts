@@ -5,7 +5,12 @@ export const env = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     BETTER_AUTH_SECRET: z.string().min(32),
-    BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+    // On Vercel this is the site's own address unless set.
+    BETTER_AUTH_URL: z
+      .url({ protocol: /^https?$/ })
+      .default(() => `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`),
+    // Lets the host's scheduler, and nobody else, set off the reminders.
+    CRON_SECRET: z.string().min(16).optional(),
     // Reminders are unavailable without these.
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),

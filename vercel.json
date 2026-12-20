@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "buildCommand": "pnpm build:vercel",
+  "schedules": {
+    "reminders": {
+      "schedule": "0,15,30 8,10,19 * * *",
+      "timezone": "Asia/Dhaka",
+      "path": "/api/reminders",
+      "requestMethod": "GET"
+    }
+  }
+}
