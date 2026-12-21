@@ -112,13 +112,22 @@ Any month on one page, for every member to read, print or save as PDF: the meal 
 
 ## Why did the meal rate go up?
 
-Not built yet. Compares a month with the one before it. The meal rate is bazar divided by meals, so the app can say exactly what moved it:
+On the Hisab page, from a mess's second month. Compares a month with the one before it. The meal rate is bazar divided by meals, so the app can say exactly what moved it:
 
 - **By category**: how many taka each category added to or took off every meal.
 - **Price or amount**: where quantities were written down, whether the price per kg rose or the mess bought more.
 - **Fewer meals**: when fewer people ate, the same bazar is shared by fewer meals.
 
 It needs two months of entries, uses only arithmetic, and never blames a person.
+
+- It compares by the day, so a running month is fair against a whole one. The meal rate is bazar a day divided by meals a day.
+- Fewer or more meals a day get their own line: what last month's bazar would cost for each meal now. Each category adds the rest. The lines add up exactly to the change in the shown rate.
+- Price per kg, litre or piece is shown when both months have quantities. Grams or pieces for every meal are shown only when every line in both months has one.
+- The four biggest categories are shown, and the rest are added up as "Everything else".
+
+## Mess Wrapped
+
+A fun page for any month, opened from the Hisab page, and from the home page in the first week of the next month. It shows the meals, bazar and meal rate, the khadok of the month (most of their own meals), the bazar hero (most bazar money), the host of the month (most guest meals), chicken against fish against beef, the biggest bazar day, the busiest kitchen day, the meal rate against last month, and the person's own share. Ties share the title. A share button sends a short text through the phone's share menu, and a screenshot shares the picture.
 
 ## Languages
 

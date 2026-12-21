@@ -15,9 +15,13 @@ import type { Hisab } from "./hisab";
 import { BillDialog, DepositDialog, FixedBillsDialog, RentDialog } from "./hisab-dialogs";
 import { BILLS } from "./kinds";
 import { MoneySettings } from "./money-settings";
+import type { RateChange } from "./rate-change";
+import { RateChangeCard } from "./rate-change-card";
 import type { MoneyMonth, Person } from "./service";
 
-export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hisab }) {
+type Props = { money: MoneyMonth; hisab: Hisab; rateChange: { change: RateChange; previous: string } | null };
+
+export async function HisabPage({ money, hisab, rateChange }: Props) {
   const t = await getT();
   const short = (date: string) => t.date(date, { day: "numeric", month: "short" });
   const who = (person?: Person) => (person?.isYou ? t("You") : (person?.name ?? ""));
@@ -61,9 +65,14 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
             </div>
           ))}
         </dl>
-        <Link href={`/hisab/report?month=${month}`} className={`${button.primary} mt-5`}>
-          {t("Month report")}
-        </Link>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href={`/hisab/report?month=${month}`} className={button.primary}>
+            {t("Month report")}
+          </Link>
+          <Link href={`/hisab/wrapped?month=${month}`} className={button.quiet}>
+            {t("Mess Wrapped")}
+          </Link>
+        </div>
       </Hero>
 
       <section aria-labelledby="balances-title" className="rise card bg-surface p-4 sm:p-6">
@@ -91,6 +100,8 @@ export async function HisabPage({ money, hisab }: { money: MoneyMonth; hisab: Hi
         )}
         <Balances hisab={hisab} money={money} />
       </section>
+
+      {rateChange && <RateChangeCard change={rateChange.change} month={month} previous={rateChange.previous} soFar={soFar} />}
 
       <MoneyGoes hisab={hisab} />
 

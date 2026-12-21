@@ -9,6 +9,7 @@ import { getMonth, getUpcoming } from "@/features/meals/service";
 import { getSchedule } from "@/features/money/duties";
 import { DutyToday } from "@/features/money/duty-today";
 import { getMoney } from "@/features/money/service";
+import { WrappedInvite } from "@/features/money/wrapped-invite";
 import { FindMess, WaitingForMess } from "@/features/mess/find-mess";
 import { MessHome } from "@/features/mess/mess-home";
 import { getMyMess, getMyRequest, listMesses } from "@/features/mess/service";
@@ -33,6 +34,7 @@ async function Front({ searchParams }: Pick<Props, "searchParams">) {
     return (
       <AppShell nav={<Nav current="/" />}>
         <MessHome mess={mess}>
+          {money && <WrappedInvite money={money} />}
           {publicKey && <ReminderPrompt publicKey={publicKey} />}
           {schedule && money && <DutyToday schedule={schedule} trips={money.trips} />}
           {upcoming && month && money && <MealDashboard upcoming={upcoming} month={month} money={money} />}

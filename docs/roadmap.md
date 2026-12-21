@@ -12,7 +12,8 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **5a. Reminders**: meals and bazar days, on phones and computers, plus a footer on every page
 - [x] **5c. Bangla**: every screen in English or Bangla, switched from the header
 - [x] **5d. How-it-works video**: one minute, animated, spoken in English or Bangla
-- [ ] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
+- [x] **5b. Why did the meal rate go up?**: compares with last month by category, price and number of meals
+- [x] **5e. Mess Wrapped**: the fun side of a month, ready to share
 - [ ] **6. Month end** (later, if messes ask for it): closing the month, carrying balances into the next one
 - [ ] **7. Trust and polish**: change history screen
 - [x] **8a. Account emails**: welcome and confirm, forgotten password

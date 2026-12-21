@@ -6,10 +6,9 @@ import { Loading } from "@/components/ui/loading";
 import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
 import { pageTitle } from "@/lib/i18n/server";
-import { getMonth } from "@/features/meals/service";
 import { workOutHisab } from "@/features/money/hisab";
 import { HisabPage } from "@/features/money/hisab-page";
-import { getMoney } from "@/features/money/service";
+import { getMonthPair } from "@/features/money/insights";
 
 export const generateMetadata = pageTitle("Hisab");
 
@@ -19,9 +18,16 @@ async function Hisab({ searchParams }: Pick<Props, "searchParams">) {
   const user = await requireUser();
   const { month } = await searchParams;
   const wanted = typeof month === "string" ? month : undefined;
-  const [money, meals] = await Promise.all([getMoney(db, user.id, wanted), getMonth(db, user.id, wanted)]);
-  if (!money || !meals) redirect("/");
-  return <HisabPage money={money} hisab={workOutHisab(money, meals)} />;
+  const pair = await getMonthPair(db, user.id, wanted);
+  if (!pair) redirect("/");
+  const { money, meals, previous, rateChange } = pair;
+  return (
+    <HisabPage
+      money={money}
+      hisab={workOutHisab(money, meals)}
+      rateChange={rateChange && previous && { change: rateChange, previous: previous.money.month }}
+    />
+  );
 }
 
 export default function Page({ searchParams }: Props) {
