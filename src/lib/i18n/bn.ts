@@ -187,8 +187,8 @@ export const bn = {
   "Mess Wrapped": "মাসের ঝলক",
   "Nothing to wrap up yet. Come back once the mess has eaten some meals.":
     "এখনো দেখানোর মতো কিছু নেই। মেসে কিছু মিল খাওয়া হলে আবার আসুন।",
-  "{mess} in {month}": "{mess}, {month}",
-  "{mess} in {month} so far": "{mess}, {month} (এখন পর্যন্ত)",
+  "{mess} in {month}": "{month} মাসে {mess}",
+  "{mess} in {month} so far": "{month} মাসে {mess} (এখন পর্যন্ত)",
   "Meals eaten": "মিল খাওয়া হয়েছে",
   "Khadok of the month": "মাসের সেরা খাদক",
   "Bazar hero": "বাজার হিরো",
