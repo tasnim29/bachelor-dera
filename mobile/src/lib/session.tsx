@@ -3,6 +3,7 @@ import { createContext, use, useCallback, useEffect, useState, type ReactNode } 
 import { authProblem } from "@/features/auth/problems";
 import { api, ApiError, authCall } from "./api";
 import { useLang } from "./lang";
+import { clearReminders } from "./reminders";
 import { read, write } from "./storage";
 
 const KEY = "token";
@@ -64,6 +65,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     signUp: (details) => attempt("sign-up/email", { ...details, email: details.email.trim() }),
     logOut: async () => {
       await call("logout", { method: "POST" }).catch(() => {});
+      await clearReminders();
       await keep(null);
     },
     call,
@@ -82,6 +84,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await api("logout", { method: "POST", token: fresh, lang }).catch(() => {});
         return error instanceof ApiError && error.message ? error.message : t("That didn't work. Check your internet and try again.");
       }
+      await clearReminders();
       await keep(null);
       return null;
     },

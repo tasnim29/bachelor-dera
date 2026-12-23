@@ -6,53 +6,14 @@ import { USUAL_DAY } from "@/features/meals/day";
 import { addDays } from "@/lib/dates";
 import { dhakaDate, dhakaHour } from "@/lib/dhaka-date";
 import { translator, type Lang } from "@/lib/i18n";
+import { HOURS, messageFor, type Kind, type Message } from "./messages";
 
-type Kind = (typeof remindersSent.$inferSelect)["kind"];
+export type { Message };
 
-/** The hour each reminder goes out, in Bangladesh time. */
-const HOURS: Record<Kind, number> = { "bazar-today": 8, lunch: 10, dinner: 19, "bazar-tomorrow": 19 };
-
-export type Message = { title: string; body: string; url: string; tag: string };
 export type Device = { endpoint: string; p256dh: string; auth: string };
 export type Settings = { meals: boolean; bazar: boolean };
 /** "gone" means the browser gave up this address, so it should be forgotten. */
 export type Send = (device: Device, message: Message) => Promise<"sent" | "gone" | "failed">;
-
-export function messageFor(kind: Kind, today: string, lang: Lang): Message {
-  const t = translator(lang);
-  switch (kind) {
-    case "lunch":
-      return {
-        title: t("Eating lunch today?"),
-        body: t("You're counted for lunch. Tap to cancel it if you won't eat."),
-        url: "/meals",
-        tag: kind,
-      };
-    case "dinner":
-      return {
-        title: t("Eating dinner tonight?"),
-        body: t("You're counted for dinner. Tap to cancel it if you won't eat."),
-        url: "/meals",
-        tag: kind,
-      };
-    case "bazar-today":
-      return {
-        title: t("It's your bazar day today"),
-        body: t("Tap to write down what you buy."),
-        url: "/bazar",
-        tag: "bazar",
-      };
-    case "bazar-tomorrow":
-      return {
-        title: t("Tomorrow is your bazar day"),
-        body: t("{day}. Tap to see the schedule.", {
-          day: t.date(addDays(today, 1), { weekday: "long", day: "numeric", month: "long" }),
-        }),
-        url: "/bazar",
-        tag: "bazar",
-      };
-  }
-}
 
 // Browsers only ever hand out addresses on these hosts. Anything else could be used to make our server call it.
 const PUSH_HOSTS = /^(fcm\.googleapis\.com|([\w-]+\.)+push\.(services\.mozilla|apple)\.com|([\w-]+\.)+notify\.windows\.com)$/;

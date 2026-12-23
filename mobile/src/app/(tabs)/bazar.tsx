@@ -136,7 +136,11 @@ function DutyList({ schedule }: { schedule: Schedule }) {
   return (
     <Card tint={c.leaf}>
       <Words size="title">{t("Whose bazar day?")}</Words>
-      {duties.length === 0 && <Words tone="muted">{t("Your manager hasn't made a schedule for {month} yet.", { month: name })}</Words>}
+      {duties.length === 0 && (
+        <Words tone="muted">
+          {schedule.isManager ? t("Share out {month}'s bazar days equally between everyone.", { month: name }) : t("Your manager hasn't made a schedule for {month} yet.", { month: name })}
+        </Words>
+      )}
       {duties.map((duty) => {
         const person = schedule.people.find((p) => p.id === duty.membershipId);
         return (
@@ -151,6 +155,7 @@ function DutyList({ schedule }: { schedule: Schedule }) {
           </Row>
         );
       })}
+      <Button small kind="quiet" label={duties.length || !schedule.isManager ? t("See the schedule") : t("Make a schedule")} onPress={() => router.push("/schedule")} />
     </Card>
   );
 }

@@ -60,7 +60,7 @@ Once meals and money work well, the app grows to cover the rest of mess life: cl
 
 ## Website and app
 
-The website came first, designed for phones. An Android and iOS app is being built in `mobile/`, using the same accounts and data. It isn't in the app stores yet.
+The website came first, designed for phones. The Android app in `mobile/` does everything the website does, with the same accounts and data. It can be shared as a free APK file, without the Play Store. iPhone users add the website to the Home Screen.
 
 ## Built with
 
@@ -81,7 +81,7 @@ Reminders and emails are optional. `.env.example` says which settings they need.
 
 Run `pnpm check` for types, lint and tests. It also type-checks the mobile app, which shares texts and types with the website.
 
-To try the mobile app, run `npm ci` in `mobile/`, then `npx expo start`, and open it in Expo Go on a phone. It talks to the live site unless `EXPO_PUBLIC_API_URL` points elsewhere.
+To try the mobile app, run `npm ci` in `mobile/`, then `npx expo start`, and open it in Expo Go on a phone. It talks to the live site unless `EXPO_PUBLIC_API_URL` points elsewhere. To make the APK, run `npx eas-cli build -p android --profile apk` in `mobile/` with a free Expo account. Reminders on the phone are set on the phone itself, so no push service is needed.
 
 ## Hosting
 

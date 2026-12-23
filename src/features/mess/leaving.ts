@@ -4,14 +4,13 @@ import { auditLog, bazarDuties, bazarTrips, bills, billShares, deposits, joinReq
 import type { Db } from "@/db/types";
 import { addDays, addMonths, eachDay } from "@/lib/dates";
 import { dhakaDate } from "@/lib/dhaka-date";
+import { earliestLastDay } from "./last-day";
 import { activeMembership, type MessError } from "./service";
 
 type Result = { ok: true } | { ok: false; error: MessError };
 const done: Result = { ok: true };
 const fail = (error: MessError): Result => ({ ok: false, error });
 
-/** The manager can pick a last day back to the start of last month, for someone who moved out before anyone noted it. */
-export const earliestLastDay = (today: string) => `${addMonths(today.slice(0, 7), -1)}-01`;
 
 /** Locks everyone living in the mess, so leaving and handing over the manager role wait for each other. */
 const lockPeople = (tx: Db, messId: string) =>

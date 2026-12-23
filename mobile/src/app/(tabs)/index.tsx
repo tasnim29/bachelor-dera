@@ -1,10 +1,11 @@
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import type { ApiUser } from "@/features/api/routes";
 import type { MessListing, MyMess } from "@/features/mess/service";
 import { Avatar, Button, Card, Field, Hero, Problem, Row, Screen, Words, problemText, useLoad } from "~/components/ui";
-import { confirm, today } from "~/lib/ask";
+import { confirm } from "~/lib/ask";
+import { Dashboard } from "~/components/dashboard";
 import { useLang } from "~/lib/lang";
 import { useSession } from "~/lib/session";
 import { useColors } from "~/lib/theme";
@@ -110,6 +111,9 @@ function MessHome({ mess, reload }: { mess: MyMess; reload: () => void }) {
         </Card>
       )}
 
+      {/* Loads again when someone joins or leaves, so the counts include them. */}
+      <Dashboard key={mess.members.map((m) => m.id).join()} />
+
       <Problem>{problem}</Problem>
       <Words size="title">{alone ? t("Only you so far") : t("Messmates")}</Words>
       {alone && <Words tone="muted">{t("Ask your messmates to sign up and tap Join next to {name}. You'll accept them here.", { name: mess.name })}</Words>}
@@ -169,15 +173,7 @@ function MessHome({ mess, reload }: { mess: MyMess; reload: () => void }) {
                     small
                     kind="danger"
                     label={t("Remove")}
-                    onPress={() =>
-                      confirm(
-                        t("Remove {name} from the mess?", { name: m.name }),
-                        `${t("Their meals stop after the last day.")} ${t("They can't open this mess any more.")}`,
-                        t("Remove"),
-                        t("Cancel"),
-                        () => run("members/remove", { membershipId: m.id, lastDay: today() }),
-                      )
-                    }
+                    onPress={() => router.push({ pathname: "/remove", params: { membershipId: m.id, name: m.name, joinedOn: m.joinedOn } })}
                   />
                 </View>
               </Row>

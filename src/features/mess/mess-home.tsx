@@ -6,7 +6,7 @@ import { Avatar } from "@/features/profile/avatar";
 import { dhakaDate } from "@/lib/dhaka-date";
 import { getT } from "@/lib/i18n/server";
 import { LeaveMess, RemoveMember } from "./leave-buttons";
-import { earliestLastDay } from "./leaving";
+import { earliestLastDay } from "./last-day";
 import { MakeManager } from "./make-manager";
 import { RequestRow } from "./request-row";
 import type { MyMess } from "./service";

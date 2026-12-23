@@ -121,6 +121,24 @@ describe("the mobile API", () => {
     expect(await call("karim", "DELETE account")).toMatchObject({ body: { code: "in-mess" } });
   });
 
+  it("keeps reminder settings, and refuses anything else", async () => {
+    expect(await call("salma", "GET reminders")).toEqual({ status: 200, body: { meals: true, bazar: true } });
+    expect(await call("salma", "POST reminders", { body: { bazar: false } })).toEqual(ok);
+    expect(await call("salma", "GET reminders")).toEqual({ status: 200, body: { meals: true, bazar: false } });
+    expect(await call("salma", "POST reminders", { body: { bazar: "no" } })).toMatchObject({ status: 400 });
+    expect(await call("salma", "POST reminders", { body: {} })).toMatchObject({ status: 400 });
+  });
+
+  it("saves an uploaded picture only when it really is one", async () => {
+    // The smallest GIF there is.
+    const gif = "R0lGODlhAQABAAAAACw=";
+    expect(await call("salma", "POST profile/picture", { body: { picture: gif } })).toEqual(ok);
+    expect(await call("salma", "POST profile/picture", { body: { picture: Buffer.from("hello").toString("base64") } })).toMatchObject({
+      body: { code: "not-an-image" },
+    });
+    expect(await call("salma", "POST profile/picture", { body: { picture: "%%%" } })).toMatchObject({ body: { error: "Choose a picture first." } });
+  });
+
   it("knows only its own routes", async () => {
     expect(await call("rahim", "GET nothing")).toMatchObject({ status: 404 });
     expect(await call("rahim", "DELETE messes")).toMatchObject({ status: 404 });

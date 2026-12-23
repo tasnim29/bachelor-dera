@@ -1,12 +1,12 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { CATEGORIES, CATEGORY_KEYS, MAX_LINES, MAX_NAME, type Category } from "@/features/money/kinds";
 import type { PaidFrom } from "@/features/money/service";
-import { addDays, lastDayOf } from "@/lib/dates";
+import { lastDayOf } from "@/lib/dates";
 import { parseTaka } from "@/lib/money";
-import { Button, Problem, Row, Screen, Words, problemText, useLoad } from "~/components/ui";
-import { confirm } from "~/lib/ask";
+import { Choice, Choices, DatePick, FormFooter, useSaving } from "~/components/form";
+import { Problem, Row, Screen, Words, useLoad } from "~/components/ui";
 import { useLang } from "~/lib/lang";
 import { useSession } from "~/lib/session";
 import { radius, useColors, useFonts } from "~/lib/theme";
@@ -50,33 +50,21 @@ function TripForm({ money, id }: { money: Money["money"]; id: string | null }) {
         quantity: item.quantityMilli ? String(item.quantityMilli / 1000) : "",
       })) ?? [],
   );
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const saving = useSaving();
+  const [gone, setGone] = useState<string | null>(null);
   const total = lines.reduce((sum, line) => sum + (parseTaka(line.amount) ?? 0), 0);
   const shopper = people.find((p) => p.id === shopperId);
   const earliest = `${money.month}-01`;
 
   useEffect(() => {
-    if (id && !trip) setProblem(t("Someone already deleted that. Refresh this page."));
+    if (id && !trip) setGone(t("Someone already deleted that. Refresh this page."));
   }, [id, trip, t]);
 
   const add = (category: Category) => setLines((now) => [...now, { key: nextKey.current++, category, name: "", amount: "", quantity: "" }]);
   const change = (key: number, part: Partial<Line>) => setLines((now) => now.map((line) => (line.key === key ? { ...line, ...part } : line)));
 
-  async function run(path: string, body: unknown) {
-    setBusy(true);
-    setProblem(null);
-    try {
-      await call(path, { method: "POST", body });
-      router.back();
-    } catch (e) {
-      setProblem(problemText(e, t));
-      setBusy(false);
-    }
-  }
-
   const save = () =>
-    run("trips", {
+    saving.run("trips", {
       id: trip?.id ?? null,
       date,
       shopperId,
@@ -161,32 +149,25 @@ function TripForm({ money, id }: { money: Money["money"]; id: string | null }) {
         );
       })}
 
-      <View style={{ gap: 6 }}>
-        <Words bold>{t("Date")}</Words>
-        <Row style={{ backgroundColor: c.surface, borderRadius: radius.control, padding: 4, justifyContent: "space-between" }}>
-          <Button small kind="quiet" label="‹" disabled={date <= earliest} onPress={() => setDate(addDays(date, -1))} />
-          <Words bold>{t.date(date, { weekday: "short", day: "numeric", month: "short" })}</Words>
-          <Button small kind="quiet" label="›" disabled={date >= latest} onPress={() => setDate(addDays(date, 1))} />
-        </Row>
-      </View>
+      <DatePick label={t("Date")} value={date} onChange={setDate} min={earliest} max={latest} />
 
       {isManager && (
         <View style={{ gap: 6 }}>
           <Words bold>{t("Who went?")}</Words>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <Choices>
             {people.map((p) => (
               <Choice key={p.id} on={p.id === shopperId} label={p.isYou ? t("You") : p.name} onPress={() => setShopperId(p.id)} />
             ))}
-          </View>
+          </Choices>
         </View>
       )}
 
       <View style={{ gap: 6 }}>
         <Words bold>{t("Who paid?")}</Words>
-        <Row>
+        <Choices>
           <Choice on={paidFrom === "mess"} label={usesDeposits ? t("Mess fund") : t("Store, to pay later")} onPress={() => setPaidFrom("mess")} />
           <Choice on={paidFrom === "shopper"} label={shopper?.isYou ? t("I did") : (shopper?.name ?? "")} onPress={() => setPaidFrom("shopper")} />
-        </Row>
+        </Choices>
         {paidFrom === "shopper" && (
           <Words size="small" tone="muted">
             {shopper?.isYou ? t("This comes off what you pay this month.") : t("This comes off what {name} pays this month.", { name: shopper?.name ?? "" })}
@@ -194,35 +175,20 @@ function TripForm({ money, id }: { money: Money["money"]; id: string | null }) {
         )}
       </View>
 
-      <Row style={{ justifyContent: "space-between" }}>
-        <Words bold size="big">
-          {t("Total")}
-        </Words>
-        <Words size="title">{t.taka(total)}</Words>
-      </Row>
-      <Problem>{problem}</Problem>
-      <Button label={trip ? t("Save changes") : t("Save bazar")} busy={busy} disabled={lines.length === 0} onPress={save} />
-      {trip && (
-        <Button
-          kind="danger"
-          label={t("Delete")}
-          onPress={() => confirm(t("Delete"), t.taka(trip.totalPaisa), t("Yes, delete it"), t("Cancel"), () => run("entries/delete", { kind: "trip", entryId: trip.id }))}
-        />
-      )}
+      <Problem>{gone}</Problem>
+      <FormFooter
+        saving={saving}
+        submit={trip ? t("Save changes") : t("Save bazar")}
+        onSave={save}
+        entry={trip && { kind: "trip", id: trip.id, what: t("Edit bazar of {amount}", { amount: t.taka(trip.totalPaisa) }) }}
+      >
+        <Row style={{ justifyContent: "space-between" }}>
+          <Words bold size="big">
+            {t("Total")}
+          </Words>
+          <Words size="title">{t.taka(total)}</Words>
+        </Row>
+      </FormFooter>
     </Screen>
-  );
-}
-
-function Choice({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
-  const c = useColors();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      style={{ flexGrow: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 2, borderColor: on ? c.accent : c.line, backgroundColor: on ? c.peach : c.surface, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" }}
-    >
-      <Words bold>{label}</Words>
-    </Pressable>
   );
 }

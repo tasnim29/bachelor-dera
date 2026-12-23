@@ -47,7 +47,8 @@ import {
 } from "@/features/money/service";
 import { wrapMonth } from "@/features/money/wrapped";
 import { isCharacter } from "@/features/profile/picture";
-import { chooseCharacter } from "@/features/profile/service";
+import { chooseCharacter, saveUpload } from "@/features/profile/service";
+import { getSettings, saveSettings } from "@/features/reminders/service";
 import { isDate } from "@/lib/dates";
 import { translator, type Lang, type Plain, type T } from "@/lib/i18n";
 
@@ -206,6 +207,26 @@ const routes: Record<string, (c: Context) => Promise<ApiResponse>> = {
     const name = body.character;
     if (name !== null && !isCharacter(name)) return problem(t("That change isn't possible."));
     await chooseCharacter(db, req.user.id, name);
+    return done;
+  },
+  "POST profile/picture": async ({ db, req, t, body }) => {
+    // A small photo or GIF, sent as base64 text.
+    const picture = z.base64().max(3_000_000).safeParse(body.picture);
+    if (!picture.success) return problem(t("Choose a picture first."));
+    const result = await saveUpload(db, req.user.id, Uint8Array.from(atob(picture.data), (c) => c.charCodeAt(0)));
+    if (result.ok) return done;
+    return problem(
+      t(result.error === "too-big" ? "That picture is too big. The limit is 2 MB." : "That file isn't a picture. Use a GIF, JPG, PNG or WebP."),
+      result.error,
+    );
+  },
+
+  // Reminders: the app shows them on the phone itself, at the same times and with the same settings as the website.
+  "GET reminders": async ({ db, req }) => json(await getSettings(db, req.user.id)),
+  "POST reminders": async ({ db, req, t, body }) => {
+    const change = z.strictObject({ meals: z.boolean(), bazar: z.boolean() }).partial().safeParse(body);
+    if (!change.success || !Object.keys(change.data).length) return problem(t("That change isn't possible."));
+    await saveSettings(db, req.user.id, change.data);
     return done;
   },
   "DELETE account": async ({ db, req, t }) => {

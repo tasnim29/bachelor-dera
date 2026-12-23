@@ -1,18 +1,23 @@
-import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
-import { MAX_GUESTS, PLAN_DAYS, type Change, type Day } from "@/features/meals/day";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, View } from "react-native";
+import { mealCount, PLAN_DAYS } from "@/features/meals/day";
 import type { MonthMeals, Upcoming } from "@/features/meals/service";
 import { addDays } from "@/lib/dates";
+import { DayControls, Step } from "~/components/day-controls";
+import { MonthSwitch } from "~/components/month-switch";
 import { Avatar, Button, Card, Hero, Problem, Row, Screen, Words, problemText, useLoad } from "~/components/ui";
 import { useLang } from "~/lib/lang";
 import { useSession } from "~/lib/session";
+import { useResync } from "~/lib/use-resync";
 import { radius, useColors } from "~/lib/theme";
 
 type Meals = { month: MonthMeals; upcoming: Upcoming };
 
 export default function MealsScreen() {
   const { t } = useLang();
-  const { data, error, loading, reload } = useLoad<Meals>("meals");
+  const [month, setMonth] = useState<string | null>(null);
+  const { data, error, loading, reload } = useLoad<Meals>(month ? `meals?month=${month}` : "meals");
   const long = (date: string) => t.date(date, { weekday: "long", day: "numeric", month: "long" });
   if (!data) {
     return (
@@ -74,104 +79,8 @@ export default function MealsScreen() {
       </Card>
 
       <GoingHome first={today.date} away={away} onSaved={reload} />
-      <MonthTotals month={data.month} />
+      <MonthTable month={data.month} thisMonth={today.date.slice(0, 7)} onMonth={setMonth} />
     </Screen>
-  );
-}
-
-type ControlsProps = { membershipId: string; date: string; label: string; day: Day; big?: boolean; onSaved: () => void };
-
-/** Lunch and dinner for one day, with guests on the big ones. Changes show at once and save in the background. */
-function DayControls({ membershipId, date, label, day, big = false, onSaved }: ControlsProps) {
-  const { t } = useLang();
-  const { call } = useSession();
-  const c = useColors();
-  const [shown, setShown] = useState(day);
-  const [problem, setProblem] = useState<string | null>(null);
-  useEffect(() => setShown(day), [day]);
-
-  async function change(next: Change) {
-    const before = shown;
-    setShown({ ...shown, ...next });
-    setProblem(null);
-    try {
-      await call("meals/day", { method: "POST", body: { membershipId, date, change: next } });
-      onSaved();
-    } catch (e) {
-      setShown(before);
-      setProblem(problemText(e, t));
-    }
-  }
-
-  const meals = [
-    { meal: "lunch", guests: "guestLunch", name: t("Lunch"), tint: c.lemon },
-    { meal: "dinner", guests: "guestDinner", name: t("Dinner"), tint: c.peach },
-  ] as const;
-
-  return (
-    <View style={{ gap: 8 }}>
-      <Row style={{ gap: big ? 12 : 8, alignItems: "stretch" }}>
-        {meals.map(({ meal, guests, name, tint }) => {
-          const on = shown[meal];
-          const count = shown[guests];
-          return (
-            <View key={meal} style={{ flex: 1, borderRadius: radius.card, backgroundColor: on ? tint : c.raised, overflow: "hidden" }}>
-              <Pressable
-                accessibilityRole="switch"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={`${name}, ${label}`}
-                onPress={() => change({ [meal]: !on })}
-                style={({ pressed }) => ({ padding: big ? 16 : 10, alignItems: "center", gap: 6, transform: [{ scale: pressed ? 0.96 : 1 }] })}
-              >
-                <Words bold size={big ? "big" : "body"} style={{ textDecorationLine: on ? "none" : "line-through" }}>
-                  {name}
-                </Words>
-                {big && (
-                  <View style={{ borderRadius: radius.control, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: on ? c.leafDeep : c.surface }}>
-                    <Words bold size="small" style={{ color: on ? c.surface : c.muted }}>
-                      {on ? t("Eating") : t("Skipping")}
-                    </Words>
-                  </View>
-                )}
-              </Pressable>
-              {big && (
-                <Row style={{ justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 10, gap: 4 }}>
-                  <Step label={t("One guest fewer")} sign="−" disabled={count === 0} onPress={() => change({ [guests]: count - 1 })} />
-                  <View style={{ alignItems: "center" }}>
-                    <Words size="small" bold>
-                      {t("Guests")}
-                    </Words>
-                    <Words size="big" display>
-                      {t.number(count)}
-                    </Words>
-                  </View>
-                  <Step label={t("One more guest")} sign="+" disabled={count === MAX_GUESTS} onPress={() => change({ [guests]: count + 1 })} />
-                </Row>
-              )}
-            </View>
-          );
-        })}
-      </Row>
-      <Problem>{problem}</Problem>
-    </View>
-  );
-}
-
-function Step({ label, sign, disabled, onPress }: { label: string; sign: string; disabled: boolean; onPress: () => void }) {
-  const c = useColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={onPress}
-      hitSlop={6}
-      style={{ width: 44, height: 44, borderRadius: radius.control, backgroundColor: c.surface, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.4 : 1 }}
-    >
-      <Words size="big" display>
-        {sign}
-      </Words>
-    </Pressable>
   );
 }
 
@@ -180,6 +89,7 @@ function GoingHome({ first, away, onSaved }: { first: string; away: Upcoming["aw
   const { t } = useLang();
   const { call } = useSession();
   const c = useColors();
+  const resync = useResync();
   const last = addDays(first, PLAN_DAYS);
   const [from, setFrom] = useState(addDays(first, 1));
   const [to, setTo] = useState(addDays(first, 3));
@@ -194,6 +104,7 @@ function GoingHome({ first, away, onSaved }: { first: string; away: Upcoming["aw
     try {
       await call("meals/range", { method: "POST", body });
       onSaved();
+      resync();
     } catch (e) {
       setProblem(problemText(e, t));
     } finally {
@@ -237,34 +148,85 @@ function GoingHome({ first, away, onSaved }: { first: string; away: Upcoming["aw
   );
 }
 
-/** How many meals each person has eaten this month. The day by day table stays on the website. */
-function MonthTotals({ month }: { month: MonthMeals }) {
+/** Everyone's meals, one row a day, newest first. The manager taps a number to change it. */
+function MonthTable({ month, thisMonth, onMonth }: { month: MonthMeals; thisMonth: string; onMonth: (month: string) => void }) {
   const { t } = useLang();
   const c = useColors();
+  const cell = { width: 64, alignItems: "center" as const, justifyContent: "center" as const, minHeight: 44 };
   return (
     <Card>
       <Words size="title">{t.date(`${month.month}-01`, { month: "long", year: "numeric" })}</Words>
-      <Row style={{ justifyContent: "space-between" }}>
-        <Words bold>{t("Everyone")}</Words>
-        <Words size="big" display>
-          {t.number(month.total)}
-        </Words>
-      </Row>
-      {month.people.map((p) => (
-        <Row key={p.id} style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: 10 }}>
-          <Avatar name={p.name} image={p.image} size={36} />
-          <Words bold style={{ flex: 1 }}>
-            {p.isYou ? t("You") : p.name}
-          </Words>
-          <Words size="big" display>
-            {t.number(p.total)}
-          </Words>
-        </Row>
-      ))}
+      <MonthSwitch month={month.month} firstMonth={month.firstMonth} thisMonth={thisMonth} onChange={onMonth} />
       <Words size="small" tone="muted">
-        {t("Wrong number on a past day? Ask your manager to change it.")}
+        {month.canEdit ? t("Tap a number to change it. Changes you make for others are recorded.") : t("Wrong number on a past day? Ask your manager to change it.")}
       </Words>
+      <ScrollView horizontal accessibilityLabel={t("Meals by day")}>
+        <View>
+          <Row style={{ gap: 0, borderBottomWidth: 2, borderBottomColor: c.line, paddingBottom: 6 }}>
+            <View style={[cell, { width: 76, alignItems: "flex-start" }]}>
+              <Words bold>{t("Day")}</Words>
+            </View>
+            {month.people.map((p) => (
+              <View key={p.id} style={[cell, { gap: 2 }]}>
+                <Avatar name={p.name} image={p.image} size={28} />
+                <Words size="small" bold style={{ maxWidth: 60 }}>
+                  {p.isYou ? t("You") : p.name.split(" ")[0]}
+                </Words>
+                <Words size="big" display>
+                  {t.number(p.total)}
+                </Words>
+              </View>
+            ))}
+            <View style={cell}>
+              <Words size="small">{t("Everyone")}</Words>
+              <Words size="big" display>
+                {t.number(month.total)}
+              </Words>
+            </View>
+          </Row>
+          {month.rows.map((row) => (
+            <Row key={row.date} style={{ gap: 0, borderBottomWidth: 1, borderBottomColor: c.line }}>
+              <View style={[cell, { width: 76, alignItems: "flex-start" }]}>
+                <Words bold>{`${t.date(row.date, { day: "numeric" })} `}<Words size="small" tone="muted">{t.date(row.date, { weekday: "short" })}</Words></Words>
+              </View>
+              {month.people.map((p, i) => {
+                const day = row.days[i];
+                if (!day) {
+                  return (
+                    <View key={p.id} style={cell} accessibilityLabel={t("Not here yet")}>
+                      <Words tone="muted">–</Words>
+                    </View>
+                  );
+                }
+                const count = mealCount(day);
+                const text = (
+                  <Words bold size="big" tone={count ? "ink" : "muted"}>
+                    {t.number(count)}
+                  </Words>
+                );
+                return month.canEdit ? (
+                  <Pressable
+                    key={p.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${p.name}, ${t.date(row.date, { weekday: "long", day: "numeric", month: "long" })}. ${t("Change")}`}
+                    onPress={() => router.push({ pathname: "/day", params: { month: month.month, date: row.date, person: p.id } })}
+                    style={({ pressed }) => [cell, { borderRadius: radius.control, backgroundColor: pressed ? c.peach : "transparent" }]}
+                  >
+                    <View style={{ borderBottomWidth: 2, borderBottomColor: c.accent, borderStyle: "dotted" }}>{text}</View>
+                  </Pressable>
+                ) : (
+                  <View key={p.id} style={cell}>
+                    {text}
+                  </View>
+                );
+              })}
+              <View style={cell}>
+                <Words tone="muted">{t.number(row.total)}</Words>
+              </View>
+            </Row>
+          ))}
+        </View>
+      </ScrollView>
     </Card>
   );
 }
-
