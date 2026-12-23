@@ -12,6 +12,12 @@ const messages: Record<string, Plain> = {
   RESET_PASSWORD_DISABLED: "Emails aren't set up yet. Ask whoever runs the app for help.",
 };
 
+/** What went wrong with a login request, in words. Shared with the mobile app. */
+export function authProblem(t: T, error: { code?: string; status: number }): string {
+  if (error.status === 429) return t("Too many tries. Wait a minute, then try again.");
+  return t(messages[error.code ?? ""] ?? "Something went wrong on our side. Try again in a moment.");
+}
+
 /** Runs a login request. Returns what went wrong, or null when it worked. */
 export async function tryAuth(
   t: T,
@@ -19,9 +25,7 @@ export async function tryAuth(
 ): Promise<string | null> {
   try {
     const { error } = await request();
-    if (!error) return null;
-    if (error.status === 429) return t("Too many tries. Wait a minute, then try again.");
-    return t(messages[error.code ?? ""] ?? "Something went wrong on our side. Try again in a moment.");
+    return error ? authProblem(t, error) : null;
   } catch {
     return t("Couldn't reach the app. Check your internet and try again.");
   }
