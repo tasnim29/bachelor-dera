@@ -20,11 +20,11 @@ async function run(request: Request, { params }: RouteContext<"/api/v1/[...path]
     return Response.json({ ok: true }, { headers: noStore });
   }
   const body = request.method === "GET" ? undefined : await request.json().catch(() => undefined);
-  const { username, name, image } = session.user;
+  const { username, name, email, image } = session.user;
   const { status, body: result } = await handle(db, {
     method: request.method,
     path,
-    user: { id: session.user.id, name, username: username ?? "", image: image ?? null },
+    user: { id: session.user.id, name, username: username ?? "", email, image: image ?? null },
     loginAt: session.session.createdAt,
     lang: toLang(request.headers.get("x-lang") ?? undefined),
     query: new URL(request.url).searchParams,

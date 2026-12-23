@@ -1,26 +1,15 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { ApiUser } from "@/features/api/routes";
 import type { MessListing, MyMess } from "@/features/mess/service";
 import { Avatar, Button, Card, Field, Hero, Problem, Row, Screen, Words, problemText, useLoad } from "~/components/ui";
+import { confirm, today } from "~/lib/ask";
 import { useLang } from "~/lib/lang";
 import { useSession } from "~/lib/session";
 import { useColors } from "~/lib/theme";
 
 type Me = { user: ApiUser; mess: MyMess | null; request: { id: string; messName: string } | null };
-
-/** Asks before something that can't be undone. Browsers, used only for testing, have no alert with buttons. */
-export function confirm(title: string, message: string, yes: string, no: string, action: () => void) {
-  if (Platform.OS === "web") {
-    if (globalThis.confirm?.(`${title}\n\n${message}`)) action();
-    return;
-  }
-  Alert.alert(title, message, [
-    { text: no, style: "cancel" },
-    { text: yes, style: "destructive", onPress: action },
-  ]);
-}
 
 export default function Home() {
   const { data, error, loading, reload } = useLoad<Me>("me");
@@ -199,9 +188,6 @@ function MessHome({ mess, reload }: { mess: MyMess; reload: () => void }) {
     </>
   );
 }
-
-/** Today in Bangladesh, where every mess is. */
-export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
 function Waiting({ messName, reload }: { messName: string; reload: () => void }) {
   const { t } = useLang();

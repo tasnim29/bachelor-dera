@@ -14,6 +14,8 @@ type Value = {
   logIn: (email: string, password: string) => Promise<string | null>;
   signUp: (details: SignUp) => Promise<string | null>;
   logOut: () => Promise<void>;
+  /** Checks the password with a fresh login, then deletes the account. Returns what went wrong, or null. */
+  deleteAccount: (email: string, password: string) => Promise<string | null>;
   /** Calls the API with the login. Logs out by itself when the server no longer knows the token. */
   call: <T>(path: string, options?: { method?: "GET" | "POST" | "DELETE"; body?: unknown }) => Promise<T>;
 };
@@ -65,6 +67,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await keep(null);
     },
     call,
+    deleteAccount: async (email, password) => {
+      let fresh: string | null;
+      try {
+        fresh = await authCall("sign-in/email", { email, password }, lang);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code === "offline") return t("Couldn't reach the app. Check your internet and try again.");
+        // A wrong password says so, as on the website.
+        return error.code === "INVALID_EMAIL_OR_PASSWORD" ? t("Write your password again.") : authProblem(t, error);
+      }
+      try {
+        await api("account", { method: "DELETE", token: fresh, lang });
+      } catch (error) {
+        await api("logout", { method: "POST", token: fresh, lang }).catch(() => {});
+        return error instanceof ApiError && error.message ? error.message : t("That didn't work. Check your internet and try again.");
+      }
+      await keep(null);
+      return null;
+    },
   };
   return <SessionContext value={value}>{children}</SessionContext>;
 }

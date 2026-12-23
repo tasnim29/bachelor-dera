@@ -27,7 +27,7 @@ const call = (userId: string, route: string, { body, query = "", lang = "en", lo
   return handle(db, {
     method,
     path,
-    user: { id: userId, name: userId, username: userId, image: null },
+    user: { id: userId, name: userId, username: userId, email: `${userId}@example.com`, image: null },
     loginAt,
     lang,
     query: new URLSearchParams(query),
@@ -52,7 +52,7 @@ describe("the mobile API", () => {
   it("shows who you are, with no mess yet", async () => {
     expect(await call("salma", "GET me")).toEqual({
       status: 200,
-      body: { user: { id: "salma", name: "salma", username: "salma", image: null }, mess: null, request: null },
+      body: { user: { id: "salma", name: "salma", username: "salma", email: "salma@example.com", image: null }, mess: null, request: null },
     });
   });
 

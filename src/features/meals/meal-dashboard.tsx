@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { BasketArt, PlateArt, WalletArt } from "@/components/art/food";
 import { textLink } from "@/components/ui/button";
 import { RollingNumber } from "@/components/ui/rolling-number";
-import { balanceText } from "@/features/money/balances";
+import { balanceText } from "@/features/money/balance-words";
 import { workOutHisab } from "@/features/money/hisab";
 import type { MoneyMonth } from "@/features/money/service";
 import { SpendingChart } from "@/features/money/spending-chart";

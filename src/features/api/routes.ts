@@ -51,7 +51,8 @@ import { chooseCharacter } from "@/features/profile/service";
 import { isDate } from "@/lib/dates";
 import { translator, type Lang, type Plain, type T } from "@/lib/i18n";
 
-export type ApiUser = { id: string; name: string; username: string; image: string | null };
+/** `email` is only ever sent back to that same person, so the app can check their password again. */
+export type ApiUser = { id: string; name: string; username: string; email: string; image: string | null };
 export type ApiRequest = {
   method: string;
   /** Without "/api/v1/", such as "meals/day". */

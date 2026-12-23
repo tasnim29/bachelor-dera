@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -15,7 +16,8 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ApiError } from "~/lib/api";
+import { parsePicture, type Character } from "@/features/profile/picture";
+import { ApiError, SERVER } from "~/lib/api";
 import { useLang } from "~/lib/lang";
 import { useSession } from "~/lib/session";
 import { radius, useColors, useFonts } from "~/lib/theme";
@@ -220,23 +222,30 @@ export function Problem({ children }: { children: string | null }) {
   );
 }
 
-/** A picture with the first letter of the name, coloured by the person's character. */
+// The characters' colours on the website (src/features/profile/characters.tsx).
+const characterColours: Record<Character, string> = {
+  egg: "#2f9d74",
+  chili: "#ffc83d",
+  tea: "#ff9db0",
+  fish: "#a9dcd3",
+  chicken: "#f0654a",
+  pot: "#cfd8f5",
+};
+
+/** An uploaded picture, a character's colour, or the first letter of the name. Show the name next to it. */
 export function Avatar({ name, image, size = 44 }: { name: string; image: string | null; size?: number }) {
   const c = useColors();
-  const tints: Record<string, string> = { egg: "#ffe9a8", chili: "#ffb3a1", tea: "#f9c3d6", fish: "#b9e3dd", chicken: "#ffb08a", pot: "#c9d6ef" };
-  const character = image?.startsWith("character:") ? image.slice(10) : null;
+  const { token } = useSession();
+  const picture = parsePicture(image);
+  const box = { width: size, height: size, borderRadius: size * 0.3 };
+  if (picture?.kind === "upload" && token) {
+    // The picture route needs the login, like the rest of the API.
+    return <Image accessibilityIgnoresInvertColors source={{ uri: `${SERVER}/api/avatar/${picture.id}`, headers: { authorization: `Bearer ${token}` } }} style={[box, { backgroundColor: c.raised }]} />;
+  }
+  const character = picture?.kind === "character" ? picture.name : null;
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size * 0.3,
-        backgroundColor: (character && tints[character]) || c.accent,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Text style={{ color: character ? "#3a1a08" : c.onAccent, fontSize: size * 0.45, fontFamily: "BalooDa2_800ExtraBold" }}>
+    <View style={[box, { backgroundColor: character ? characterColours[character] : c.accent, alignItems: "center", justifyContent: "center" }]}>
+      <Text style={{ color: character ? "#2e2823" : c.onAccent, fontSize: size * 0.45, fontFamily: "BalooDa2_800ExtraBold" }}>
         {[...name.trim()][0]?.toUpperCase() ?? "?"}
       </Text>
     </View>

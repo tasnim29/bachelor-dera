@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import type { Plain } from "@/lib/i18n";
-import type { Character } from "./picture";
+import { CHARACTER_LABELS, type Character } from "./picture";
 
 // Drawn for this app on a 100 x 100 square and shown in a circle. Motion classes: globals.css
 const ink = "var(--art-ink)";
 const line = { stroke: ink, strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-const drawings: Record<Character, { label: Plain; background: string; art: ReactNode }> = {
+const drawings: Record<Character, { background: string; art: ReactNode }> = {
   egg: {
-    label: "Sleepy egg",
     background: "var(--art-peacock)",
     art: (
       <>
@@ -24,7 +23,6 @@ const drawings: Record<Character, { label: Plain; background: string; art: React
     ),
   },
   chili: {
-    label: "Angry chilli",
     background: "var(--art-marigold)",
     art: (
       <g className="toon-shake">
@@ -40,7 +38,6 @@ const drawings: Record<Character, { label: Plain; background: string; art: React
     ),
   },
   tea: {
-    label: "Happy tea",
     background: "var(--art-pink)",
     art: (
       <>
@@ -56,7 +53,6 @@ const drawings: Record<Character, { label: Plain; background: string; art: React
     ),
   },
   fish: {
-    label: "Ilish king",
     background: "#a9dcd3",
     art: (
       <g className="toon-sway">
@@ -71,7 +67,6 @@ const drawings: Record<Character, { label: Plain; background: string; art: React
     ),
   },
   chicken: {
-    label: "Surprised chicken",
     background: "var(--art-vermilion)",
     art: (
       <g className="toon-bob">
@@ -87,7 +82,6 @@ const drawings: Record<Character, { label: Plain; background: string; art: React
     ),
   },
   pot: {
-    label: "Cool handi",
     background: "#cfd8f5",
     art: (
       <>
@@ -106,7 +100,7 @@ const drawings: Record<Character, { label: Plain; background: string; art: React
   },
 };
 
-export const characterLabel = (name: Character) => drawings[name].label;
+export const characterLabel = (name: Character): Plain => CHARACTER_LABELS[name];
 
 export function CharacterArt({ name }: { name: Character }) {
   const { background, art } = drawings[name];

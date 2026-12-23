@@ -7,13 +7,12 @@ import { textLink } from "@/components/ui/button";
 import { Hero } from "@/components/ui/hero";
 import { MonthNav } from "@/components/ui/month-nav";
 import { Avatar } from "@/features/profile/avatar";
-import type { T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { CATEGORIES } from "./kinds";
-import { signedTaka } from "./rate-change-card";
-import type { Person } from "./service";
+import { signedTaka } from "./rate-change-words";
 import { ShareButton } from "./share-button";
 import type { Award, Wrapped } from "./wrapped";
+import { names, shareLines } from "./wrapped-words";
 
 type Props = {
   messName: string;
@@ -25,12 +24,6 @@ type Props = {
 };
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
-
-/** "Rahim", "Rahim and Karim" or "Rahim, Karim and Salma". */
-function names(people: Person[], t: T) {
-  const all = people.map((p) => (p.isYou ? t("You") : p.name));
-  return all.length === 1 ? all[0] : t("{a} and {b}", { a: all.slice(0, -1).join(", "), b: all.at(-1)! });
-}
 
 function Faces({ award }: { award: Award }) {
   return (
@@ -80,19 +73,7 @@ export async function WrappedPage({ messName, wrapped: w, firstMonth, thisMonth,
 
   const rateChange = before && w.ratePaisa !== null ? w.ratePaisa - before.ratePaisa : null;
   const beforeName = before ? t.date(`${before.month}-01`, { month: "long" }) : "";
-  const lines = [
-    t("{mess} in {month}: {meals} meals, {bazar} of bazar, meal rate {rate}.", {
-      ...values,
-      meals: w.meals,
-      bazar: t.taka(w.bazarPaisa),
-      rate: t.taka(w.ratePaisa ?? 0),
-    }),
-    w.eater && t("Khadok of the month: {names}, {count} meals", { names: names(w.eater.people, t), count: w.eater.value }),
-    w.shopper && t("Bazar hero: {names}, {amount}", { names: names(w.shopper.people, t), amount: t.taka(w.shopper.value) }),
-    w.host && t("Host of the month: {names}, {count} guest meals", { names: names(w.host.people, t), count: w.host.value }),
-    w.battle && t("Team {name} wins", { name: t(CATEGORIES[w.battle[0].category].label) }),
-    t("Made with Bachelor Dera"),
-  ].filter(Boolean);
+  const lines = shareLines(w, messName, t);
 
   let i = 0;
   return (

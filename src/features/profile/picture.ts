@@ -1,6 +1,16 @@
 // `user.image` holds "character:egg" or "upload:<id>". Anything else shows the first letter.
 export const CHARACTERS = ["egg", "chili", "tea", "fish", "chicken", "pot"] as const;
 export type Character = (typeof CHARACTERS)[number];
+
+/** Each character's name, for the website and the mobile app. */
+export const CHARACTER_LABELS = {
+  egg: "Sleepy egg",
+  chili: "Angry chilli",
+  tea: "Happy tea",
+  fish: "Ilish king",
+  chicken: "Surprised chicken",
+  pot: "Cool handi",
+} as const satisfies Record<Character, string>;
 export type Picture = { kind: "character"; name: Character } | { kind: "upload"; id: string } | null;
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;

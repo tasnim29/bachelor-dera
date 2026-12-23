@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import type { ColorValue } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { paths } from "@/components/art/nav-paths";
 import { useLang } from "~/lib/lang";
@@ -17,6 +18,7 @@ export default function TabLayout() {
   const { t } = useLang();
   const c = useColors();
   const f = useFonts();
+  const insets = useSafeAreaInsets();
   const tab = (name: keyof typeof paths) => ({
     title: t(name),
     tabBarIcon: ({ color }: { color: ColorValue }) => <Icon name={name} color={color} />,
@@ -28,9 +30,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: c.accentStrong,
         tabBarInactiveTintColor: c.muted,
         tabBarActiveBackgroundColor: c.peach,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, paddingTop: 4 },
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, height: 66 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 8 },
         tabBarItemStyle: { borderRadius: 14, marginHorizontal: 4 },
-        tabBarLabelStyle: { fontFamily: f.bold, fontSize: 12 },
+        tabBarLabelStyle: { fontFamily: f.bold, fontSize: 12, lineHeight: 16 },
       }}
     >
       <Tabs.Screen name="index" options={tab("Home")} />

@@ -25,6 +25,7 @@ A push to `main` deploys to https://bachelor-dera.vercel.app and runs new migrat
 - `src/components/ui/`: shared components with no business logic
 - `src/db/schema/`: tables, exported from `index.ts`
 - `src/lib/`: small pure helpers
+- `mobile/`: the Expo app. It imports pure files from `src/` through `@/` (texts, money, dates, types), so keep those free of Next.js and the database. Its own code uses `~/`.
 
 ## Rules
 

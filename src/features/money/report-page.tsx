@@ -5,7 +5,7 @@ import { MonthNav } from "@/components/ui/month-nav";
 import { lastDayOf } from "@/lib/dates";
 import type { T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
-import { moneyGoes, signed } from "./balances";
+import { moneyGoes, signed } from "./balance-words";
 import type { Hisab, PersonHisab } from "./hisab";
 import { BILLS, CATEGORIES } from "./kinds";
 import { PrintButton } from "./print-button";
