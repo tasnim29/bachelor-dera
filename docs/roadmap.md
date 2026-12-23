@@ -20,7 +20,7 @@ Each phase ends with something usable and `pnpm check` passing.
 - [x] **8b. Online**: https://bachelor-dera.vercel.app on Vercel, with a Neon database in Singapore. A push to `main` goes live. A backup is emailed to the app's mailbox every night at 3 (`src/features/backup`)
 - [x] **8c. Leaving**: the manager removes a member, anyone can leave, and anyone can delete their account
 - [ ] **8. Launch**: trial with one real mess from January 2027
-- [ ] **9. Mobile app**: API for the existing features, then Android and iOS
+- [ ] **9. Mobile app**: API for the existing features (done, `/api/v1`), then the Expo app for Android and iOS
 - [ ] **10. Mess life**: cleaning turns, rooms and seats, notices, voting
 - [ ] **11. Empty seats**: post a vacancy and find a new member
 

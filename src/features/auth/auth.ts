@@ -2,7 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { username } from "better-auth/plugins";
+import { bearer, username } from "better-auth/plugins";
 import { after } from "next/server";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -25,6 +25,8 @@ async function email(to: string, make: (t: T) => Email) {
 export const auth = betterAuth({
   appName: "Bachelor Dera",
   baseURL: env.BETTER_AUTH_URL,
+  // The mobile app says it is this when it logs in.
+  trustedOrigins: ["bachelordera://"],
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
@@ -50,6 +52,8 @@ export const auth = betterAuth({
       }
     : undefined,
   plugins: [
+    // The mobile app sends its login as a token. Only /api/v1 and /api/auth read it.
+    bearer(),
     username({
       minUsernameLength: USERNAME_MIN,
       maxUsernameLength: USERNAME_MAX,

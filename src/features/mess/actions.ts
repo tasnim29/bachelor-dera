@@ -4,9 +4,9 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { requireUser } from "@/features/auth/session";
-import type { Plain } from "@/lib/i18n";
 import { isDate } from "@/lib/dates";
 import { getActionT } from "@/lib/i18n/action";
+import { messages, messName, uuid } from "./inputs";
 import { leaveMess, removeMember } from "./leaving";
 import {
   answerRequest,
@@ -14,25 +14,9 @@ import {
   createMess,
   handOverManager,
   requestToJoin,
-  type MessError,
 } from "./service";
 
 export type FormState = { error: string | null; value: string };
-
-const messages: Record<MessError, Plain> = {
-  "already-in-mess": "You're already in a mess. Refresh this page to open it.",
-  "already-waiting": "You're already waiting for a mess. Cancel that first.",
-  "bad-last-day": "Pick a day between when they joined and today. It can't be before last month.",
-  "hand-over-first": "Make someone else the manager first.",
-  "member-gone": "They're not in this mess any more.",
-  "mess-not-found": "This mess doesn't exist any more.",
-  "money-after": "They have bazar, a bill or a deposit after that day. Pick a later day, or change that entry first.",
-  "not-manager": "Only the manager can do this.",
-  "request-gone": "They cancelled, or someone already answered.",
-};
-
-const messName = z.string().trim().min(2).max(40);
-const uuid = z.uuid();
 
 export async function createMessAction(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();

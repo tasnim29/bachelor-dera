@@ -13,7 +13,8 @@ There is no site-wide admin dashboard in version 1.
 
 - **Website first**, designed for phones and installable from the browser.
 - **Android and iOS app next**, using the same accounts, database and rules.
-- To make that possible, business rules live in plain server functions, never inside pages or components. The app can then reach them through an API.
+- To make that possible, business rules live in plain server functions, never inside pages or components. The app reaches them through the API at `/api/v1/` (`src/features/api/routes.ts`), which uses the same input checks as the website and answers problems in the person's language (`x-lang: bn`).
+- The app logs in through `/api/auth` like the website, saying its origin is `bachelordera://`, and keeps the token it gets back. The API takes only that bearer token, never the website's cookie, so other websites can't use someone's login with it.
 
 ## Usernames and joining
 
